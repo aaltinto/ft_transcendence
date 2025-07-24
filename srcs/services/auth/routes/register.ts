@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 import xss from "xss";
 import jwt from "jsonwebtoken";
 import { generate2FACode, send2FACode } from "../utils/emailService.js";
+import oauth2 from 'oauth2';
 
 
 async function emailVerificationSend(email: string, db: Database.Database, login:number): Promise<any> {
@@ -15,8 +16,6 @@ async function emailVerificationSend(email: string, db: Database.Database, login
 		if (user.is_verified && !login) {
 			return ({error: 'User already verified'})
 		}
-
-
 
 		const code: string = generate2FACode();
 		const hashedCode: string = await bcrypt.hash(code, 10);

@@ -7,7 +7,10 @@ COPY tsconfig.json ./
 
 RUN npm install --include=dev
 
-COPY . .
+COPY data/. data/.
+COPY routes/. routes/.
+COPY utils/. utils/.
+COPY index.ts .
 
 RUN npm run build
 
