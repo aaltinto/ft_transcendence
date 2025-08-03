@@ -3,7 +3,6 @@ import Database from "better-sqlite3";
 import bcrypt from "bcrypt";
 import xss from "xss";
 import { generate2FACode, send2FACode } from "../utils/emailService.js";
-import jwt from "jsonwebtoken";
 import { publishQueue } from "./message.js";
 import generateJWT from "../utils/token.js"
 
@@ -11,6 +10,7 @@ export interface userInfo {
 	two_fa_code: string;
 	two_fa_expires: number;
 	is_verified: boolean;
+	google_signin: boolean;
 	username: string;
 	email: string;
 	id: string

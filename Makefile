@@ -10,9 +10,23 @@ build:
 	docker compose -f $(COMPOSE_LOCATION) build
 crt:
 	-@mkdir srcs/services/nginx/certs
-	openssl req -x509 -newkey rsa:4096 -sha256 -days 365 \
-	-nodes -keyout srcs/services/nginx/certs/server.key -out srcs/services/nginx/certs/server.crt \
-	-subj "/CN=aaltinto.42.fr"
+
+	# Generate private key
+	openssl genrsa -out srcs/services/nginx/certs/server.key 2048
+
+	# Generate certificate signing request
+	openssl req -new -key srcs/services/nginx/certs/server.key -out srcs/services/nginx/certs/server.csr -subj "/CN=localhost/O=Transcendence/C=TR"
+
+	# Generate self-signed certificate
+	openssl x509 -req -in srcs/services/nginx/certs/server.csr -signkey srcs/services/nginx/certs/server.key -out srcs/services/nginx/certs/server.crt -days 365
+
+	# Clean up CSR file
+	rm srcs/services/nginx/certs/server.csr
+
+	chmod 644 srcs/services/nginx/certs/server.crt
+	chmod 600 srcs/services/nginx/certs/server.key
+
+
 fclean:
 	-docker stop $$(docker ps -qa)
 	-docker rm $$(docker ps -qa)

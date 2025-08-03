@@ -17,6 +17,7 @@ function initDB() {
       username TEXT UNIQUE NOT NULL,
       email TEXT UNIQUE NOT NULL,
       password TEXT NOT NULL,
+      google_signin BOOLEAN DEFAULT FALSE,
       two_fa_code TEXT DEFAULT NULL,
       two_fa_expires TIMESTAMP DEFAULT NULL,
       is_verified BOOLEAN DEFAULT FALSE,

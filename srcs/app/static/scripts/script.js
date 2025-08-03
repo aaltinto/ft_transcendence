@@ -21,6 +21,10 @@ const welcomeMessage = document.getElementById('welcomeMessage');
 
 let currentUserEmail = '';
 
+document.getElementById('google').addEventListener('click', () => {
+    window.location.href = `${AUTH_SERVICE}/login/google`;
+});
+
 // Sayfa geçiş fonksiyonları
 document.getElementById('showRegisterBtn').addEventListener('click', () => {
     loginSection.classList.add('hidden');
@@ -57,6 +61,12 @@ loginForm.addEventListener('submit', async (e) => {
         twoFASection.classList.remove('hidden');
         currentUserEmail = data.data.mail;
     } else {
+        if (data.message === "User needs to be verified") {
+            currentUserEmail = data.mail;
+            loginSection.classList.add('hidden');
+            twoFASection.classList.remove('hidden');
+            return;
+        }
         console.log("error", data);
     }
 });
@@ -65,7 +75,7 @@ registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const username = document.getElementById('regUsername').value;
-    const currentUserEmail = document.getElementById('regEmail').value;
+    currentUserEmail = document.getElementById('regEmail').value;
     const password = document.getElementById('regPassword').value;
 
     const response = await fetch(`${AUTH_SERVICE}/register`, {
@@ -97,6 +107,7 @@ twoFAForm.addEventListener('submit', async (e) => {
 
     const verificationCode = document.getElementById('verificationCode').value;
 
+    console.log({'mail': currentUserEmail, 'code': verificationCode});
     const response = await fetch(`${AUTH_SERVICE}/2fa/verify`, {
         method: 'POST',
         headers: {

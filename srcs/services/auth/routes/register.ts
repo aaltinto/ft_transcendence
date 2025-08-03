@@ -2,10 +2,7 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import Database from "better-sqlite3";
 import bcrypt from "bcrypt";
 import xss from "xss";
-import jwt from "jsonwebtoken";
 import { generate2FACode, send2FACode } from "../utils/emailService.js";
-import oauth2 from 'oauth2';
-
 
 async function emailVerificationSend(email: string, db: Database.Database, login:number): Promise<any> {
 
@@ -22,7 +19,7 @@ async function emailVerificationSend(email: string, db: Database.Database, login
 		const expiresAt: number = Date.now() + 10 * 60 * 1000; // 10 min
 
 		// Store code and expiry in DB for this email
-		await db.prepare('UPDATE users SET two_fa_code=?, two_fa_expires=? WHERE email=?').run(hashedCode, expiresAt, email);
+		db.prepare('UPDATE users SET two_fa_code=?, two_fa_expires=? WHERE email=?').run(hashedCode, expiresAt, email);
 
 		await send2FACode(email, code);
 		return ({ success: true });
@@ -104,12 +101,16 @@ export default function registerRoute(
       try {
         const dbUser = db
           .prepare("SELECT * FROM users WHERE username = ?")
-          .get(user) as { username: string; password: string; email: string; is_verified: boolean } | undefined;
+          .get(user) as { username: string; password: string; email: string; is_verified: boolean, google_signin: boolean } | undefined;
         if (!dbUser) {
           console.log("Username or password invalid");
           return reply
             .status(401)
             .send({ error: "Username or password invalid" });
+        }
+
+        if (dbUser.google_signin) {
+          return reply.status(401).send({ error: 'Sign in via google' });
         }
 
         const isValidPassword = await bcrypt.compare(pass, dbUser.password);
@@ -121,7 +122,7 @@ export default function registerRoute(
         }
 
         if (!dbUser.is_verified) {
-          return reply.status(401).send({success: 'false', message: 'User needs to be verified'});
+          return reply.status(401).send({success: 'false', mail: dbUser.email, message: 'User needs to be verified'});
         }
 
         try {

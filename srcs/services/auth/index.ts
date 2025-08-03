@@ -3,8 +3,8 @@ import db from './data/db.js';
 import registerRoute from './routes/register.js';
 import twoFactorAuth from './routes/2fa.js';
 import { consumeQueue } from './routes/message.js';
-
 import dotenv from 'dotenv';
+import oauth2Google from './routes/googleOauth2.js';
 
 dotenv.config();
 
@@ -21,6 +21,7 @@ consumeQueue('user_delete', (msg: {username: string}) => {
         );
 });
 
+oauth2Google(app);
 registerRoute(app, db);
 twoFactorAuth(app, db);
 
