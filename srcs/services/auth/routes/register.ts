@@ -3,6 +3,7 @@ import Database from "better-sqlite3";
 import bcrypt from "bcrypt";
 import xss from "xss";
 import { generate2FACode, send2FACode } from "../utils/emailService.js";
+import { userInfo } from "../routes/2fa.js";
 
 async function emailVerificationSend(email: string, db: Database.Database, login:number): Promise<any> {
 
@@ -51,11 +52,14 @@ export default function registerRoute(
       }
       try {
         const existingUser = db
-          .prepare("SELECT * FROM users WHERE username = ?")
-          .get(user);
-        if (existingUser) {
+          .prepare("SELECT * FROM users WHERE email = ? OR username = ?")
+          .get(mail, user) as userInfo;
+        if (existingUser.email == mail) {
           console.log("User already exists");
           return reply.status(400).send({ error: "User already exists" });
+        } else if (existingUser.username == user) {
+          console.log("Username already taken");
+          return reply.status(400).send({ error: "Username already taken" });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -110,6 +114,7 @@ export default function registerRoute(
         }
 
         if (dbUser.google_signin) {
+          console.log('sign in via google');
           return reply.status(401).send({ error: 'Sign in via google' });
         }
 

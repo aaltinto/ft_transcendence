@@ -1,6 +1,39 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import Database from 'better-sqlite3'
+import crypto from 'crypto';
+import generateJWT from "../utils/token.js";
+import { userInfo } from '../routes/2fa';
+import { publishQueue } from "./message.js";
 
-export default function oauth2Google(fastify: FastifyInstance): void {
+function generateRandomPassword(length = 20) {
+  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+';
+  let password = '';
+  const randomBytes = crypto.randomBytes(length);
+  for (let i = 0; i < length; i++) {
+    password += characters[randomBytes[i] % characters.length];
+  }
+  return password;
+}
+
+async function isUsernameTaken(username: string, db: Database.Database): Promise<boolean> {
+  const row = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
+  return !!row;
+}
+
+async function generateUniqueUsername(name: string, lastname: string, db: Database.Database): Promise<string> {
+  let base = (name[0] || 'x') + lastname.slice(0, 6);
+  let username = base;
+  let counter = 1;
+
+  while (await isUsernameTaken(username, db)) {
+    username = `${base}${counter}`;
+    counter++;
+  }
+
+  return username;
+}
+
+export default function oauth2Google(fastify: FastifyInstance, db: Database.Database): void {
   interface googleProfile {
     name: string;
     email: string;
@@ -62,9 +95,25 @@ export default function oauth2Google(fastify: FastifyInstance): void {
 
     const userInfo = await userInfoRes.json() as googleProfile;
 
-    // Final: You can now use `userInfo` — up to you what you do next
-    // Example: Return user info to frontend
-    return reply.send({ user: userInfo });
+    const existingUser = await db.prepare("SELECT * FROM users WHERE email = ?")
+      .get(userInfo.email) as userInfo;
+    if (existingUser && !existingUser.google_signin) {
+      console.log("User already exist");
+      return reply.status(400).send({error: 'user already exist. sign in with email'});
+    } else if (!existingUser) {
+      const username = await generateUniqueUsername(userInfo.given_name, userInfo.family_name, db);
+      db.prepare("INSERT INTO users (username, password, email, google_signin, is_verified) VALUES (?, ?, ?, ?, ?)")
+        .run(username, generateRandomPassword(), userInfo.email, 'true', 'true');
+      await publishQueue('user_created', {username: username})
+    }
+    let user = existingUser;
+    if (!user) {
+      user = await db.prepare("SELECT * FROM users WHERE email = ?")
+      .get(userInfo.email) as userInfo;
+    }
+
+    const token = generateJWT(user);
+    return reply.status(200).send({token: token, username: user.username, email: user.email});
   });
 }
 

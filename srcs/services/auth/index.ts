@@ -21,7 +21,7 @@ consumeQueue('user_delete', (msg: {username: string}) => {
         );
 });
 
-oauth2Google(app);
+oauth2Google(app, db);
 registerRoute(app, db);
 twoFactorAuth(app, db);
 
