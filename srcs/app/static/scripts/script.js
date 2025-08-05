@@ -22,6 +22,41 @@ const welcomeMessage = document.getElementById('welcomeMessage');
 
 let currentUserEmail = '';
 
+function triggerFileUpload() {
+    document.getElementById('avatarUpload').click();
+  }
+
+  async function uploadAvatar() {
+    const fileInput = document.getElementById('avatarUpload');
+    const statusDiv = document.getElementById('uploadStatus');
+
+    if (!fileInput.files.length) return;
+
+    const file = fileInput.files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+
+    statusDiv.innerText = 'Uploading...';
+
+    try {
+      const response = await fetch(`${ROOT}/uploads/upload?username=${localStorage.getItem('username')}`, {
+        method: 'POST',
+        body: formData
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        document.getElementById('userAvatar').src = `${ROOT}${result.url}`;
+        statusDiv.innerText = 'Upload successful!';
+      } else {
+        statusDiv.innerText = 'Upload failed: ' + result.error;
+      }
+    } catch (error) {
+      statusDiv.innerText = 'Upload error: ' + error.message;
+    }
+  }
+
 window.addEventListener('DOMContentLoaded', async function() {
     // Read URL parameters
     const urlParams = new URLSearchParams(window.location.search);
