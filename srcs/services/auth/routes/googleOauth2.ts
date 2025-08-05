@@ -104,7 +104,7 @@ export default function oauth2Google(fastify: FastifyInstance, db: Database.Data
       const username = await generateUniqueUsername(userInfo.given_name, userInfo.family_name, db);
       db.prepare("INSERT INTO users (username, password, email, google_signin, is_verified) VALUES (?, ?, ?, ?, ?)")
         .run(username, generateRandomPassword(), userInfo.email, 'true', 'true');
-      await publishQueue('user_created', {username: username})
+      await publishQueue('user_created', {username: username, url: userInfo.picture})
     }
     let user = existingUser;
     if (!user) {
@@ -113,7 +113,9 @@ export default function oauth2Google(fastify: FastifyInstance, db: Database.Data
     }
 
     const token = generateJWT(user);
-    return reply.status(200).send({token: token, username: user.username, email: user.email});
+    const redirectUrl = `https://localhost:8443?token=${token}&username=${encodeURIComponent(user.username)}&email=${encodeURIComponent(user.email)}`;
+    return reply.redirect(redirectUrl);
+    // return reply.status(200).send({token: token, username: user.username, email: user.email});
   });
 }
 

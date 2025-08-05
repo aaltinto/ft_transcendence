@@ -1,23 +1,23 @@
-# POST http://localhost:3001/login
+# POST http://192.168.10.9:3001/login
 # Content-Type: application/json
 
 # {
-#   "username": "Ali",
-#   "password": "123"
+#   "username": "bakgun",
+#   "password": "1234"
 # }
 
 # eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJBbGkiLCJlbWFpbCI6ImFsdGludG9wcmFrYWxpOThAZ21haWwuY29tIiwiaWF0IjoxNzUzMjg5NzQ2LCJleHAiOjE3NTMyOTMzNDZ9.Fuk7lDtBMMMIv9Rg-C6cr9bhWcJHZZYZzxTVxOY7Ek4
 
-# POST http://localhost:3001/2fa/verify
+# POST http://192.168.10.9:3001/2fa/verify
 # Content-Type: application/json
 
 # {
 # 	"email": "berhanberkakgun@gmail.com",
-# 	"code": "351793"
+# 	"code": "550568"
 # }
 
-# DELETE http://localhost:3002/profile/delete
-# Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJBbGkiLCJlbWFpbCI6ImFsdGludG9wcmFrYWxpOThAZ21haWwuY29tIiwiaWF0IjoxNzUzMTg4MTc0LCJleHAiOjE3NTMxOTE3NzR9.C4HgxxZgYH2MZd9iRgK9vFyiHJf9fiFADRyC3MHizus
+DELETE http://localhost:3002/profile/delete
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywidXNlcm5hbWUiOiJBQWx0xLFudCIsImVtYWlsIjoiYWx0aW50b3ByYWthbGk5OEBnbWFpbC5jb20iLCJpYXQiOjE3NTQzNTE2MDAsImV4cCI6MTc1NDM1NTIwMH0.koujlmwtkH6NYbEf87cyXC8c14OOzhjKSK4J0xunRdE
 
 # GET http://localhost:3002/search?q=al&limit=3
 # Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJBbGkiLCJlbWFpbCI6ImFsdGludG9wcmFrYWxpOThAZ21haWwuY29tIiwiaWF0IjoxNzUzMjg5NzQ2LCJleHAiOjE3NTMyOTMzNDZ9.Fuk7lDtBMMMIv9Rg-C6cr9bhWcJHZZYZzxTVxOY7Ek4
@@ -38,8 +38,8 @@
 # 	"email": "berhanberkakgun@gmail.com"
 # }
 
-GET http://localhost:3002/profile?username=Ali Kemal
-Content-Type: application/json
+# GET http://localhost:3002/profile?username=AAltınt
+# Content-Type: application/json
 
 # GET http://localhost:3002/profile/1/friends
 # Content-Type: application/json

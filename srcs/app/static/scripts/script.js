@@ -2,6 +2,7 @@
 // Backend API URL'leri
 const AUTH_SERVICE = 'https://localhost:8443/auth';
 const USER_SERVICE = 'https://localhost:8443/user';
+const ROOT = 'https://localhost:8443'
 
 // DOM elementleri
 const loginSection = document.getElementById('loginSection');
@@ -20,6 +21,51 @@ const twoFAMessage = document.getElementById('twoFAMessage');
 const welcomeMessage = document.getElementById('welcomeMessage');
 
 let currentUserEmail = '';
+
+window.addEventListener('DOMContentLoaded', async function() {
+    // Read URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const username = urlParams.get('username');
+    const email = urlParams.get('email');
+    
+    if (token) {
+        // Store the authentication data
+        localStorage.setItem('authToken', token);
+        localStorage.setItem('username', username);
+        localStorage.setItem('email', email);
+        
+        // Clean up URL and redirect
+        window.history.replaceState({}, document.title, "/");
+        
+        // Redirect to dashboard or update UI
+        loginSection.classList.add('hidden');
+        dashboardSection.classList.remove('hidden');
+
+        try {
+            const response = await fetch(`${USER_SERVICE}/profile?username=${username}`);
+            const profile = await response.json();
+            if (profile.url) {
+                const avatarUrl = `${ROOT}${profile.url}`;
+                const userAvatar = document.getElementById('userAvatar');
+                if (userAvatar) {
+                    userAvatar.src = avatarUrl;
+                }
+                const welcomeMessage = document.getElementById('welcome_msg');
+                if (welcomeMessage) {
+                    welcomeMessage.innerHTML += ` ${profile.username}`;
+                }
+            }
+        } catch (err) {
+            console.log(`error: ${err}`);
+        }
+        // OR update current page UI
+        // updateUIForLoggedInUser();
+    } else {
+        // Handle error case
+        document.getElementById('loading').innerHTML = 'Authentication failed';
+    }
+});
 
 document.getElementById('google').addEventListener('click', () => {
     window.location.href = `${AUTH_SERVICE}/login/google`;

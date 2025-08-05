@@ -35,6 +35,8 @@ services:
       - ./services/kong/init-certs.sh:/docker-entrypoint.d/init-certs.sh:ro
     networks:
       - auth_network
+      - user_network
+      - static_network
   auth:
     build: services/auth/.
     container_name: auth
@@ -64,6 +66,19 @@ services:
     depends_on:
       - rabbitMQ
     restart: unless-stopped
+  static:
+    build: services/static/.
+    container_name: static
+    env_file:
+      - ../.env
+    ports:
+      - "3003:3003"
+    volumes:
+      - static_data:/app/uploads
+    networks:
+      - static_network
+      - user_network
+    restart: unless-stopped
   
   rabbitMQ:
     image: rabbitmq:3-management
@@ -81,9 +96,12 @@ services:
 volumes:
   auth_data:
   user_data:
+  static_data:
 
 networks:
   auth_network:
     driver: bridge
   user_network:
+    driver: bridge
+  static_network:
     driver: bridge

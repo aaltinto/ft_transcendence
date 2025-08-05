@@ -9,11 +9,32 @@ dotenv.config();
 const app = Fastify();
 
 
-consumeQueue('user_created', (msg: {username: string}) => {
-    // Check if user exists, if not, create in user DB
+consumeQueue('user_created', async (msg: {username: string, url?: string}) => {
     const exists = db.prepare('SELECT * FROM users WHERE username = ?').get(msg.username);
     if (!exists) {
-        db.prepare('INSERT INTO users (username) VALUES (?)').run(msg.username);
+        if (msg.url) {
+            try {
+                console.log('the google url', msg.url);
+                const response = await fetch('http://static:3003/fetch-image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        url: msg.url
+                    })
+                });
+
+                const avatar_url = await response.json() as {url: string};
+                console.log('link to avatar', avatar_url);
+                db.prepare('INSERT INTO users (username, avatar_url) VALUES (?, ?)').run(msg.username, avatar_url.url);
+            } catch (err) {
+                console.log ('error on fetch', err);
+                return;
+            }
+        } else {
+            db.prepare('INSERT INTO users (username) VALUES (?)').run(msg.username);
+        }
         console.log('User created in user service from RabbitMQ:', msg.username);
     }
     console.log('user create', msg.username);

@@ -12,6 +12,7 @@ export default function userManagement(
   }
   interface profile {
     id: number;
+    avatar_url: string;
     username: string;
     status: string;
     matches_played: number;
@@ -36,6 +37,7 @@ export default function userManagement(
         const parsedUser = user as profile;
         return reply.status(200).send({
           id: parsedUser.id,
+          url: parsedUser.avatar_url,
           username: parsedUser.username,
           status: parsedUser.status,
           matches_played: parsedUser.matches_played,
