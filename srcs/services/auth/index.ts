@@ -1,6 +1,6 @@
 import Fastify from 'fastify';
 import db from './data/db.js';
-import registerRoute from './routes/register.js';
+import authPlugin from './routes/register.js';
 import twoFactorAuth from './routes/2fa.js';
 import { consumeQueue } from './routes/message.js';
 import dotenv from 'dotenv';
@@ -21,8 +21,8 @@ consumeQueue('user_delete', (msg: {username: string}) => {
         );
 });
 
+app.register(authPlugin, { db });
 oauth2Google(app, db);
-registerRoute(app, db);
 twoFactorAuth(app, db);
 
 app.listen( {port : 3001, host: '0.0.0.0'}, () => {

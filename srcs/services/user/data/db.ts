@@ -158,7 +158,7 @@ export class FriendsService {
       WHERE (user_id = ? OR friend_id = ?) AND status = 'accepted'
     `);
     const result = stmt.get(userId, userId) as { count: number };
-    return Math.floor(result.count / 2); // Divide by 2 because relationships are stored twice
+    return Math.floor(result.count / 2);
   }
 }
 

@@ -39,7 +39,7 @@ export default function twoFactorAuth(
 
 		const code: string = generate2FACode();
 		const hashedCode: string = await bcrypt.hash(code, 10);
-		const expiresAt: number = Date.now() + 10 * 60 * 1000; // 10 min
+		const expiresAt: number = Date.now() + 10 * 60 * 1000;
 
 		// Store code and expiry in DB for this email
 		await db.prepare('UPDATE users SET two_fa_code=?, two_fa_expires=? WHERE email=?').run(hashedCode, expiresAt, SanitizedEmail);

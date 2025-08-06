@@ -9,6 +9,17 @@ dotenv.config();
 const app = Fastify();
 
 
+consumeQueue('update-link', async (msg: {url: string, username: string}) => {
+    const result = db.prepare('UPDATE users SET avatar_url = ? WHERE username = ?')
+    .run(msg.url, msg.username)
+
+    if (result.changes > 0) {
+        console.log('profile pic updated');
+    } else {
+        console.log('profile couldnt updated');
+    }
+});
+
 consumeQueue('user_created', async (msg: {username: string, url?: string}) => {
     const exists = db.prepare('SELECT * FROM users WHERE username = ?').get(msg.username);
     if (!exists) {
