@@ -2,7 +2,7 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import Database from "better-sqlite3";
 import bcrypt from "bcrypt";
 import xss from "xss";
-import { dbProfile, authService } from "../classes/authClass.js";
+import { authService } from "../classes/authClass.js";
 import fp from "fastify-plugin";
 
 async function authPlugin(
@@ -15,7 +15,7 @@ async function authPlugin(
     email: string;
   }
 
-  const auth = new authService();
+  let auth = new authService();
 
   fastify.post(
     "/register",
@@ -27,31 +27,34 @@ async function authPlugin(
 
       if (!user || !pass || !mail) {
         console.log("username and mail and password are required");
-        return reply
-          .status(400)
-          .send({
-            success: false,
-            error: "Username and mail and password are required",
-          });
+        return reply.status(400).send({
+          success: false,
+          error: "Username and mail and password are required",
+        });
       }
       try {
-        const ret = await auth.checkUserExist(opts.db, user, mail);
-        if (!ret.success) {
-          return reply.status(400).send({ success: false, error: ret.error });
+        const mailRet = await auth.checkUserExist_email(opts.db, mail);
+        if (!mailRet.success) {
+          return reply
+            .status(400)
+            .send({ success: false, error: mailRet.error });
         }
-        if (ret.user) {
-          const existingUser = ret.user;
-          if (existingUser.email == mail) {
-            console.log("User already exists");
-            return reply
-              .status(400)
-              .send({ success: false, error: "User already exists" });
-          } else if (existingUser.username == user) {
-            console.log("Username already taken");
-            return reply
-              .status(400)
-              .send({ success: false, error: "Username already taken" });
-          }
+        if (mailRet.user) {
+          return reply
+            .status(400)
+            .send({ success: false, error: "User already exists" });
+        }
+        const userRet = await auth.checkUserExist_username(opts.db, user);
+        if (!userRet.success) {
+          return reply
+            .status(400)
+            .send({ success: false, error: mailRet.error });
+        }
+        if (userRet.user) {
+          console.log("Username already taken");
+          return reply
+            .status(400)
+            .send({ success: false, error: "Username already taken" });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -67,13 +70,11 @@ async function authPlugin(
             .status(400)
             .send({ success: false, error: register.error });
         }
-        return reply
-          .status(201)
-          .send({
-            success: true,
-            message: "Verification message send",
-            data: { user: user, mail: mail },
-          });
+        return reply.status(201).send({
+          success: true,
+          message: "Verification message send",
+          data: { user: user, mail: mail },
+        });
       } catch (err) {
         console.log("Internal Server Error", err);
         reply
@@ -101,9 +102,13 @@ async function authPlugin(
       }
 
       try {
-        const dbRet = await auth.checkUserExist(opts.db, user);
+        const dbRet = await auth.checkUserExist_username(opts.db, user);
         if (!dbRet.success) {
           console.log("Username or password invalid");
+          return reply.status(401).send({ success: false, error: dbRet.error });
+        }
+
+        if (!dbRet.user) {
           return reply
             .status(401)
             .send({ success: false, error: "Username or password invalid" });
@@ -134,12 +139,10 @@ async function authPlugin(
           if (!ret.success) {
             return reply.status(400).send({ success: false, error: ret.error });
           }
-          reply
-            .status(200)
-            .send({
-              message: "Verification message send",
-              data: { user: dbUser.username, mail: dbUser.email },
-            });
+          reply.status(200).send({
+            message: "Verification message send",
+            data: { user: dbUser.username, mail: dbUser.email },
+          });
         }
       } catch (err) {
         console.log("Internal Server Error", err);

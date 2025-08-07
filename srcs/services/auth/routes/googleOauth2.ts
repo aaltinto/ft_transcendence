@@ -1,46 +1,14 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import Database from 'better-sqlite3'
+import Database from 'better-sqlite3';
 import crypto from 'crypto';
-import generateJWT from "../utils/token.js";
-import { userInfo } from '../routes/2fa';
-import { publishQueue } from "./message.js";
+import { authService, userInfo } from "../classes/authClass.js";
+import { oauth2Service } from "../classes/googleClass.js";
+import fp from "fastify-plugin"
 
-function generateRandomPassword(length = 20) {
-  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+';
-  let password = '';
-  const randomBytes = crypto.randomBytes(length);
-  for (let i = 0; i < length; i++) {
-    password += characters[randomBytes[i] % characters.length];
-  }
-  return password;
-}
-
-async function isUsernameTaken(username: string, db: Database.Database): Promise<boolean> {
-  const row = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
-  return !!row;
-}
-
-async function generateUniqueUsername(name: string, lastname: string, db: Database.Database): Promise<string> {
-  let base = (name[0] || 'x') + lastname.slice(0, 6);
-  let username = base;
-  let counter = 1;
-
-  while (await isUsernameTaken(username, db)) {
-    username = `${base}${counter}`;
-    counter++;
-  }
-
-  return username;
-}
-
-export default function oauth2Google(fastify: FastifyInstance, db: Database.Database): void {
-  interface googleProfile {
-    name: string;
-    email: string;
-    given_name: string;
-    family_name: string;
-    picture: string;
-  };
+function oauth2Google(fastify: FastifyInstance, db: Database.Database): void {
+  
+  let oauth2 = new oauth2Service;
+  let auth = new authService;
 
   fastify.get(
     "/login/google",
@@ -68,54 +36,39 @@ export default function oauth2Google(fastify: FastifyInstance, db: Database.Data
       return reply.code(400).send('Missing code');
     }
 
-    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code,
-        client_id: process.env.CLIENT_ID!,
-        client_secret: process.env.CLIENT_SECRET!,
-        redirect_uri: process.env.REDIRECT_URI!,
-        grant_type: 'authorization_code',
-      }),
-    });
-    const tokenData = await tokenRes.json();
-    const accessToken = tokenData.access_token;
-
-    if (!accessToken) {
+    const accessToken = await oauth2.getToken(code);
+    if (!accessToken.success) {
       return reply.code(400).send('Failed to get access token');
     }
 
-    // Step 4: Fetch User Info
-    const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
-
-    const userInfo = await userInfoRes.json() as googleProfile;
-
-    const existingUser = await db.prepare("SELECT * FROM users WHERE email = ?")
-      .get(userInfo.email) as userInfo;
-    if (existingUser && !existingUser.google_signin) {
-      console.log("User already exist");
-      return reply.status(400).send({error: 'user already exist. sign in with email'});
-    } else if (!existingUser) {
-      const username = await generateUniqueUsername(userInfo.given_name, userInfo.family_name, db);
-      db.prepare("INSERT INTO users (username, password, email, google_signin, is_verified) VALUES (?, ?, ?, ?, ?)")
-        .run(username, generateRandomPassword(), userInfo.email, 'true', 'true');
-      await publishQueue('user_created', {username: username, url: userInfo.picture})
+    const userInfoRes = await oauth2.getUserInfo(accessToken.token);
+    if (!userInfoRes.success || !userInfoRes.userInfo) {
+      return reply.code(400).send('Failed to fetch user info');
     }
-    let user = existingUser;
+    const userInfo = userInfoRes.userInfo;
+    const existingUser = await auth.checkUserExist_email(db, userInfo.email);
+    if (!existingUser.success) {
+      console.log(`User couldn't reqistered: ${existingUser.error}`)
+    }
+    else if (!existingUser.user) {
+      oauth2.registerUser(userInfo, db);
+    }
+    else if (!existingUser.user.google_signin) {
+      return reply.status(400).send({success: false, error: "User already exist sign in via email"});
+    }
+
+    let user = existingUser.user as userInfo;
     if (!user) {
-      user = await db.prepare("SELECT * FROM users WHERE email = ?")
-      .get(userInfo.email) as userInfo;
+      const userRes = await auth.checkUserExist_email(db, userInfo.email);
+      if (userRes.user) {
+        user = userRes.user as userInfo;
+      }
     }
 
-    const token = generateJWT(user);
+    const token = auth.generateJWT(user);
     const redirectUrl = `https://localhost:8443?token=${token}&username=${encodeURIComponent(user.username)}&email=${encodeURIComponent(user.email)}`;
     return reply.redirect(redirectUrl);
-    // return reply.status(200).send({token: token, username: user.username, email: user.email});
   });
 }
 
+export default fp(oauth2Google);

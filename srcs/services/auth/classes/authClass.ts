@@ -1,16 +1,24 @@
-import db from 'better-sqlite3'
-import nodemailer from 'nodemailer';
+import db from "better-sqlite3";
+import nodemailer from "nodemailer";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { publishQueue } from "../routes/message.js";
 
 export interface dbProfile {
-    id: number,
-    username: string, 
-    email: string,
-    password: string,
-    is_verified: boolean,
-    google_signin: boolean,
-    two_fa_code: string;
-	two_fa_expires: number;
+  id: number;
+  username: string;
+  email: string;
+  password: string;
+  is_verified: boolean;
+  google_signin: boolean;
+  two_fa_code: string;
+  two_fa_expires: number;
+}
+
+export interface userInfo {
+  username: string;
+  email: string;
+  id: number;
 }
 
 const HTML_tmp = `<!DOCTYPE html>
@@ -72,91 +80,170 @@ const HTML_tmp = `<!DOCTYPE html>
 `;
 
 class twoFAService {
-    private transporter;
+  private transporter;
 
-    constructor() {
-        this.transporter = nodemailer.createTransport({
-            service: 'Gmail',
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS
-            },
-        
-        });
+  constructor() {
+    this.transporter = nodemailer.createTransport({
+      service: "Gmail",
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+  }
+
+  generate2FACode(): string {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+  }
+
+  async send2FACode(email: string, code: string) {
+    await this.transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: `Email verification code: ${code}`,
+      html: HTML_tmp.replace("{{CODE}}", code),
+    });
+  }
+
+  async verify2fa(code: string, user: dbProfile, db: db.Database) {
+    const isValid = await bcrypt.compare(code, user.two_fa_code);
+
+    if (!isValid || Date.now() > user.two_fa_expires) {
+      return { success: false, error: "Invalid or expired code" };
     }
+    db.prepare(
+      "UPDATE users SET two_fa_code=NULL, two_fa_expires=NULL WHERE email=?"
+    ).run(user.email);
 
-    generate2FACode(): string {
-    	return Math.floor(100000 + Math.random() * 900000).toString();
-    }
-
-    async send2FACode(email: string, code: string) {
-        await this.transporter.sendMail({
-            from: process.env.EMAIL_USER,
-            to: email,
-            subject:`Email verification code: ${code}`,
-            html: HTML_tmp.replace('{{CODE}}', code)
-        })
-    }
-
-
-
-};
+    return { success: true };
+  }
+}
 
 export class authService {
+  twoFAService: twoFAService;
 
-    private twoFAService: twoFAService;
+  constructor() {
+    this.twoFAService = new twoFAService();
+  }
 
-    constructor() {
-        this.twoFAService = new twoFAService();
+  async checkUserExist_id(db: db.Database, id: number) {
+    if (!id) {
+      return { success: false, error: "id couldn't read" };
+    }
+    const user = (await db
+      .prepare("SELECT * FROM users WHERE id = ?")
+      .get(id)) as dbProfile;
+    if (user) {
+      return { success: true, user: user };
+    }
+    return { success: true, user: null, error: "User not found" };
+  }
+
+  async checkUserExist_email(db: db.Database, email: string) {
+    if (!email) {
+      return { success: false, error: "email couldn't read" };
+    }
+    const user = (await db
+      .prepare("SELECT * FROM users WHERE email = ?")
+      .get(email)) as dbProfile;
+    if (user) {
+      return { success: true, user: user };
+    }
+    return { success: true, user: null, error: "User not found" };
+  }
+
+  async checkUserExist_username(db: db.Database, username: string) {
+    if (!username) {
+      return { success: false, error: "username couldn't read" };
+    }
+    const user = (await db
+      .prepare("SELECT * FROM users WHERE username = ?")
+      .get(username)) as dbProfile;
+    if (user) {
+      return { success: true, user: user };
+    }
+    return { success: true, user: null, error: "User not found" };
+  }
+
+  async emailVerificationSend(
+    email: string,
+    db: db.Database,
+    login: number
+  ): Promise<any> {
+    const user = (await db
+      .prepare(
+        "SELECT two_fa_code, two_fa_expires, is_verified FROM users WHERE email=?"
+      )
+      .get(email)) as {
+      two_fa_code: string;
+      two_fa_expires: number;
+      is_verified: boolean;
+    };
+    if (!user) return { success: false, error: "User not found" };
+
+    if (user.is_verified && !login) {
+      return { success: false, error: "User already verified" };
     }
 
-    async checkUserExist(db: db.Database, username:string,  email?:string) {
-        if (!email && !username) {
-            return {success: false, error: 'email or username required'};
-        }
-        if (email) {
-            const user = await db.prepare("SELECT * FROM users WHERE email = ? OR username = ?")
-            .get(email, username) as dbProfile | undefined;
-            return {success: true, user: user};
-        }
-        const user = await db.prepare("SELECT * FROM users WHERE username = ?")
-        .get(username) as dbProfile | undefined;
-        return {success: true, user: user};
+    const code: string = this.twoFAService.generate2FACode();
+    const hashedCode: string = await bcrypt.hash(code, 10);
+    const expiresAt: number = Date.now() + 10 * 60 * 1000; // 10 min
+
+    // Store code and expiry in DB for this email
+    db.prepare(
+      "UPDATE users SET two_fa_code=?, two_fa_expires=?, is_verified=? WHERE email=?"
+    ).run(hashedCode, expiresAt, 1, email);
+
+    await this.twoFAService.send2FACode(email, code);
+    return { success: true, error: false };
+  }
+
+  async registerUser(
+    db: db.Database,
+    username: string,
+    email: string,
+    pass: string
+  ) {
+    const result = db
+      .prepare("INSERT INTO users (username, password, email) VALUES (?, ?, ?)")
+      .run(username, pass, email);
+
+    if (result.changes <= 0) {
+      return { success: false, error: "User couldn't registered" };
     }
 
-    async emailVerificationSend(email: string, db: db.Database, login:number): Promise<any> {
-    
-      const user = await db.prepare('SELECT two_fa_code, two_fa_expires, is_verified FROM users WHERE email=?').get(email) as { two_fa_code: string, two_fa_expires: number, is_verified: boolean };
-            if (!user)
-                return ({success: false, error: 'User not found' });
-    
-            if (user.is_verified && !login) {
-                return ({success: false, error: 'User already verified'})
-            }
-    
-            const code: string = this.twoFAService.generate2FACode();
-            const hashedCode: string = await bcrypt.hash(code, 10);
-            const expiresAt: number = Date.now() + 10 * 60 * 1000; // 10 min
-    
-            // Store code and expiry in DB for this email
-            db.prepare('UPDATE users SET two_fa_code=?, two_fa_expires=?, is_verified=? WHERE email=?').run(hashedCode, expiresAt, 1, email);
-    
-            await this.twoFAService.send2FACode(email, code);
-            return ({success: true,  error : false });
+    const status = await this.emailVerificationSend(email, db, 0);
+    if (status.error) {
+      return { success: false, error: status.error };
     }
+    return { success: true };
+  }
 
-    async registerUser(db: db.Database, username:string,  email:string, pass:string) {
-        const result = db.prepare("INSERT INTO users (username, password, email) VALUES (?, ?, ?)")
-        .run(username, pass, email);
-        
-        if (result.changes <= 0) {
-            return {success: false, error: 'User couldn\'t registered'}
-        }
+  async saveUser(username: string, db: db.Database) {
+    db.prepare("UPDATE users SET is_verified=TRUE WHERE username=?").run(
+      username
+    );
 
-        const status = await this.emailVerificationSend(email, db, 0);
-        if (status.error) {
-            return {success: false, error: status.error};
-        }
-        return {success: true};
+    try {
+      await publishQueue("user_created", { username: username });
+      console.log("Message sent");
+      return { success: true };
+    } catch (err) {
+      console.log("Error while sending messages:", err);
+      return { success: false, error: "User creation failed" };
     }
-};
+  }
+
+  generateJWT(user: userInfo) {
+    const token = jwt.sign(
+      {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+      },
+      process.env.JWT_SECRET!,
+      { expiresIn: "1h" }
+    );
+    return token;
+  }
+}

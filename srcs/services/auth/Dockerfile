@@ -10,7 +10,6 @@ RUN npm install --include=dev
 COPY data/. data/.
 COPY classes/. classes/.
 COPY routes/. routes/.
-COPY utils/. utils/.
 COPY index.ts .
 
 RUN npm run build

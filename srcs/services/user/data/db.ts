@@ -16,7 +16,7 @@ function initDB() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT UNIQUE NOT NULL,
       display_name TEXT UNIQUE,
-      avatar_url TEXT DEFAULT 'static/media/default.jpeg',
+      avatar_url TEXT DEFAULT 'uploads/default.jpeg',
       status TEXT DEFAULT 'offline',
       matches_played INTEGER DEFAULT 0,
       matches_won INTEGER DEFAULT 0,

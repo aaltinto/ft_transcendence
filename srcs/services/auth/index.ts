@@ -22,8 +22,8 @@ consumeQueue('user_delete', (msg: {username: string}) => {
 });
 
 app.register(authPlugin, { db });
-oauth2Google(app, db);
-twoFactorAuth(app, db);
+app.register(twoFactorAuth, db);
+app.register(oauth2Google, db);
 
 app.listen( {port : 3001, host: '0.0.0.0'}, () => {
     console.log("Server running at localhost:3000");

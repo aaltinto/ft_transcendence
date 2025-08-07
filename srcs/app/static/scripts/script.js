@@ -140,10 +140,10 @@ loginForm.addEventListener('submit', async (e) => {
         console.log("login success", data);
         loginSection.classList.add('hidden');
         twoFASection.classList.remove('hidden');
-        currentUserEmail = data.data.mail;
+        currentUserEmail = data.data.user;
     } else {
         if (data.message === "User needs to be verified") {
-            currentUserEmail = data.mail;
+            currentUserEmail = data.username;
             loginSection.classList.add('hidden');
             twoFASection.classList.remove('hidden');
             return;
@@ -195,7 +195,7 @@ twoFAForm.addEventListener('submit', async (e) => {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            email: currentUserEmail,
+            username: currentUserEmail,
             code: verificationCode
         })
     });
