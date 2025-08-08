@@ -15,4 +15,4 @@ WORKDIR /app
 
 # Run entrypoint to generate kong.yml and start Kong
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["kong", "start", "--v", "--conf", "/etc/kong/kong.conf.default", "--declarative-config", "/app/kong.yml"]
+CMD ["kong", "start", "--v", "-c", "/app/kong.yml"]
