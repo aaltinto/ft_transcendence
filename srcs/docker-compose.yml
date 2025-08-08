@@ -66,6 +66,17 @@ services:
       - static_network
       - user_network
     restart: unless-stopped
+
+  game:
+    build: services/game/.
+    container_name: game
+    env_file:
+      - ../.env
+    ports:
+      - "3004:3004"
+    networks:
+      - game_network
+    restart: unless-stopped
   
   rabbitMQ:
     image: rabbitmq:3-management
@@ -91,4 +102,6 @@ networks:
   user_network:
     driver: bridge
   static_network:
+    driver: bridge
+  game_network:
     driver: bridge

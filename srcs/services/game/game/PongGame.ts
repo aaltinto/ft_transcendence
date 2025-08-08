@@ -30,7 +30,7 @@ interface GameState {
 export class PongGame {
   private gameId: string;
   private players: Player[] = [];
-  private ball: Ball;
+  private ball!: Ball; // Definite assignment assertion
   private isRunning: boolean = false;
   private gameLoop?: NodeJS.Timeout;
   private playerConnections: string[] = [];

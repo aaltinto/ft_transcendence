@@ -19,9 +19,13 @@ const app = Fastify({
 // WebSocket support
 await app.register(websocket);
 
-// Static files
+// Static files - check if we're in production (dist) or development
+const staticPath = process.env.NODE_ENV === 'production' 
+  ? join(__dirname, 'public') 
+  : join(__dirname, 'public');
+
 await app.register(staticPlugin, {
-  root: join(__dirname, 'public'),
+  root: staticPath,
   prefix: '/static/'
 });
 
@@ -45,8 +49,9 @@ app.get('/health', async (request, reply) => {
 
 const start = async () => {
   try {
-    await app.listen({ port: 3003, host: '0.0.0.0' });
-    console.log('Game service running on port 3003');
+    await app.listen({ port: 3004, host: '0.0.0.0' });
+    console.log('Game service running on port 3004');
+    console.log('Static files served from:', staticPath);
   } catch (err) {
     app.log.error(err);
     process.exit(1);

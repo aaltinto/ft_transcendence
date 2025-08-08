@@ -35,7 +35,7 @@ export class GameManager {
     const connectionId = this.generateConnectionId();
     this.connections.set(connectionId, connection);
 
-    connection.socket.on('message', (message) => {
+    connection.socket.on('message', (message: Buffer) => {
       try {
         const data = JSON.parse(message.toString());
         this.handleMessage(connectionId, data);
