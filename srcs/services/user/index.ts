@@ -50,7 +50,7 @@ consumeQueue('user_created', async (msg: {username: string, url?: string}) => {
     }
     console.log('user create', msg.username);
 });
-userManagement(app, db);
+app.register(userManagement, db);
 friendRoutes(app);
 
 app.listen( {port : 3002, host: '0.0.0.0'}, () => {

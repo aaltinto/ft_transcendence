@@ -2,53 +2,30 @@ import { FastifyReply, FastifyInstance, FastifyRequest } from "fastify";
 import Database from "better-sqlite3";
 import { authenticateJWT } from "../middleware/authenticateJWT.js";
 import { publishQueue } from "./message.js";
+import { userProfile, userService } from "../classes/userClass.js";
+import fp from "fastify-plugin"
 
-export default function userManagement(
+function userManagement(
   fastify: FastifyInstance,
   db: Database.Database
 ): void {
   interface profileBody {
     username: string;
   }
-  interface profile {
-    id: number;
-    avatar_url: string;
-    username: string;
-    status: string;
-    matches_played: number;
-    matches_won: number;
-    last_active: Date;
-    created_at: Date;
-  }
+
+  let userClass = new userService;
 
   fastify.get(
     "/profile",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const username = request.query as profileBody;
-      console.log("Fetching profile for user:", username.username);
-      try {
-        const user = db
-          .prepare(`SELECT * FROM users WHERE username = ?`)
-          .get(username.username);
-        console.log("DB result:", user);
-        if (!user) {
+      const {username} = request.query as profileBody;
+      console.log("Fetching profile for user:", username);
+        const profileRes = await userClass.getProfile(username, db);
+        if (!profileRes.success || !profileRes.user) {
           return reply.status(404).send("User not found");
         }
-        const parsedUser = user as profile;
-        return reply.status(200).send({
-          id: parsedUser.id,
-          url: parsedUser.avatar_url,
-          username: parsedUser.username,
-          status: parsedUser.status,
-          matches_played: parsedUser.matches_played,
-          matches_won: parsedUser.matches_won,
-          last_active: parsedUser.last_active,
-          created_at: parsedUser.created_at,
-        });
-      } catch (err) {
-        console.log("internal server error on profile");
-        return reply.status(500).send("Internal Server Error");
-      }
+        const parsedUser = profileRes.user as userProfile;
+        return reply.status(200).send(parsedUser);
     }
   );
 
@@ -57,7 +34,7 @@ export default function userManagement(
     { preHandler: [authenticateJWT] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const user = (request as any).user;
+        const user = request.user;
 
         if (!user || !user.username) {
           return reply.status(400).send({
@@ -68,12 +45,15 @@ export default function userManagement(
 
         const username = user.username;
         await publishQueue("user_delete", { username: username });
-        // Check if user exists before attempting deletion
-        const existingUser = db
-          .prepare("SELECT id, username FROM users WHERE username = ?")
-          .get(username) as { id: number; username: string };
+        const existingUser = await userClass.checkUserExist_username(db, username);
 
-        if (!existingUser) {
+        if (!existingUser.success) {
+          return reply.status(500).send({
+            error: existingUser.error,
+            message: `internal server error`,
+          });
+        }
+        if (!existingUser.user) {
           return reply.status(404).send({
             error: "User not found",
             message: `User with username '${username}' does not exist`,
@@ -93,15 +73,15 @@ export default function userManagement(
 
         // Log the deletion for audit purposes
         console.log(
-          `User account deleted: ${username} (ID: ${existingUser.id})`
+          `User account deleted: ${username} (ID: ${existingUser.user.id})`
         );
 
         return reply.status(200).send({
           success: true,
           message: "User account successfully deleted",
           deletedUser: {
-            id: existingUser.id,
-            username: existingUser.username,
+            id: existingUser.user.id,
+            username: existingUser.user.username,
           },
         });
       } catch (error) {
@@ -131,7 +111,7 @@ export default function userManagement(
           limit = "5",
           min_length = "2",
         } = request.query as searchQuery;
-        const currentUser = (request as any).user;
+        const currentUser = request.user;
 
         const minLength = parseInt(min_length) || 2;
 
@@ -189,3 +169,5 @@ export default function userManagement(
     }
   );
 }
+
+export default fp(userManagement);
