@@ -52,7 +52,7 @@ async function twoFactorAuth(
       const cleanCode: string = xss(code);
 
       if (!SanitizedUsername || !cleanCode) {
-        return reply.status(400).send({ error: "Code and email required" });
+        return reply.status(400).send({ error: "Code and username required" });
       }
 
       const userExist = await auth.checkUserExist_username(db, SanitizedUsername);
@@ -68,6 +68,7 @@ async function twoFactorAuth(
       }
 
       const user = userExist.user;
+      console.log(user);
 
       const ret = await auth.twoFAService.verify2fa(cleanCode, user, db);
       if (!ret.success) {

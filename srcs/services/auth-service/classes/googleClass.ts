@@ -37,7 +37,16 @@ export class oauth2Service {
     lastname: string,
     db: Database.Database
   ): Promise<string> {
-    let base = (name[0] || "x") + lastname.slice(0, 6);
+    const normalizeString = (str: string): string => {
+    return str
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
+  };
+    const stripedName = normalizeString(name);
+    const stripedLastname = normalizeString(lastname);
+    let base = (stripedName[0] || "x") + stripedLastname.slice(0, 7);
     let username = base;
     let counter = 1;
 
@@ -96,12 +105,13 @@ export class oauth2Service {
         "INSERT INTO users (username, password, email, google_signin, is_verified) VALUES (?, ?, ?, ?, ?)"
       )
       .run(username, this.generateRandomPassword(), userInfo.email, 1, 1);
-    if (result.changes >= 0) {
+    if (result.changes === 0) {
       return { success: false, error: "User couldn't registered" };
     }
     await publishQueue("user_created", {
       username: username,
       url: userInfo.picture,
     });
+    return {success: true, error: null};
   }
 }

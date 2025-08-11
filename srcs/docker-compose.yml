@@ -1,9 +1,14 @@
 services:
   nginx:
-    build: services/nginx/.
+    build: services/web-server/.
     container_name: nginx
     volumes:
-      - ./app:/app
+      - ./frontend:/frontend
+    env_file:
+      - ../.env
+    ports:
+      - "8080:8080"
+      - "8443:8443"
     depends_on:
       - auth
       - user
@@ -11,21 +16,9 @@ services:
       - auth_network
       - user_network
     restart: unless-stopped
-  
-  kong:
-    build: services/kong/.
-    container_name: kong
-    env_file:
-      - ../.env
-    ports:
-      - "8443:8443"     # Kong public ingress (mapped to port 80)
-      - "8001:8001"   # Kong admin API
-    networks:
-      - auth_network
-      - user_network
-      - static_network
+
   auth:
-    build: services/auth/.
+    build: services/auth-service/.
     container_name: auth
     ports:
       - "3001:3001"
@@ -40,7 +33,7 @@ services:
     restart: unless-stopped
   
   user:
-    build: services/user/.
+    build: services/user-service/.
     container_name: user
     env_file:
       - ../.env
@@ -53,8 +46,10 @@ services:
     depends_on:
       - rabbitMQ
     restart: unless-stopped
+
+
   static:
-    build: services/static/.
+    build: services/static-service/.
     container_name: static
     env_file:
       - ../.env
@@ -67,16 +62,16 @@ services:
       - user_network
     restart: unless-stopped
 
-  game:
-    build: services/game/.
-    container_name: game
-    env_file:
-      - ../.env
-    ports:
-      - "3004:3004"
-    networks:
-      - game_network
-    restart: unless-stopped
+  # game:
+  #   build: services/game-service/.
+  #   container_name: game
+  #   env_file:
+  #     - ../.env
+  #   ports:
+  #     - "3004:3004"
+  #   networks:
+  #     - game_network
+  #   restart: unless-stopped
   
   rabbitMQ:
     image: rabbitmq:3-management

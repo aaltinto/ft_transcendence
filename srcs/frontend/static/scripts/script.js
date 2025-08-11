@@ -78,7 +78,12 @@ window.addEventListener('DOMContentLoaded', async function() {
         dashboardSection.classList.remove('hidden');
 
         try {
-            const response = await fetch(`${USER_SERVICE}/profile?username=${username}`);
+            const response = await fetch(`${USER_SERVICE}/profile?username=${username}`, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            });
             const profile = await response.json();
             if (profile.url) {
                 const avatarUrl = `${ROOT}${profile.url}`;

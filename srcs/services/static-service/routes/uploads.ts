@@ -40,7 +40,7 @@ const uploadRoute: FastifyPluginAsync = async (fastify) => {
     return reply.status(200).send({ url: fileUrl });
   } catch (err) {
     console.error('Upload error:', err);
-    return reply.code(500).send({ error: 'Internal Server Error' });
+    return reply.status(500).send({ error: 'Internal Server Error' });
   }
 });
 

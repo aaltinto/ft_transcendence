@@ -191,8 +191,8 @@ export class authService {
 
     // Store code and expiry in DB for this email
     db.prepare(
-      "UPDATE users SET two_fa_code=?, two_fa_expires=?, is_verified=? WHERE email=?"
-    ).run(hashedCode, expiresAt, 1, email);
+      "UPDATE users SET two_fa_code=?, two_fa_expires=? WHERE email=?"
+    ).run(hashedCode, expiresAt, email);
 
     await this.twoFAService.send2FACode(email, code);
     return { success: true, error: false };

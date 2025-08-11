@@ -9,22 +9,22 @@ down:
 build:
 	docker compose -f $(COMPOSE_LOCATION) build
 crt:
-	-@mkdir srcs/services/kong/certs
+	-@mkdir srcs/services/web-server/certs
 
 	# Generate private key
-	openssl genrsa -out srcs/services/kong/certs/server.key 2048
+	openssl genrsa -out srcs/services/web-server/certs/server.key 2048
 
 	# Generate certificate signing request
-	openssl req -new -key srcs/services/kong/certs/server.key -out srcs/services/kong/certs/server.csr -subj "/CN=localhost/O=Transcendence/C=TR"
+	openssl req -new -key srcs/services/web-server/certs/server.key -out srcs/services/web-server/certs/server.csr -subj "/CN=localhost/O=Transcendence/C=TR"
 
 	# Generate self-signed certificate
-	openssl x509 -req -in srcs/services/kong/certs/server.csr -signkey srcs/services/kong/certs/server.key -out srcs/services/kong/certs/server.crt -days 365
+	openssl x509 -req -in srcs/services/web-server/certs/server.csr -signkey srcs/services/web-server/certs/server.key -out srcs/services/web-server/certs/server.crt -days 365
 
 	# Clean up CSR file
-	rm srcs/services/kong/certs/server.csr
+	rm srcs/services/web-server/certs/server.csr
 
-	chmod 644 srcs/services/kong/certs/server.crt
-	chmod 600 srcs/services/kong/certs/server.key
+	chmod 644 srcs/services/web-server/certs/server.crt
+	chmod 600 srcs/services/web-server/certs/server.key
 
 
 fclean:
@@ -34,5 +34,5 @@ fclean:
 	-docker volume rm $$(docker volume ls -q)
 	-docker network rm $$(docker network ls -q)
 	docker system prune --all --volumes
-	rm -rf srcs/services/kong/certs/server.key srcs/services/kong/certs/server.crt
+	rm -rf srcs/services/web-server/certs/server.key srcs/services/web-server/certs/server.crt
 .PHONY: all up down build

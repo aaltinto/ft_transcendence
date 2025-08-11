@@ -49,9 +49,14 @@ function oauth2Google(fastify: FastifyInstance, db: Database.Database): void {
     const existingUser = await auth.checkUserExist_email(db, userInfo.email);
     if (!existingUser.success) {
       console.log(`User couldn't reqistered: ${existingUser.error}`)
+      return reply.status(400).send({success: false, error: `User couldn't reqistered: ${existingUser.error}`});
     }
     else if (!existingUser.user) {
-      oauth2.registerUser(userInfo, db);
+      const status = await oauth2.registerUser(userInfo, db);
+      if (!status.success) {
+        console.log(status.error);
+        return reply.status(400).send({success: false, error: status.error});
+      }
     }
     else if (!existingUser.user.google_signin) {
       return reply.status(400).send({success: false, error: "User already exist sign in via email"});
