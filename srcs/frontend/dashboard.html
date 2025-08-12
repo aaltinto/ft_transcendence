@@ -35,6 +35,7 @@
         // Multi-language support
         const languages = {
             tr: {
+                title: "Transcendence - Dashboard",
                 welcome: "🎉 HOŞ GELDİN",
                 online: "Çevrimiçi",
                 quickActions: "Hızlı İşlemler",
@@ -81,6 +82,7 @@
                 dayTheme: "Gündüz"
             },
             en: {
+                title: "Transcendence - Dashboard",
                 welcome: "🎉 WELCOME",
                 online: "Online",
                 quickActions: "Quick Actions",
@@ -127,6 +129,7 @@
                 dayTheme: "Day"
             },
             ru: {
+                title: "Transcendence - Панель",
                 welcome: "🎉 ДОБРО ПОЖАЛОВАТЬ",
                 online: "В сети",
                 quickActions: "Быстрые действия",
@@ -394,82 +397,93 @@
                         <span data-lang="friends">Arkadaşlar</span>
                     </button>
                     
-                    <button onclick="showSettings()" 
-                            class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center space-x-3">
-                        <span class="text-xl">⚙️</span>
-                        <span data-lang="settings">Ayarlar</span>
-                    </button>
-                    
-                    <button onclick="showHelp()" 
-                            class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center space-x-3">
-                        <span class="text-xl">❓</span>
-                        <span data-lang="help">Yardım</span>
-                    </button>
-                    
-                    <button onclick="toggleLanguageSelector()" 
+                    <button onclick="toggleSettingsMenu()" 
                             class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center justify-between">
                         <div class="flex items-center space-x-3">
-                            <span class="text-xl">🌐</span>
-                            <span data-lang="languageOptions">Dil Seçenekleri</span>
+                            <span class="text-xl">⚙️</span>
+                            <span data-lang="settings">Ayarlar</span>
                         </div>
-                        <svg id="languageArrow" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg id="settingsArrow" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </button>
                     
-                    <button onclick="toggleThemeSelector()" 
-                            class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center justify-between">
-                        <div class="flex items-center space-x-3">
-                            <span class="text-xl">🎨</span>
-                            <span data-lang="theme">Tema</span>
+                    <!-- Settings Submenu -->
+                    <div id="settingsMenu" class="hidden bg-white/5 rounded-xl p-3 border border-white/10 ml-4 space-y-2">
+                        <!-- Help Option -->
+                        <button onclick="showHelp()" 
+                                class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center space-x-3 transition-colors duration-200">
+                            <span class="text-lg">❓</span>
+                            <span data-lang="help">Yardım</span>
+                        </button>
+                        
+                        <!-- Language Options -->
+                        <button onclick="toggleLanguageSelector()" 
+                                class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between transition-colors duration-200">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-lg">🌐</span>
+                                <span data-lang="languageOptions">Dil Seçenekleri</span>
+                            </div>
+                            <svg id="languageArrow" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        
+                        <!-- Language Dropdown -->
+                        <div id="languageOptions" class="bg-white/10 rounded-lg p-2 ml-6 space-y-1">
+                            <button onclick="changeLanguage('tr')" 
+                                    id="langOptionTr"
+                                    class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded flex items-center space-x-2 transition-colors duration-200 text-sm">
+                                <span>🇹🇷</span>
+                                <span>Türkçe</span>
+                            </button>
+                            <button onclick="changeLanguage('en')" 
+                                    id="langOptionEn"
+                                    class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded flex items-center space-x-2 transition-colors duration-200 text-sm">
+                                <span>🇺🇸</span>
+                                <span>English</span>
+                            </button>
+                            <button onclick="changeLanguage('ru')" 
+                                    id="langOptionRu"
+                                    class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded flex items-center space-x-2 transition-colors duration-200 text-sm">
+                                <span>🇷🇺</span>
+                                <span>Русский</span>
+                            </button>
                         </div>
-                        <svg id="themeArrow" class="w-5 h-5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </button>
-                    
-                    <!-- Language Options Dropdown -->
-                    <div id="languageOptions" class="hidden bg-white/5 rounded-xl p-3 border border-white/10 ml-4 space-y-2">
-                        <button onclick="changeLanguage('tr')" 
-                                id="langOptionTr"
-                                class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center space-x-3 transition-colors duration-200">
-                            <span class="text-lg">🇹🇷</span>
-                            <span>Türkçe</span>
+                        
+                        <!-- Theme Options -->
+                        <button onclick="toggleThemeSelector()" 
+                                class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between transition-colors duration-200">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-lg">🎨</span>
+                                <span data-lang="theme">Tema</span>
+                            </div>
+                            <svg id="themeArrow" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
                         </button>
-                        <button onclick="changeLanguage('en')" 
-                                id="langOptionEn"
-                                class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center space-x-3 transition-colors duration-200">
-                            <span class="text-lg">🇺🇸</span>
-                            <span>English</span>
-                        </button>
-                        <button onclick="changeLanguage('ru')" 
-                                id="langOptionRu"
-                                class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center space-x-3 transition-colors duration-200">
-                            <span class="text-lg">🇷🇺</span>
-                            <span>Русский</span>
-                        </button>
-                    </div>
-                    
-                    <!-- Theme Options Dropdown -->
-                    <div id="themeOptions" class="hidden bg-white/5 rounded-xl p-3 border border-white/10 ml-4 space-y-2">
-                        <button onclick="changeTheme('default')" 
-                                id="themeOptionDefault"
-                                class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center space-x-3 transition-colors duration-200 bg-white/20">
-                            <span class="text-lg">🌈</span>
-                            <span data-lang="defaultTheme">Varsayılan</span>
-                        </button>
-                        <button onclick="changeTheme('night')" 
-                                id="themeOptionNight"
-                                class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center space-x-3 transition-colors duration-200">
-                            <span class="text-lg">🌙</span>
-                            <span data-lang="nightTheme">Gece</span>
-                        </button>
-                        <button onclick="changeTheme('day')" 
-                                id="themeOptionDay"
-                                class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center space-x-3 transition-colors duration-200">
-                            <span class="text-lg">☀️</span>
-                            <span data-lang="dayTheme">Gündüz</span>
-                        </button>
+                        
+                        <!-- Theme Dropdown -->
+                        <div id="themeOptions" class="hidden bg-white/10 rounded-lg p-2 ml-6 space-y-1">
+                            <button onclick="changeTheme('default')" 
+                                    id="themeOptionDefault"
+                                    class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded flex items-center space-x-2 transition-colors duration-200 text-sm bg-white/20">
+                                <span>🌈</span>
+                                <span data-lang="defaultTheme">Varsayılan</span>
+                            </button>
+                            <button onclick="changeTheme('night')" 
+                                    id="themeOptionNight"
+                                    class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded flex items-center space-x-2 transition-colors duration-200 text-sm">
+                                <span>🌙</span>
+                                <span data-lang="nightTheme">Gece</span>
+                            </button>
+                            <button onclick="changeTheme('day')" 
+                                    id="themeOptionDay"
+                                    class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded flex items-center space-x-2 transition-colors duration-200 text-sm">
+                                <span>☀️</span>
+                                <span data-lang="dayTheme">Gündüz</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -488,20 +502,13 @@
         <div class="flex-1 flex flex-col overflow-hidden" id="mainContent">
             <!-- Header Navigation -->
             <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
-                <div class="flex justify-between items-center">
-                    <div class="flex items-center space-x-4">
-                        <div class="text-2xl font-bold text-white">🏓 Transcendence</div>
-                    </div>
-                    
+                <div class="flex justify-end items-center">
                     <div class="flex items-center space-x-4">
                         <!-- User Avatar -->
                         <div class="flex items-center">
                             <div id="headerAvatar" 
-                                 class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform duration-200">
-                                // Eğer token yoksa login sayfasına yönlendir
-                                if (!localStorage.getItem('token')) {
-                                    window.location.href = '/index.html';
-                                }
+                                 class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform duration-200"
+                                 onclick="changeAvatar()">
                                 👤
                             </div>
                         </div>
@@ -629,7 +636,75 @@
                             </div>
                         </div>
                         <div class="space-y-3 md:space-y-4 mt-3 hidden" id="extendedLeaderboard">
-                            <!-- Extended leaderboard items will be added here -->
+                            <!-- 4th Place -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-slate-600 rounded-full flex items-center justify-center text-white font-bold">4</div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">🎯</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base">4. CyberNinja - 65% <span id="winText4">kazanma</span></p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-white text-sm md:text-base">1,542</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 5th Place -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-slate-600 rounded-full flex items-center justify-center text-white font-bold">5</div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">🚀</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base">5. SpeedRunner - 61% <span id="winText5">kazanma</span></p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-white text-sm md:text-base">1,387</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 6th Place -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-slate-600 rounded-full flex items-center justify-center text-white font-bold">6</div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">⭐</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base">6. StarPlayer - 59% <span id="winText6">kazanma</span></p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-white text-sm md:text-base">1,203</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 7th Place -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-slate-600 rounded-full flex items-center justify-center text-white font-bold">7</div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">🔥</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base">7. FireMaster - 56% <span id="winText7">kazanma</span></p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-white text-sm md:text-base">1,089</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 8th Place -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-slate-600 rounded-full flex items-center justify-center text-white font-bold">8</div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">💎</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base">8. DiamondHit - 54% <span id="winText8">kazanma</span></p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-white text-sm md:text-base">967</p>
+                                </div>
+                            </div>
                         </div>
                         <!-- Show More Button at Bottom -->
                         <div class="mt-4 text-center">
@@ -697,7 +772,85 @@
                             </div>
                         </div>
                         <div class="space-y-3 md:space-y-4 mt-3 hidden" id="extendedRecentGames">
-                            <!-- Extended recent games will be added here -->
+                            <!-- Game 4 -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">🎯</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base" id="gameMode4">vs. CyberNinja</p>
+                                        <p class="text-gray-300 text-xs" id="gameTime4">5 saat önce</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-red-400 font-bold text-sm md:text-base" data-lang="lost_status">Kaybettin</p>
+                                    <p class="text-white text-sm md:text-base">8 - 11</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Game 5 -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">🚀</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base" id="gameMode5">vs. SpeedRunner</p>
+                                        <p class="text-gray-300 text-xs" id="gameTime5">6 saat önce</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-green-400 font-bold text-sm md:text-base" data-lang="won_status">Kazandın!</p>
+                                    <p class="text-white text-sm md:text-base">11 - 5</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Game 6 -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">⭐</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base" id="gameMode6">vs. StarPlayer</p>
+                                        <p class="text-gray-300 text-xs" id="gameTime6">8 saat önce</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-green-400 font-bold text-sm md:text-base" data-lang="won_status">Kazandın!</p>
+                                    <p class="text-white text-sm md:text-base">11 - 7</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Game 7 -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">🔥</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base" id="gameMode7">vs. FireMaster</p>
+                                        <p class="text-gray-300 text-xs" id="gameTime7">10 saat önce</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-red-400 font-bold text-sm md:text-base" data-lang="lost_status">Kaybettin</p>
+                                    <p class="text-white text-sm md:text-base">7 - 11</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Game 8 -->
+                            <div class="flex items-center justify-between bg-gray-600/30 rounded-lg p-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <div class="avatar-placeholder w-8 h-8 rounded-full flex items-center justify-center">💎</div>
+                                    <div>
+                                        <p class="text-white font-medium text-sm md:text-base" id="gameMode8">vs. DiamondHit</p>
+                                        <p class="text-gray-300 text-xs" id="gameTime8">12 saat önce</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-green-400 font-bold text-sm md:text-base" data-lang="won_status">Kazandın!</p>
+                                    <p class="text-white text-sm md:text-base">11 - 9</p>
+                                </div>
+                            </div>
                         </div>
                         <!-- Show More Button at Bottom -->
                         <div class="mt-4 text-center">
@@ -756,6 +909,7 @@
         let recentGamesExpanded = false;
         let languageOptionsExpanded = false;
         let themeOptionsExpanded = false;
+        let settingsMenuExpanded = false;
         let currentTheme = 'default';
         
         // Theme functions
@@ -816,7 +970,12 @@
         
         // Language functions
         function changeLanguage(lang) {
+            console.log('changeLanguage called with:', lang);
             currentLanguage = lang;
+            
+            // Update HTML lang attribute
+            document.documentElement.lang = lang;
+            
             updateLanguageDisplay();
             updateLanguageOptionStates(lang);
             
@@ -827,6 +986,7 @@
             updateButtonTexts();
             
             showNotification('🌐', languages[lang].languageOptions + ' - ' + getLanguageChangedText(lang));
+            console.log('Language changed to:', lang);
         }
         
         function getLanguageChangedText(lang) {
@@ -840,6 +1000,11 @@
         
         function updateLanguageDisplay() {
             const lang = languages[currentLanguage];
+            
+            // Update document title
+            document.title = lang.title;
+            
+            // Update all data-lang elements
             document.querySelectorAll('[data-lang]').forEach(element => {
                 const key = element.getAttribute('data-lang');
                 if (lang[key]) {
@@ -860,7 +1025,7 @@
             };
             
             // Update win rate texts in leaderboard if they exist
-            for (let i = 1; i <= 3; i++) {
+            for (let i = 1; i <= 8; i++) {
                 const winTextElement = document.getElementById(`winText${i}`);
                 if (winTextElement) {
                     winTextElement.textContent = winTexts[currentLanguage];
@@ -911,16 +1076,52 @@
                     'tr': '4 saat önce',
                     'en': '4 hours ago',
                     'ru': '4 часа назад'
+                },
+                '5h': {
+                    'tr': '5 saat önce',
+                    'en': '5 hours ago',
+                    'ru': '5 часов назад'
+                },
+                '6h': {
+                    'tr': '6 saat önce',
+                    'en': '6 hours ago',
+                    'ru': '6 часов назад'
+                },
+                '8h': {
+                    'tr': '8 saat önce',
+                    'en': '8 hours ago',
+                    'ru': '8 часов назад'
+                },
+                '10h': {
+                    'tr': '10 saat önce',
+                    'en': '10 hours ago',
+                    'ru': '10 часов назад'
+                },
+                '12h': {
+                    'tr': '12 saat önce',
+                    'en': '12 hours ago',
+                    'ru': '12 часов назад'
                 }
             };
             
+            // Update all game times (1-8)
             const gameTime1 = document.getElementById('gameTime1');
             const gameTime2 = document.getElementById('gameTime2');
             const gameTime3 = document.getElementById('gameTime3');
+            const gameTime4 = document.getElementById('gameTime4');
+            const gameTime5 = document.getElementById('gameTime5');
+            const gameTime6 = document.getElementById('gameTime6');
+            const gameTime7 = document.getElementById('gameTime7');
+            const gameTime8 = document.getElementById('gameTime8');
             
             if (gameTime1) gameTime1.textContent = timeTimes['2h'][currentLanguage];
             if (gameTime2) gameTime2.textContent = timeTimes['3h'][currentLanguage];
             if (gameTime3) gameTime3.textContent = timeTimes['4h'][currentLanguage];
+            if (gameTime4) gameTime4.textContent = timeTimes['5h'][currentLanguage];
+            if (gameTime5) gameTime5.textContent = timeTimes['6h'][currentLanguage];
+            if (gameTime6) gameTime6.textContent = timeTimes['8h'][currentLanguage];
+            if (gameTime7) gameTime7.textContent = timeTimes['10h'][currentLanguage];
+            if (gameTime8) gameTime8.textContent = timeTimes['12h'][currentLanguage];
         }
         
         function updateButtonTexts() {
@@ -952,17 +1153,23 @@
         }
         
         function toggleLanguageSelector() {
+            console.log('toggleLanguageSelector called');
             const options = document.getElementById('languageOptions');
             const arrow = document.getElementById('languageArrow');
+            
+            console.log('Options element:', options);
+            console.log('Current languageOptionsExpanded:', languageOptionsExpanded);
             
             languageOptionsExpanded = !languageOptionsExpanded;
             
             if (languageOptionsExpanded) {
                 options.classList.remove('hidden');
                 arrow.style.transform = 'rotate(180deg)';
+                console.log('Language options opened');
             } else {
                 options.classList.add('hidden');
                 arrow.style.transform = 'rotate(0deg)';
+                console.log('Language options closed');
             }
         }
         
@@ -1004,33 +1211,6 @@
             leaderboardExpanded = !leaderboardExpanded;
             
             if (leaderboardExpanded) {
-                // Generate extended leaderboard with same format as top 3
-                const extendedData = [
-                    { rank: 4, nickname: 'xXPongMasterXx', points: 1756, winRate: '68%' },
-                    { rank: 5, nickname: 'TableTennisKing', points: 1623, winRate: '65%' },
-                    { rank: 6, nickname: 'SpinDoctor', points: 1589, winRate: '64%' },
-                    { rank: 7, nickname: 'PaddleNinja', points: 1445, winRate: '61%' },
-                    { rank: 8, nickname: 'ServeAce123', points: 1367, winRate: '59%' },
-                    { rank: 9, nickname: 'BallBuster', points: 1298, winRate: '57%' },
-                    { rank: 10, nickname: 'QuickShot', points: 1234, winRate: '55%' }
-                ];
-                
-                extended.innerHTML = extendedData.map(player => 
-                    `<div class="bg-white/5 rounded-lg p-3 md:p-4 flex items-center justify-between">
-                        <div class="flex items-center space-x-3 md:space-x-4">
-                            <div class="w-8 h-8 md:w-10 md:h-10 bg-blue-600 rounded-full flex items-center justify-center">
-                                <span class="text-white font-bold text-xs md:text-sm">${player.rank}</span>
-                            </div>
-                            <div>
-                                <p class="text-white font-semibold text-sm md:text-base">${player.rank}. ${player.nickname} - ${player.winRate} ${getWinRateText()}</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-white text-sm md:text-base">${player.points}</p>
-                        </div>
-                    </div>`
-                ).join('');
-                
                 extended.classList.remove('hidden');
                 button.textContent = languages[currentLanguage].showLess;
             } else {
@@ -1056,33 +1236,6 @@
             recentGamesExpanded = !recentGamesExpanded;
             
             if (recentGamesExpanded) {
-                // Generate extended recent games
-                const extendedGames = [
-                    { result: 'W', opponent: 'vs. TableMaster', mode: getGameModeText('classic'), time: getTimeText('3h'), score: '11 - 5', status: languages[currentLanguage].won_status, color: 'green' },
-                    { result: 'L', opponent: 'vs. ServeAce', mode: getGameModeText('tournament'), time: getTimeText('4h'), score: '9 - 11', status: languages[currentLanguage].lost_status, color: 'red' },
-                    { result: 'W', opponent: 'vs. SpinDoctor', mode: getGameModeText('multiplayer'), time: getTimeText('5h'), score: '11 - 6', status: languages[currentLanguage].won_status, color: 'green' },
-                    { result: 'W', opponent: 'vs. PaddleKing', mode: getGameModeText('classic'), time: getTimeText('6h'), score: '11 - 8', status: languages[currentLanguage].won_status, color: 'green' },
-                    { result: 'L', opponent: 'vs. NetNinja', mode: getGameModeText('tournament'), time: getTimeText('1d'), score: '7 - 11', status: languages[currentLanguage].lost_status, color: 'red' }
-                ];
-                
-                extended.innerHTML = extendedGames.map(game => 
-                    `<div class="bg-white/5 rounded-lg p-3 md:p-4 flex items-center justify-between">
-                        <div class="flex items-center space-x-3 md:space-x-4">
-                            <div class="w-8 h-8 md:w-10 md:h-10 bg-${game.color}-600 rounded-full flex items-center justify-center">
-                                <span class="text-white font-bold text-xs md:text-sm">${game.result}</span>
-                            </div>
-                            <div>
-                                <p class="text-white font-semibold text-sm md:text-base">${game.opponent}</p>
-                                <p class="text-blue-200 text-xs md:text-sm">${game.mode} • ${game.time}</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-${game.color}-400 font-bold text-sm md:text-base">${game.status}</p>
-                            <p class="text-white text-sm md:text-base">${game.score}</p>
-                        </div>
-                    </div>`
-                ).join('');
-                
                 extended.classList.remove('hidden');
                 button.textContent = languages[currentLanguage].showLess;
             } else {
@@ -1181,8 +1334,26 @@
             showNotification('👥', languages[currentLanguage].friends + ' listesi açılıyor...');
         }
 
-        function showSettings() {
-            showNotification('⚙️', languages[currentLanguage].settings + ' menüsü açılıyor...');
+        function toggleSettingsMenu() {
+            const settingsMenu = document.getElementById('settingsMenu');
+            const arrow = document.getElementById('settingsArrow');
+            
+            settingsMenuExpanded = !settingsMenuExpanded;
+            
+            if (settingsMenuExpanded) {
+                settingsMenu.classList.remove('hidden');
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                settingsMenu.classList.add('hidden');
+                arrow.style.transform = 'rotate(0deg)';
+                // Close sub-menus when settings menu closes
+                document.getElementById('languageOptions').classList.add('hidden');
+                document.getElementById('themeOptions').classList.add('hidden');
+                languageOptionsExpanded = false;
+                themeOptionsExpanded = false;
+                document.getElementById('languageArrow').style.transform = 'rotate(0deg)';
+                document.getElementById('themeArrow').style.transform = 'rotate(0deg)';
+            }
         }
 
         function showHelp() {
@@ -1214,10 +1385,12 @@
             }, 3000);
         }
 
-        // Click outside to close sidebar, language options and theme options
+        // Click outside to close sidebar, settings menu and sub-menus
         document.addEventListener('click', function(e) {
             const sidebar = document.querySelector('.main-sidebar');
             const toggleBtn = document.querySelector('#mobile-menu-btn');
+            const settingsMenu = document.getElementById('settingsMenu');
+            const settingsButton = document.querySelector('button[onclick="toggleSettingsMenu()"]');
             const langOptions = document.getElementById('languageOptions');
             const langButton = document.querySelector('button[onclick="toggleLanguageSelector()"]');
             const themeOptions = document.getElementById('themeOptions');
@@ -1228,17 +1401,26 @@
                 toggleSidebar();
             }
             
-            // Close language options if clicking outside
+            // Close settings menu if clicking outside
+            if (settingsMenuExpanded && 
+                !settingsMenu?.contains(e.target) && 
+                !settingsButton?.contains(e.target)) {
+                toggleSettingsMenu();
+            }
+            
+            // Close language options if clicking outside (but not if clicking settings menu)
             if (languageOptionsExpanded && 
                 !langOptions?.contains(e.target) && 
-                !langButton?.contains(e.target)) {
+                !langButton?.contains(e.target) &&
+                !settingsMenu?.contains(e.target)) {
                 toggleLanguageSelector();
             }
             
-            // Close theme options if clicking outside
+            // Close theme options if clicking outside (but not if clicking settings menu)
             if (themeOptionsExpanded && 
                 !themeOptions?.contains(e.target) && 
-                !themeButton?.contains(e.target)) {
+                !themeButton?.contains(e.target) &&
+                !settingsMenu?.contains(e.target)) {
                 toggleThemeSelector();
             }
         });
@@ -1279,9 +1461,10 @@
 
         // Keyboard shortcuts
         document.addEventListener('keydown', function(e) {
-            // ESC to close sidebar, language options and theme options
+            // ESC to close sidebar, settings menu and sub-menus
             if (e.key === 'Escape') {
                 if (sidebarOpen) toggleSidebar();
+                if (settingsMenuExpanded) toggleSettingsMenu();
                 if (languageOptionsExpanded) toggleLanguageSelector();
                 if (themeOptionsExpanded) toggleThemeSelector();
             }
@@ -1292,21 +1475,27 @@
                 startPongGame();
             }
 
-            // Alt + 1-4 for quick sidebar actions
-            if (e.key >= '1' && e.key <= '4' && e.altKey) {
+            // Alt + 1-3 for quick sidebar actions
+            if (e.key >= '1' && e.key <= '3' && e.altKey) {
                 e.preventDefault();
-                const actions = [showProfile, showFriends, showSettings, showHelp];
+                const actions = [showProfile, showFriends, toggleSettingsMenu];
                 actions[parseInt(e.key) - 1]();
             }
             
-            // Ctrl + L for language options
-            if (e.key === 'l' && e.ctrlKey) {
+            // Ctrl + S for settings menu
+            if (e.key === 's' && e.ctrlKey) {
+                e.preventDefault();
+                toggleSettingsMenu();
+            }
+            
+            // Ctrl + L for language options (when settings menu is open)
+            if (e.key === 'l' && e.ctrlKey && settingsMenuExpanded) {
                 e.preventDefault();
                 toggleLanguageSelector();
             }
             
-            // Ctrl + T for theme options
-            if (e.key === 't' && e.ctrlKey) {
+            // Ctrl + T for theme options (when settings menu is open)
+            if (e.key === 't' && e.ctrlKey && settingsMenuExpanded) {
                 e.preventDefault();
                 toggleThemeSelector();
             }

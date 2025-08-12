@@ -58,6 +58,12 @@ function triggerFileUpload() {
   }
 
 window.addEventListener('DOMContentLoaded', async function() {
+    console.log('DOM loaded, checking elements...'); // Debug
+    console.log('loginSection:', loginSection);
+    console.log('registerSection:', registerSection);
+    console.log('registerForm:', registerForm);
+    console.log('registerBtn:', registerBtn);
+    
     // Read URL parameters
     const urlParams = new URLSearchParams(window.location.search);
     const token = urlParams.get('token');
@@ -113,11 +119,13 @@ document.getElementById('google').addEventListener('click', () => {
 
 // Sayfa geçiş fonksiyonları
 document.getElementById('showRegisterBtn').addEventListener('click', () => {
+    console.log('Show register button clicked'); // Debug
     loginSection.classList.add('hidden');
     registerSection.classList.remove('hidden');
 });
 
 document.getElementById('showLoginBtn').addEventListener('click', () => {
+    console.log('Show login button clicked'); // Debug
     registerSection.classList.add('hidden');
     loginSection.classList.remove('hidden');
 });
@@ -146,6 +154,11 @@ loginForm.addEventListener('submit', async (e) => {
         loginSection.classList.add('hidden');
         twoFASection.classList.remove('hidden');
         currentUserEmail = data.data.user;
+            // Eğer backend doğrudan token döndürüyorsa, dashboard'a yönlendir
+            if (data.token) {
+                localStorage.setItem('token', data.token);
+                window.location.href = '/dashboard.html';
+            }
     } else {
         if (data.message === "User needs to be verified") {
             currentUserEmail = data.username;
@@ -159,32 +172,47 @@ loginForm.addEventListener('submit', async (e) => {
 
 registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-
+    console.log('Register form submitted!'); // Debug
+    
     const username = document.getElementById('regUsername').value;
     currentUserEmail = document.getElementById('regEmail').value;
     const password = document.getElementById('regPassword').value;
+    
+    console.log('Form data:', { username, email: currentUserEmail, password }); // Debug
 
-    const response = await fetch(`${AUTH_SERVICE}/register`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            username: username,
-            email: currentUserEmail,
-            password: password
-        })
-    });
+    try {
+        const response = await fetch(`${AUTH_SERVICE}/register`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                username: username,
+                email: currentUserEmail,
+                password: password
+            })
+        });
 
-    const data = await response.json();
+        console.log('Response status:', response.status); // Debug
+        const data = await response.json();
+        console.log('Response data:', data); // Debug
 
     if (response.ok) {
         console.log("register success", data);
+        registerMessage.textContent = 'Kayıt başarılı! Kod e-posta adresinize gönderildi.';
+        registerMessage.className = 'text-center text-sm text-green-400';
         registerSection.classList.add('hidden');
         twoFASection.classList.remove('hidden');
 
     } else {
         console.log("error", data);
+        registerMessage.textContent = data.message || 'Kayıt başarısız!';
+        registerMessage.className = 'text-center text-sm text-red-400';
+    }
+    } catch (error) {
+        console.error('Register error:', error);
+        registerMessage.textContent = 'Bağlantı hatası! Lütfen tekrar deneyin.';
+        registerMessage.className = 'text-center text-sm text-red-400';
     }
 });
 
@@ -212,6 +240,7 @@ twoFAForm.addEventListener('submit', async (e) => {
         localStorage.setItem('token', data.token);
         twoFASection.classList.add('hidden');
         dashboardSection.classList.remove('hidden');
+        window.location.href = '/dashboard.html';
     } else {
         console.log('error', data);
     }
