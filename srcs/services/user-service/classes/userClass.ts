@@ -1,6 +1,5 @@
 import db from "better-sqlite3";
-import { publishQueue } from "../routes/message";
-import { error } from "console";
+import { publishQueue } from "../routes/message.js";
 
 export interface userProfile {
   id: number;

@@ -1,8 +1,8 @@
 
 // Backend API URL'leri
-const AUTH_SERVICE = 'https://localhost:8443/auth';
-const USER_SERVICE = 'https://localhost:8443/user';
-const ROOT = 'https://localhost:8443'
+const AUTH_SERVICE = 'https://10.12.15.4:8443/auth';
+const USER_SERVICE = 'https://10.12.15.4:8443/user';
+const ROOT = 'https://10.12.15.4:8443'
 
 // DOM elementleri
 const loginSection = document.getElementById('loginSection');

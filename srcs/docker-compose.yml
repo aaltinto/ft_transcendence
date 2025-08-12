@@ -17,6 +17,17 @@ services:
       - user_network
     restart: unless-stopped
 
+  api-gateway:
+    build: services/api-gateway/.
+    container_name: api-gateway
+    networks:
+      - auth_network
+      - user_network
+      - static_network
+    env_file:
+      - ../.env
+    restart: unless-stopped
+
   auth:
     build: services/auth-service/.
     container_name: auth
@@ -62,16 +73,16 @@ services:
       - user_network
     restart: unless-stopped
 
-  # game:
-  #   build: services/game-service/.
-  #   container_name: game
-  #   env_file:
-  #     - ../.env
-  #   ports:
-  #     - "3004:3004"
-  #   networks:
-  #     - game_network
-  #   restart: unless-stopped
+  game:
+    build: services/game-service/.
+    container_name: game
+    env_file:
+      - ../.env
+    ports:
+      - "3004:3004"
+    networks:
+      - game_network
+    restart: unless-stopped
   
   rabbitMQ:
     image: rabbitmq:3-management

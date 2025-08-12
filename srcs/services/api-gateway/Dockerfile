@@ -8,6 +8,7 @@ COPY tsconfig.json ./
 RUN npm install --include=dev
 
 COPY index.ts .
+COPY classes/. classes/.
 
 RUN npm run build
 

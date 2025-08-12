@@ -71,7 +71,7 @@ function oauth2Google(fastify: FastifyInstance, db: Database.Database): void {
     }
 
     const token = auth.generateJWT(user);
-    const redirectUrl = `https://localhost:8443?token=${token}&username=${encodeURIComponent(user.username)}&email=${encodeURIComponent(user.email)}`;
+    const redirectUrl = `${process.env.HOST_URL}?token=${token}&username=${encodeURIComponent(user.username)}&email=${encodeURIComponent(user.email)}`;
     return reply.redirect(redirectUrl);
   });
 }
