@@ -38,7 +38,21 @@ app.register(gameRoutes, { gameManager });
 // WebSocket endpoint for real-time game updates
 app.register(async function (fastify) {
   fastify.get('/ws', { websocket: true }, (connection, req) => {
-    gameManager.handleConnection(connection);
+    console.log('New WebSocket connection established');
+    try {
+      gameManager.handleConnection(connection);
+    } catch (error) {
+      console.error('Error handling WebSocket connection:', error);
+    }
+  });
+});
+
+// CORS support for development
+app.register(async function (fastify) {
+  fastify.addHook('onRequest', async (request, reply) => {
+    reply.header('Access-Control-Allow-Origin', '*');
+    reply.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    reply.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   });
 });
 

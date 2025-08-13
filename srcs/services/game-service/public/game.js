@@ -5,9 +5,15 @@ class PongGameClient {
     this.gameState = null;
     this.keys = {};
     this.paddleSpeed = 8;
-    this.gameLoop = null;
     
-    // Harry Potter teması için yeni değişkenler
+    // WebSocket bağlantısı
+    this.ws = null;
+    this.connectionId = null;
+    this.gameId = null;
+    this.playerId = null;
+    this.isMultiplayer = false;
+    
+    // Harry Potter teması için değişkenler
     this.magicParticles = [];
     this.lightningBolts = [];
     this.ballTrail = [];
@@ -20,6 +26,215 @@ class PongGameClient {
     
     this.initializeControls();
     this.initializeLocalGame();
+    this.connectWebSocket();
+  }
+  
+  connectWebSocket() {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const host = window.location.hostname;
+    const port = window.location.port || '3004';
+    const wsUrl = `${protocol}//${host}:${port}/ws`;
+    
+    console.log('Connecting to WebSocket:', wsUrl);
+    this.updateDebugInfo({ wsStatus: 'Connecting...' });
+    
+    this.ws = new WebSocket(wsUrl);
+    
+    this.ws.onopen = () => {
+      console.log('WebSocket connected successfully');
+      this.showConnectionStatus('WebSocket bağlandı ✅', 'success');
+      this.updateDebugInfo({ wsStatus: 'Connected' });
+    };
+    
+    this.ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        console.log('WebSocket message received:', data);
+        this.handleWebSocketMessage(data);
+      } catch (error) {
+        console.error('Error parsing WebSocket message:', error);
+      }
+    };
+    
+    this.ws.onclose = (event) => {
+      console.log('WebSocket disconnected:', event.code, event.reason);
+      this.showConnectionStatus(`Bağlantı kesildi (${event.code}) ❌`, 'error');
+      this.updateDebugInfo({ wsStatus: 'Disconnected' });
+      
+      // Yeniden bağlanmayı dene (sadece normal kapanma değilse)
+      if (event.code !== 1000) {
+        setTimeout(() => {
+          console.log('Attempting to reconnect...');
+          this.connectWebSocket();
+        }, 3000);
+      }
+    };
+    
+    this.ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+      this.showConnectionStatus('Bağlantı hatası ⚠️', 'error');
+      this.updateDebugInfo({ wsStatus: 'Error' });
+    };
+  }
+  
+  updateDebugInfo(info) {
+    if (window.updateDebugInfo) {
+      window.updateDebugInfo(info);
+    }
+  }
+  
+  handleWebSocketMessage(data) {
+    switch (data.type) {
+      case 'connection_established':
+        this.connectionId = data.connectionId;
+        console.log('Connection ID:', this.connectionId);
+        this.updateDebugInfo({ connectionId: this.connectionId });
+        break;
+        
+      case 'game_joined':
+        this.gameId = data.gameId;
+        this.playerId = data.playerId;
+        this.isMultiplayer = true;
+        this.updateDebugInfo({ 
+          gameId: this.gameId, 
+          playerId: this.playerId 
+        });
+        this.showConnectionStatus(`Oyuna katıldın (${data.playerId}) 🎮`, 'success');
+        
+        // Multiplayer için efekt güncelleme loop'u
+        if (this.multiplayerEffectLoop) {
+          clearInterval(this.multiplayerEffectLoop);
+        }
+        this.multiplayerEffectLoop = setInterval(() => {
+          if (this.isMultiplayer && this.gameState) {
+            this.time += 0.1;
+            this.updateMagicParticles();
+          }
+        }, 1000 / 30); // 30 FPS efekt güncelleme
+        break;
+        
+      case 'waiting_for_player':
+        this.showConnectionStatus(data.message + ' ⏳', 'info');
+        break;
+        
+      case 'game_ready':
+        this.showConnectionStatus(data.message + ' 🚀', 'success');
+        break;
+        
+      case 'game_state_update':
+        this.updateGameFromServer(data.gameState);
+        break;
+        
+      case 'player_disconnected':
+        this.showConnectionStatus(data.message + ' 😞', 'warning');
+        this.isMultiplayer = false;
+        
+        // Input loop'unu durdur
+        if (this.inputLoop) {
+          clearInterval(this.inputLoop);
+          this.inputLoop = null;
+        }
+        
+        // Efekt loop'unu durdur
+        if (this.multiplayerEffectLoop) {
+          clearInterval(this.multiplayerEffectLoop);
+          this.multiplayerEffectLoop = null;
+        }
+        break;
+        
+      case 'join_error':
+        this.showConnectionStatus('Oyuna katılamadı: ' + data.error + ' ❌', 'error');
+        break;
+    }
+  }
+  
+  showConnectionStatus(message, type = 'info') {
+    // Geçici durum mesajı göster
+    const statusDiv = document.createElement('div');
+    statusDiv.className = `fixed top-4 right-4 p-4 rounded-lg z-50 ${
+      type === 'success' ? 'bg-green-600' : 
+      type === 'error' ? 'bg-red-600' :
+      type === 'warning' ? 'bg-yellow-600' :
+      'bg-blue-600'
+    } text-white shadow-lg`;
+    statusDiv.textContent = message;
+    
+    document.body.appendChild(statusDiv);
+    
+    setTimeout(() => {
+      statusDiv.remove();
+    }, 5000);
+  }
+  
+  updateGameFromServer(serverGameState) {
+    if (!this.isMultiplayer) return;
+    
+    // Önceki pozisyonu kaydet (efektler için)
+    const prevBallPos = this.gameState?.ball ? 
+      { x: this.gameState.ball.x, y: this.gameState.ball.y, velocityX: this.gameState.ball.velocityX } : null;
+    
+    // Server'dan gelen state ile local state'i güncelle
+    this.gameState = {
+      players: serverGameState.players,
+      ball: serverGameState.ball,
+      isRunning: serverGameState.isRunning
+    };
+    
+    // Efektleri kontrol et ve ekle
+    if (prevBallPos && this.gameState.ball) {
+      this.handleMultiplayerEffects(prevBallPos, this.gameState.ball);
+    }
+    
+    // Skorları güncelle
+    if (serverGameState.players.length >= 2) {
+      document.getElementById('player1Score').textContent = serverGameState.players[0].score;
+      document.getElementById('player2Score').textContent = serverGameState.players[1].score;
+    }
+    
+    // Kazanan kontrolü
+    if (serverGameState.winner) {
+      const winnerText = serverGameState.winner === this.playerId ? 'Kazandın! 🎉' : 'Kaybettin! 😢';
+      this.showConnectionStatus(winnerText, serverGameState.winner === this.playerId ? 'success' : 'error');
+    }
+    
+    // Render et
+    this.render();
+  }
+  
+  // Multiplayer efektler için yardımcı fonksiyon
+  handleMultiplayerEffects(prevBall, currentBall) {
+    // Top izini güncelle
+    this.ballTrail.push({ 
+      x: currentBall.x, 
+      y: currentBall.y, 
+      time: Date.now(),
+      intensity: Math.abs(currentBall.velocityX) + Math.abs(currentBall.velocityY)
+    });
+    if (this.ballTrail.length > 15) {
+      this.ballTrail.shift();
+    }
+    
+    // Duvar çarpışması kontrolü (Y pozisyon değişimi)
+    if ((currentBall.y <= currentBall.radius && prevBall.y > currentBall.radius) || 
+        (currentBall.y >= 400 - currentBall.radius && prevBall.y < 400 - currentBall.radius)) {
+      this.createLightning(currentBall.x, currentBall.y <= currentBall.radius ? 0 : 400);
+      this.createSparkles(currentBall.x, currentBall.y);
+    }
+    
+    // Paddle çarpışması kontrolü (hız yönü değişimi)
+    if (Math.sign(currentBall.velocityX) !== Math.sign(prevBall.velocityX)) {
+      this.createSparkles(currentBall.x, currentBall.y);
+    }
+  }
+  
+  sendWebSocketMessage(type, data = {}) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      const message = { type, ...data };
+      this.ws.send(JSON.stringify(message));
+    } else {
+      console.warn('WebSocket not ready. ReadyState:', this.ws?.readyState);
+      this.showConnectionStatus('WebSocket bağlantısı hazır değil ⚠️', 'warning');
+    }
   }
   
   generateMagicParticles() {
@@ -49,21 +264,110 @@ class PongGameClient {
   }
   
   initializeControls() {
-    // Button controls
-    document.getElementById('startBtn').addEventListener('click', () => this.startGame());
+    // Button controls - multiplayer desteği ile güncelle
+    document.getElementById('startBtn').addEventListener('click', () => {
+      if (this.isMultiplayer) {
+        this.sendWebSocketMessage('find_game');
+      } else {
+        this.startGame();
+      }
+    });
+    
     document.getElementById('pauseBtn').addEventListener('click', () => this.pauseGame());
-    document.getElementById('resetBtn').addEventListener('click', () => this.resetGame());
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (this.isMultiplayer) {
+        this.sendWebSocketMessage('reset_game');
+      } else {
+        this.resetGame();
+      }
+    });
   
-    // Keyboard controls - smooth input handling
+    // Multiplayer oyun bulma butonu ekle
+    const multiplayerBtn = document.createElement('button');
+    multiplayerBtn.textContent = '🌐 Online Oyun Bul';
+    multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
+    multiplayerBtn.addEventListener('click', () => {
+      this.findMultiplayerGame();
+    });
+    
+    // Butonları bulup multiplayer butonunu ekle
+    const buttonContainer = document.querySelector('.flex.justify-center.space-x-4.mb-8');
+    if (buttonContainer) {
+      buttonContainer.appendChild(multiplayerBtn);
+    }
+  
+    // Keyboard controls - throttling'i kaldır, sadece keydown/keyup durumlarını track et
+    this.inputState = {
+      w: false,
+      s: false,
+      arrowup: false,
+      arrowdown: false
+    };
+    
+    // Multiplayer için sürekli input gönderim döngüsü
+    this.inputLoop = setInterval(() => {
+      if (this.isMultiplayer && this.gameId) {
+        // Her aktif tuş için input gönder
+        Object.keys(this.inputState).forEach(key => {
+          if (this.inputState[key]) {
+            this.sendWebSocketMessage('player_input', {
+              input: { key: key, pressed: true }
+            });
+          }
+        });
+      }
+    }, 33); // 16'dan 33'e çıkardık (30 FPS input gönderimi - daha az sıklıkta)
+    
     document.addEventListener('keydown', (e) => {
-      this.keys[e.key.toLowerCase()] = true;
-      e.preventDefault(); // Prevent page scrolling
+      const key = e.key.toLowerCase();
+      const wasPressed = this.keys[key];
+      this.keys[key] = true;
+      
+      // Input state'i güncelle
+      if (key in this.inputState) {
+        this.inputState[key] = true;
+      }
+      
+      // Multiplayer modda sadece ilk basışta mesaj gönder
+      if (this.isMultiplayer && this.gameId && !wasPressed) {
+        this.sendWebSocketMessage('player_input', {
+          input: { key: e.key, pressed: true }
+        });
+      }
+      
+      e.preventDefault();
     });
   
     document.addEventListener('keyup', (e) => {
-      this.keys[e.key.toLowerCase()] = false;
+      const key = e.key.toLowerCase();
+      this.keys[key] = false;
+      
+      // Input state'i güncelle
+      if (key in this.inputState) {
+        this.inputState[key] = false;
+      }
+      
+      // Multiplayer modda keyup mesajı gönder
+      if (this.isMultiplayer && this.gameId) {
+        this.sendWebSocketMessage('player_input', {
+          input: { key: e.key, pressed: false }
+        });
+      }
+      
       e.preventDefault();
     });
+  }
+  
+  findMultiplayerGame() {
+    console.log('Finding multiplayer game...');
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.sendWebSocketMessage('find_game');
+      this.showConnectionStatus('Online oyun aranıyor... 🔍', 'info');
+    } else {
+      console.error('WebSocket not connected. ReadyState:', this.ws?.readyState);
+      this.showConnectionStatus('WebSocket bağlantısı yok! Yeniden bağlanıyor... ❌', 'error');
+      this.connectWebSocket();
+    }
   }
   
   initializeLocalGame() {
@@ -95,9 +399,12 @@ class PongGameClient {
   }
   
   handleInput() {
+    // Multiplayer modda input server tarafından yönetiliyor
+    if (this.isMultiplayer) return;
+    
     if (!this.gameState.isRunning) return;
   
-    // Player 1 controls (W/S) - Smooth movement
+    // Local game input handling
     if (this.keys['w'] && this.gameState.players[0].paddle.y > 0) {
       this.gameState.players[0].paddle.y -= this.paddleSpeed;
       if (this.gameState.players[0].paddle.y < 0) {
@@ -111,7 +418,6 @@ class PongGameClient {
       }
     }
   
-    // Player 2 controls (Arrow keys) - Smooth movement
     if (this.keys['arrowup'] && this.gameState.players[1].paddle.y > 0) {
       this.gameState.players[1].paddle.y -= this.paddleSpeed;
       if (this.gameState.players[1].paddle.y < 0) {
@@ -127,6 +433,11 @@ class PongGameClient {
   }
   
   startGame() {
+    if (this.isMultiplayer) {
+      this.sendWebSocketMessage('start_game');
+      return;
+    }
+    
     // Eğer zaten çalışıyorsa, yeni loop başlatma
     if (this.gameState.isRunning || this.gameLoop) {
       return;
@@ -141,20 +452,30 @@ class PongGameClient {
   }
   
   pauseGame() {
+    if (this.isMultiplayer) return; // Multiplayer'da pause server tarafından yönetiliyor
+    
     this.gameState.isRunning = false;
     if (this.gameLoop) {
       clearInterval(this.gameLoop);
-      this.gameLoop = null; // Referansı temizle
+      this.gameLoop = null;
     }
   }
   
   resetGame() {
+    if (this.isMultiplayer) {
+      this.sendWebSocketMessage('reset_game');
+      return;
+    }
+    
     this.pauseGame();
     this.initializeLocalGame();
     this.ballTrail = []; // YENİ: Top izini temizle
   }
   
   update() {
+    // Multiplayer modda update server tarafından yapılıyor
+    if (this.isMultiplayer) return;
+    
     if (!this.gameState.isRunning) return;
     
     this.time += 0.1;

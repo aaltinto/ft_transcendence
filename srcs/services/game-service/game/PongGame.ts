@@ -30,52 +30,39 @@ interface GameState {
 export class PongGame {
   private gameId: string;
   private players: Player[] = [];
-  private ball!: Ball; // Definite assignment assertion
-  private isRunning: boolean = false;
+  private ball!: Ball;
+  private gameRunning: boolean = false;
   private gameLoop?: NodeJS.Timeout;
-  private playerConnections: string[] = [];
+  private stateCallback?: (state: GameState) => void;
+  private lastBroadcast: number = 0; // Broadcast throttling için
   
   private readonly CANVAS_WIDTH = 800;
   private readonly CANVAS_HEIGHT = 400;
   private readonly PADDLE_WIDTH = 10;
   private readonly PADDLE_HEIGHT = 80;
   private readonly BALL_RADIUS = 10;
-  private readonly PADDLE_SPEED = 8; // Hız artırıldı (5'ten 8'e)
-  private readonly BALL_SPEED = 6; // Top hızı da biraz artırıldı
+  private readonly PADDLE_SPEED = 5; // 8'den 5'e düşürdük - buradan hızı ayarlayabilirsin
+  private readonly BALL_SPEED = 6;
+
+  private activeInputs: Map<string, Set<string>> = new Map(); // Aktif input'ları track et
 
   constructor(gameId: string) {
     this.gameId = gameId;
     this.initializeGame();
   }
 
-  private initializeGame() {
-    // Initialize players
-    this.players = [
-      {
-        id: 'player1',
-        paddle: {
-          x: 10,
-          y: this.CANVAS_HEIGHT / 2 - this.PADDLE_HEIGHT / 2,
-          width: this.PADDLE_WIDTH,
-          height: this.PADDLE_HEIGHT,
-          speed: this.PADDLE_SPEED
-        },
-        score: 0
-      },
-      {
-        id: 'player2',
-        paddle: {
-          x: this.CANVAS_WIDTH - 20,
-          y: this.CANVAS_HEIGHT / 2 - this.PADDLE_HEIGHT / 2,
-          width: this.PADDLE_WIDTH,
-          height: this.PADDLE_HEIGHT,
-          speed: this.PADDLE_SPEED
-        },
-        score: 0
-      }
-    ];
+  setStateCallback(callback: (state: GameState) => void) {
+    this.stateCallback = callback;
+  }
 
-    // Initialize ball
+  private broadcastState() {
+    if (this.stateCallback) {
+      this.stateCallback(this.getGameState());
+    }
+  }
+
+  private initializeGame() {
+    this.players = [];
     this.resetBall();
   }
 
@@ -88,33 +75,68 @@ export class PongGame {
       radius: this.BALL_RADIUS,
       speed: this.BALL_SPEED
     };
+    this.broadcastState();
+  }
+
+  addPlayer(): string | null {
+    if (this.players.length >= 2) return null;
+    
+    const playerId = `player${this.players.length + 1}`;
+    const player: Player = {
+      id: playerId,
+      paddle: {
+        x: this.players.length === 0 ? 10 : this.CANVAS_WIDTH - 20,
+        y: this.CANVAS_HEIGHT / 2 - this.PADDLE_HEIGHT / 2,
+        width: this.PADDLE_WIDTH,
+        height: this.PADDLE_HEIGHT,
+        speed: this.PADDLE_SPEED
+      },
+      score: 0
+    };
+    
+    this.players.push(player);
+    this.broadcastState();
+    return playerId;
   }
 
   start() {
-    if (this.isRunning || this.gameLoop) {
-      return; // Zaten çalışıyorsa yeni loop başlatma
+    if (this.gameRunning || this.gameLoop || this.players.length < 2) {
+      return;
     }
     
-    this.isRunning = true;
+    this.gameRunning = true;
     this.gameLoop = setInterval(() => {
       this.update();
     }, 1000 / 60);
+    
+    this.broadcastState();
   }
 
   pause() {
-    this.isRunning = false;
+    this.gameRunning = false;
     if (this.gameLoop) {
       clearInterval(this.gameLoop);
       this.gameLoop = undefined;
     }
+    this.broadcastState();
   }
 
   reset() {
     this.pause();
-    this.initializeGame();
+    // Skorları sıfırla ama oyuncuları koru
+    this.players.forEach(player => {
+      player.score = 0;
+      player.paddle.y = this.CANVAS_HEIGHT / 2 - this.PADDLE_HEIGHT / 2;
+    });
+    this.resetBall();
   }
 
   private update() {
+    // Her update'de tüm oyuncuların paddle'larını güncelle
+    for (const player of this.players) {
+      this.updatePlayerPaddle(player.id);
+    }
+    
     // Update ball position
     this.ball.x += this.ball.velocityX;
     this.ball.y += this.ball.velocityY;
@@ -122,112 +144,143 @@ export class PongGame {
     // Ball collision with top and bottom walls
     if (this.ball.y <= this.BALL_RADIUS || this.ball.y >= this.CANVAS_HEIGHT - this.BALL_RADIUS) {
       this.ball.velocityY = -this.ball.velocityY;
+      // Çarpışma anında hemen broadcast et (efektler için)
+      this.broadcastState();
     }
 
     // Ball collision with paddles
-    this.checkPaddleCollisions();
+    if (this.checkPaddleCollisions()) {
+      // Paddle çarpışması anında broadcast et (efektler için)
+      this.broadcastState();
+    }
 
     // Ball out of bounds (scoring)
     if (this.ball.x <= 0) {
       this.players[1].score++;
       this.resetBall();
+      this.broadcastState();
     } else if (this.ball.x >= this.CANVAS_WIDTH) {
       this.players[0].score++;
       this.resetBall();
+      this.broadcastState();
     }
 
     // Check for winner
     if (this.players[0].score >= 5 || this.players[1].score >= 5) {
       this.endGame();
+    } else {
+      // Throttled broadcast - sadece 45 FPS'de broadcast et (daha responsive)
+      const now = Date.now();
+      if (now - this.lastBroadcast > 22) { // 22ms = ~45 FPS
+        this.lastBroadcast = now;
+        this.broadcastState();
+      }
     }
   }
 
-  private checkPaddleCollisions() {
+  private checkPaddleCollisions(): boolean {
+    let collisionOccurred = false;
+    
     for (const player of this.players) {
       const paddle = player.paddle;
       
-      // Gelişmiş collision detection
       if (this.ball.x - this.BALL_RADIUS <= paddle.x + paddle.width &&
           this.ball.x + this.BALL_RADIUS >= paddle.x &&
           this.ball.y - this.BALL_RADIUS <= paddle.y + paddle.height &&
           this.ball.y + this.BALL_RADIUS >= paddle.y) {
         
-        // Topun hangi yönden geldiğini kontrol et
         const ballCenterX = this.ball.x;
         const paddleCenterX = paddle.x + paddle.width / 2;
         
-        // Sadece topun doğru yönden geldiğinde çarpışmayı kabul et
         if ((ballCenterX < paddleCenterX && this.ball.velocityX > 0) ||
             (ballCenterX > paddleCenterX && this.ball.velocityX < 0)) {
           
-          // Top hızını ters çevir
           this.ball.velocityX = -this.ball.velocityX;
           
-          // Topun paddle'dan uzaklaştığından emin ol (sıkışmayı önle)
           if (ballCenterX < paddleCenterX) {
             this.ball.x = paddle.x - this.BALL_RADIUS - 1;
           } else {
             this.ball.x = paddle.x + paddle.width + this.BALL_RADIUS + 1;
           }
           
-          // Hit position'a göre Y hızını ayarla
           const hitPos = (this.ball.y - (paddle.y + paddle.height / 2)) / (paddle.height / 2);
           this.ball.velocityY = hitPos * 5;
-          
-          // Hız limitlerini uygula
           this.ball.velocityY = Math.max(-8, Math.min(8, this.ball.velocityY));
           
-          break; // Bir collision bulunca çık
+          collisionOccurred = true;
+          break;
         }
       }
     }
+    
+    return collisionOccurred;
   }
 
   private endGame() {
     this.pause();
-    // Determine winner logic here
+    const winner = this.players[0].score >= 5 ? this.players[0] : this.players[1];
+    
+    if (this.stateCallback) {
+      this.stateCallback({
+        ...this.getGameState(),
+        winner: winner.id
+      });
+    }
   }
 
   handlePlayerInput(playerId: string, input: { key: string; pressed: boolean }) {
     const player = this.players.find(p => p.id === playerId);
-    if (!player || !this.isRunning) return;
+    if (!player || !this.gameRunning) return;
 
+    // Aktif input'ları track et
+    if (!this.activeInputs.has(playerId)) {
+      this.activeInputs.set(playerId, new Set());
+    }
+    
+    const playerInputs = this.activeInputs.get(playerId)!;
+    const key = input.key.toLowerCase();
+    
+    if (input.pressed) {
+      playerInputs.add(key);
+    } else {
+      playerInputs.delete(key);
+    }
+    
+    // Paddle'ı hemen hareket ettir
+    this.updatePlayerPaddle(playerId);
+  }
+  
+  private updatePlayerPaddle(playerId: string) {
+    const player = this.players.find(p => p.id === playerId);
+    if (!player) return;
+    
+    const playerInputs = this.activeInputs.get(playerId);
+    if (!playerInputs) return;
+    
     const paddle = player.paddle;
     const speed = paddle.speed;
     
-    if (input.pressed) {
-      switch (input.key.toLowerCase()) {
-        case 'arrowup':
-        case 'w':
-          if (paddle.y > 0) {
-            paddle.y = Math.max(0, paddle.y - speed);
-          }
-          break;
-        case 'arrowdown':
-        case 's':
-          if (paddle.y < this.CANVAS_HEIGHT - paddle.height) {
-            paddle.y = Math.min(this.CANVAS_HEIGHT - paddle.height, paddle.y + speed);
-          }
-          break;
+    // Yukarı hareket
+    if (playerInputs.has('arrowup') || playerInputs.has('w')) {
+      if (paddle.y > 0) {
+        paddle.y = Math.max(0, paddle.y - speed);
+      }
+    }
+    
+    // Aşağı hareket
+    if (playerInputs.has('arrowdown') || playerInputs.has('s')) {
+      if (paddle.y < this.CANVAS_HEIGHT - paddle.height) {
+        paddle.y = Math.min(this.CANVAS_HEIGHT - paddle.height, paddle.y + speed);
       }
     }
   }
 
-  addPlayer(): boolean {
-    if (this.players.length >= 2) return false;
-    return true;
-  }
-
-  addPlayerConnection(connectionId: string) {
-    this.playerConnections.push(connectionId);
-  }
-
-  getPlayerConnections(): string[] {
-    return this.playerConnections;
-  }
-
   getPlayerCount(): number {
-    return this.playerConnections.length;
+    return this.players.length;
+  }
+
+  isGameRunning(): boolean { // Method adını değiştir
+    return this.gameRunning;
   }
 
   getGameState(): GameState {
@@ -235,7 +288,7 @@ export class PongGame {
       gameId: this.gameId,
       players: this.players,
       ball: this.ball,
-      isRunning: this.isRunning
+      isRunning: this.gameRunning // gameRunning kullan
     };
   }
 }

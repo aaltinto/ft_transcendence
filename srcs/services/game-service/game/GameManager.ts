@@ -1,18 +1,34 @@
 import { SocketStream } from '@fastify/websocket';
 import { PongGame } from './PongGame.js';
 
+interface GameConnection {
+  socket: SocketStream;
+  gameId?: string;
+  playerId?: string;
+}
+
 export class GameManager {
   private games: Map<string, PongGame> = new Map();
-  private connections: Map<string, SocketStream> = new Map();
+  private connections: Map<string, GameConnection> = new Map();
+  private waitingQueue: string[] = [];
 
   createGame(): string {
     const gameId = this.generateGameId();
     const game = new PongGame(gameId);
     this.games.set(gameId, game);
+    
+    // Game state broadcast'i için callback set et
+    game.setStateCallback((gameState) => {
+      this.broadcastToGame(gameId, {
+        type: 'game_state_update',
+        gameState
+      });
+    });
+    
     return gameId;
   }
 
-  joinGame(gameId: string): { success: boolean; error?: string } {
+  joinGame(gameId: string): { success: boolean; error?: string; playerId?: string } {
     const game = this.games.get(gameId);
     if (!game) {
       return { success: false, error: 'Game not found' };
@@ -22,8 +38,61 @@ export class GameManager {
       return { success: false, error: 'Game is full' };
     }
 
-    game.addPlayer();
-    return { success: true };
+    const playerId = game.addPlayer();
+    if (playerId) {
+      return { success: true, playerId };
+    }
+    
+    return { success: false, error: 'Could not join game' };
+  }
+
+  // Otomatik eşleştirme sistemi
+  findOrCreateGame(connectionId: string): { gameId: string; playerId: string } {
+    // Bekleyen oyun var mı kontrol et
+    for (const [gameId, game] of this.games) {
+      if (game.getPlayerCount() === 1 && !game.isGameRunning()) { // Method adını güncelle
+        const playerId = game.addPlayer();
+        if (playerId) {
+          const connection = this.connections.get(connectionId);
+          if (connection) {
+            connection.gameId = gameId;
+            connection.playerId = playerId;
+          }
+          
+          // İki oyuncu da hazır olunca oyunu başlat
+          setTimeout(() => {
+            this.broadcastToGame(gameId, {
+              type: 'game_ready',
+              message: 'İki oyuncu da bağlandı! Oyun 3 saniye içinde başlayacak...'
+            });
+            
+            setTimeout(() => {
+              game.start();
+            }, 3000);
+          }, 1000);
+          
+          return { gameId, playerId };
+        }
+      }
+    }
+
+    // Yeni oyun oluştur
+    const gameId = this.createGame();
+    const game = this.games.get(gameId)!;
+    const playerId = game.addPlayer()!;
+    
+    const connection = this.connections.get(connectionId);
+    if (connection) {
+      connection.gameId = gameId;
+      connection.playerId = playerId;
+    }
+    
+    this.broadcastToGame(gameId, {
+      type: 'waiting_for_player',
+      message: 'Rakip aranıyor...'
+    });
+    
+    return { gameId, playerId };
   }
 
   getGameState(gameId: string) {
@@ -33,7 +102,17 @@ export class GameManager {
 
   handleConnection(connection: SocketStream) {
     const connectionId = this.generateConnectionId();
-    this.connections.set(connectionId, connection);
+    this.connections.set(connectionId, { socket: connection });
+
+    // Bağlantı kuruldu mesajı - Doğru WebSocket API kullan
+    try {
+      connection.socket.send(JSON.stringify({
+        type: 'connection_established',
+        connectionId
+      }));
+    } catch (error) {
+      console.error('Error sending connection established message:', error);
+    }
 
     connection.socket.on('message', (message: Buffer) => {
       try {
@@ -45,47 +124,121 @@ export class GameManager {
     });
 
     connection.socket.on('close', () => {
-      this.connections.delete(connectionId);
+      this.handleDisconnection(connectionId);
+    });
+
+    connection.socket.on('error', (error: Error) => {
+      console.error('WebSocket error for connection:', connectionId, error);
+      this.handleDisconnection(connectionId);
     });
   }
 
   private handleMessage(connectionId: string, data: any) {
-    const { type, gameId, ...payload } = data;
+    const { type, ...payload } = data;
 
     switch (type) {
+      case 'find_game':
+        this.handleFindGame(connectionId);
+        break;
       case 'join_game':
-        this.handleJoinGame(connectionId, gameId);
+        this.handleJoinGame(connectionId, payload.gameId);
         break;
       case 'player_input':
-        this.handlePlayerInput(gameId, payload);
+        this.handlePlayerInput(connectionId, payload);
         break;
       case 'start_game':
-        this.handleStartGame(gameId);
+        this.handleStartGame(connectionId);
+        break;
+      case 'reset_game':
+        this.handleResetGame(connectionId);
         break;
       default:
         console.warn('Unknown message type:', type);
     }
   }
 
+  private handleFindGame(connectionId: string) {
+    const result = this.findOrCreateGame(connectionId);
+    const connection = this.connections.get(connectionId);
+    
+    if (connection) {
+      connection.socket.socket.send(JSON.stringify({
+        type: 'game_joined',
+        gameId: result.gameId,
+        playerId: result.playerId
+      }));
+    }
+  }
+
   private handleJoinGame(connectionId: string, gameId: string) {
-    const game = this.games.get(gameId);
-    if (game) {
-      game.addPlayerConnection(connectionId);
+    const result = this.joinGame(gameId);
+    const connection = this.connections.get(connectionId);
+    
+    if (connection && result.success) {
+      connection.gameId = gameId;
+      connection.playerId = result.playerId;
+      
+      connection.socket.socket.send(JSON.stringify({
+        type: 'game_joined',
+        gameId: gameId,
+        playerId: result.playerId
+      }));
+    } else {
+      connection?.socket.socket.send(JSON.stringify({
+        type: 'join_error',
+        error: result.error
+      }));
     }
   }
 
-  private handlePlayerInput(gameId: string, payload: any) {
-    const game = this.games.get(gameId);
+  private handlePlayerInput(connectionId: string, payload: any) {
+    const connection = this.connections.get(connectionId);
+    if (!connection?.gameId || !connection?.playerId) return;
+
+    const game = this.games.get(connection.gameId);
     if (game) {
-      game.handlePlayerInput(payload.playerId, payload.input);
+      // Input'u hemen işle, buffer'lama
+      game.handlePlayerInput(connection.playerId, payload.input);
     }
   }
 
-  private handleStartGame(gameId: string) {
-    const game = this.games.get(gameId);
-    if (game) {
+  private handleStartGame(connectionId: string) {
+    const connection = this.connections.get(connectionId);
+    if (!connection?.gameId) return;
+
+    const game = this.games.get(connection.gameId);
+    if (game && game.getPlayerCount() === 2) {
       game.start();
     }
+  }
+
+  private handleResetGame(connectionId: string) {
+    const connection = this.connections.get(connectionId);
+    if (!connection?.gameId) return;
+
+    const game = this.games.get(connection.gameId);
+    if (game) {
+      game.reset();
+    }
+  }
+
+  private handleDisconnection(connectionId: string) {
+    const connection = this.connections.get(connectionId);
+    if (connection?.gameId) {
+      // Oyuncuya rakibin ayrıldığını bildir
+      this.broadcastToGame(connection.gameId, {
+        type: 'player_disconnected',
+        message: 'Rakip oyundan ayrıldı'
+      });
+      
+      // Oyunu temizle
+      const game = this.games.get(connection.gameId);
+      if (game) {
+        game.pause();
+      }
+    }
+    
+    this.connections.delete(connectionId);
   }
 
   private generateGameId(): string {
@@ -97,15 +250,26 @@ export class GameManager {
   }
 
   broadcastToGame(gameId: string, message: any) {
-    const game = this.games.get(gameId);
-    if (game) {
-      const connections = game.getPlayerConnections();
-      connections.forEach(connectionId => {
-        const connection = this.connections.get(connectionId);
-        if (connection) {
-          connection.socket.send(JSON.stringify(message));
+    const connectionsToRemove: string[] = [];
+    
+    for (const [connectionId, connection] of this.connections) {
+      if (connection.gameId === gameId) {
+        try {
+          if (connection.socket.socket.readyState === 1) { // OPEN
+            connection.socket.socket.send(JSON.stringify(message));
+          } else {
+            connectionsToRemove.push(connectionId);
+          }
+        } catch (error) {
+          console.error('Error broadcasting to connection:', connectionId, error);
+          connectionsToRemove.push(connectionId);
         }
-      });
+      }
     }
+    
+    // Kopuk bağlantıları temizle
+    connectionsToRemove.forEach(connectionId => {
+      this.connections.delete(connectionId);
+    });
   }
 }

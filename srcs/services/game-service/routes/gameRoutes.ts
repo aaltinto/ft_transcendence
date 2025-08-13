@@ -60,9 +60,29 @@ export async function gameRoutes(fastify: FastifyInstance, options: GameRoutesOp
             image-rendering: crisp-edges;
             image-rendering: pixelated;
           }
+          .debug-info {
+            position: fixed;
+            top: 100px;
+            left: 10px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 1000;
+          }
         </style>
       </head>
       <body class="gradient-bg text-white min-h-screen flex items-center justify-center">
+        <!-- Debug Info -->
+        <div class="debug-info" id="debugInfo">
+          <div>WebSocket Status: <span id="wsStatus">Disconnected</span></div>
+          <div>Connection ID: <span id="connectionId">None</span></div>
+          <div>Game ID: <span id="gameId">None</span></div>
+          <div>Player ID: <span id="playerId">None</span></div>
+        </div>
+
         <!-- Header -->
         <div class="absolute top-0 left-0 right-0 p-4 z-10">
           <div class="flex justify-between items-center max-w-6xl mx-auto">
@@ -165,7 +185,59 @@ export async function gameRoutes(fastify: FastifyInstance, options: GameRoutesOp
           </div>
         </div>
         
+        <script>
+          // Debug info güncelleme fonksiyonları
+          window.updateDebugInfo = function(info) {
+            Object.keys(info).forEach(key => {
+              const element = document.getElementById(key);
+              if (element) element.textContent = info[key];
+            });
+          };
+        </script>
         <script src="/static/game.js"></script>
+      </body>
+      </html>
+    `);
+  });
+
+  // WebSocket test endpoint
+  fastify.get('/test-ws', async (request, reply) => {
+    return reply.type('text/html').send(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>WebSocket Test</title>
+      </head>
+      <body>
+        <h1>WebSocket Test</h1>
+        <div id="status">Connecting...</div>
+        <div id="messages"></div>
+        <script>
+          const ws = new WebSocket('ws://localhost:3004/ws');
+          const status = document.getElementById('status');
+          const messages = document.getElementById('messages');
+          
+          ws.onopen = () => {
+            status.textContent = 'Connected';
+            status.style.color = 'green';
+          };
+          
+          ws.onmessage = (event) => {
+            const div = document.createElement('div');
+            div.textContent = 'Received: ' + event.data;
+            messages.appendChild(div);
+          };
+          
+          ws.onclose = () => {
+            status.textContent = 'Disconnected';
+            status.style.color = 'red';
+          };
+          
+          ws.onerror = (error) => {
+            status.textContent = 'Error: ' + error;
+            status.style.color = 'red';
+          };
+        </script>
       </body>
       </html>
     `);
