@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { publishQueue } from "../routes/message.js";
+import { permission } from "process";
 
 export interface dbProfile {
   id: number;
@@ -15,10 +16,16 @@ export interface dbProfile {
   two_fa_expires: number;
 }
 
+export interface tokenPayload {
+
+}
+
 export interface userInfo {
   username: string;
   email: string;
   id: number;
+  role: string;
+  perm: string;
 }
 
 const HTML_tmp = `<!DOCTYPE html>
@@ -240,9 +247,15 @@ export class authService {
         id: user.id,
         username: user.username,
         email: user.email,
+        role: user.role,
+        perm: user.perm
       },
-      process.env.JWT_SECRET!,
-      { expiresIn: "1h" }
+      process.env.JWT_SECRET,
+      {
+        expiresIn: '15m',
+        issuer: process.env.ISS,
+        audience: process.env.AUD,
+      }
     );
     return token;
   }
