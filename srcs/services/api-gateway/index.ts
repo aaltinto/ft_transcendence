@@ -39,8 +39,14 @@ app.register(proxy, {
 });
 app.register(proxy, {
     upstream: serviceEndpoints.get('game') as string,
-    websocket: true,
+    prefix: '/game/',
+    rewritePrefix: '/'
+});
+app.register(proxy, {
+    upstream: serviceEndpoints.get('game') as string,
     prefix: '/ws/',
+    websocket: true,
+    rewritePrefix: '/ws/'
 });
 
 app.listen( {port : 3000, host: '0.0.0.0'}, () => {

@@ -1,5 +1,3 @@
-
-
 export const serviceEndpoints = new Map([
     ['auth', 'http://auth:3001/'],
     ['user', 'http://user:3002/'],

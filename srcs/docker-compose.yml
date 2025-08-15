@@ -12,9 +12,11 @@ services:
     depends_on:
       - auth
       - user
+      - api-gateway
     networks:
       - auth_network
       - user_network
+      - game_network
     restart: unless-stopped
 
   api-gateway:
@@ -24,6 +26,7 @@ services:
       - auth_network
       - user_network
       - static_network
+      - game_network
     env_file:
       - ../.env
     restart: unless-stopped
