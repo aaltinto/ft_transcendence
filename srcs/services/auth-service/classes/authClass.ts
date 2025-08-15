@@ -14,6 +14,8 @@ export interface dbProfile {
   google_signin: boolean;
   two_fa_code: string;
   two_fa_expires: number;
+  role: string;
+  perm: string;
 }
 
 export interface tokenPayload {
@@ -242,21 +244,21 @@ export class authService {
   }
 
   generateJWT(user: userInfo) {
-    const token = jwt.sign(
-      {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        perm: user.perm
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: '15m',
-        issuer: process.env.ISS,
-        audience: process.env.AUD,
-      }
-    );
-    return token;
+    // const token = jwt.sign(
+    //   {
+    //     id: user.id,
+    //     username: user.username,
+    //     email: user.email,
+    //     // role: user.role,
+    //     // perm: user.perm
+    //   },
+    //   process.env.JWT_SECRET,
+    //   {
+    //     expiresIn: '15m',
+    //     // issuer: process.env.ISS,
+    //     // audience: process.env.AUD,
+    //   }
+    // );
+    // return token;
   }
 }

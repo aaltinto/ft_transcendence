@@ -37,6 +37,11 @@ app.register(proxy, {
     upstream: serviceEndpoints.get('static') as string,
     prefix: '/uploads/',
 });
+app.register(proxy, {
+    upstream: serviceEndpoints.get('game') as string,
+    websocket: true,
+    prefix: '/ws/',
+});
 
 app.listen( {port : 3000, host: '0.0.0.0'}, () => {
     console.log("Server running at localhost:3000");

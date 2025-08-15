@@ -3,7 +3,8 @@
 export const serviceEndpoints = new Map([
     ['auth', 'http://auth:3001/'],
     ['user', 'http://user:3002/'],
-    ['static', 'http://static:3003/']
+    ['static', 'http://static:3003/'],
+    ['game', 'http://game:3004/'],
 ]);
 
 export const routesJWT = new Map([
