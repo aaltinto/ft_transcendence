@@ -3,147 +3,310 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giriş Yap</title>
-    <link rel="stylesheet" href="static/css/style.css">
-    
+    <title>Transcendence - Modern Design</title>
+    <!-- Build edilmiş Tailwind CSS -->
+    <link href="static/css/tailwind.output.css" rel="stylesheet">
+    <!-- Custom Tailwind Config // Copilot tarafından eklendi -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#3b82f6',
+                        'secondary': '#1e40af',
+                        'accent': '#06b6d4',
+                        'dark': '#1f2937',
+                        'darker': '#111827'
+                    }
+                }
+            }
+        }
+    </script>
 </head>
 
-<body>
-    <!-- Login Section -->
-    <div id="loginSection">
-        <h1>HOŞ GELDİNİZ</h1>
-        <div class="wrapper">
-            <form id="loginForm">
-                <div class="input-group">
-                    <input type="text" id="username" name="username" placeholder="Kullanıcı Adı" required>
-                </div>
-                <div class="input-group">
-                    <input type="password" id="password" name="password" placeholder="Şifre" required>
-                </div>
-                <button type="submit" id="loginBtn" class="submit-btn">Giriş Yap</button>
-                <button type="button" id="showRegisterBtn" class="submit-btn" style="background: #ff6b6b; margin-top: 10px;">Kayıt Ol</button>
-                <div id="loginMessage"></div>
-            </form>
-        </div>
-        <button type="button" id="google" class="submit-btn">Google Sing in</button>
-    </div>
-
-    <!-- Register Section -->
-    <div id="registerSection" class="hidden">
-        <h1>KAYIT OL</h1>
-        <div class="wrapper">
-            <form id="registerForm">
-                <div class="input-group">
-                    <input type="text" id="regUsername" name="username" placeholder="Kullanıcı Adı" required>
-                </div>
-                <div class="input-group">
-                    <input type="email" id="regEmail" name="email" placeholder="Email Adresi" required>
-                </div>
-                <div class="input-group">
-                    <input type="password" id="regPassword" name="password" placeholder="Şifre" required>
-                </div>
-                <button type="submit" id="registerBtn" class="submit-btn">Kayıt Ol</button>
-                <button type="button" id="showLoginBtn" class="submit-btn" style="background: #666; margin-top: 10px;">Giriş Sayfasına Dön</button>
-                <div id="registerMessage"></div>
-            </form>
-        </div>
-    </div>
-
-    <!-- 2FA Verification Section -->
-    <div id="twoFASection" class="hidden">
-        <h1>2FA DOĞRULAMASİ</h1>
-        <div class="wrapper">
-            <div class="info-message">
-                Email adresinize gönderilen 6 haneli kodu girin
-            </div>
-            <form id="twoFAForm">
-                <div class="input-group">
-                    <input type="text" id="verificationCode" placeholder="6 Haneli Kod" maxlength="6" required>
-                </div>
-                <button type="submit" id="verifyBtn" class="submit-btn">Doğrula</button>
-                <div id="twoFAMessage"></div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Dashboard Section -->
-    <div id="dashboardSection" class="hidden">
-        <div class="dashboard">
-            <!-- Profil Resmi Bölümü -->
-            <div style="text-align: center; margin-bottom: 20px;">
-                <div style="position: relative; display: inline-block;">
-                    <img id="userAvatar" src="https://localhost:8443/uploads/default.jpeg" alt="Profil Resmi" 
-                         style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid #fff; object-fit: cover; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
-                    <button onclick="triggerFileUpload()" 
-                            style="position: absolute; bottom: 0; right: 0; background: #3498db; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 16px;"
-                            title="Profil resmini değiştir">📷</button>
-                </div>
-                <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="uploadAvatar()">
-                <div id="uploadStatus" style="margin-top: 10px; font-size: 14px;"></div>
-            </div>
-
-            <h1 id="welcome_msg">🎉 HOŞ GELDİN</h1>
-            <p>Başarıyla giriş yaptınız</p>
-            <p id="welcomeMessage"></p>
-            
-            <!-- Ana Sayfa Menü -->
-            <div style="margin: 20px 0;">
-                <button onclick="showComments()" class="submit-btn comment-button" style="background: #3498db; margin: 5px;">💬 Yorumlar</button>
-                <button onclick="showPongGame()" class="submit-btn" style="background: #e67e22; margin: 5px;">🎮 Pong Oyunu</button>
-                <button id="usersButton" onclick="showRegisteredUsers()" class="submit-btn" style="background: #9b59b6; margin: 5px;">👥 Kullanıcılar</button>
-                <button onclick="hideAllSections()" class="submit-btn" style="background: #95a5a6; margin: 5px;">🏠 Ana Sayfa</button>
+<body class="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 flex items-center justify-center p-4">
+    <!-- Background Pattern // Copilot tarafından eklendi -->
+    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%239fa8da" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="4"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div>
+    
+    <!-- Login Section // Copilot tarafından yeniden tasarlandı -->
+    <div id="loginSection" class="relative w-full max-w-md">
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">HOŞ GELDİNİZ</h1>
+                <p class="text-blue-200">Hesabınıza giriş yapın</p>
             </div>
             
-            <!-- Yorumlar Bölümü -->
-            <div id="commentsSection" class="hidden comments-section">
-                <h3 class="comments-header">💬 YORUMLAR</h3>
-                
-                <!-- Yorum Yazma Formu -->
-                <div class="comment-form">
-                    <textarea id="commentInput" class="comment-input" placeholder="Yorumunuzu buraya yazın... (Ctrl+Enter ile hızlı gönder)" maxlength="500"></textarea>
-                    <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
-                        <span id="charCounter" style="color: #ccc; font-size: 12px;">0/500</span>
-                        <button onclick="addComment()" class="submit-btn" style="background: #27ae60; width: auto; padding: 8px 20px;">📝 Yorum Gönder</button>
+            <form id="loginForm" class="space-y-6">
+                <div class="space-y-4">
+                    <div class="relative">
+                        <input type="text" id="username" name="username" 
+                               placeholder="Kullanıcı Adı" required
+                               class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200">
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="password" name="password" 
+                               placeholder="Şifre" required
+                               class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200">
                     </div>
                 </div>
                 
-                <!-- Yorumlar Listesi -->
-                <div id="commentsList">
-                    <!-- Yorumlar buraya dinamik olarak eklenecek -->
+                <div class="space-y-3">
+                    <button type="submit" id="loginBtn" 
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 transform hover:scale-105">
+                        Giriş Yap
+                    </button>
+                    
+                    <button type="button" id="showRegisterBtn" 
+                            class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 transform hover:scale-105">
+                        Kayıt Ol
+                    </button>
+                    
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-white/20"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="bg-white/10 px-4 text-blue-200 rounded-full">veya</span>
+                        </div>
+                    </div>
+                    
+                    <button type="button" id="google" 
+                            class="w-full bg-white hover:bg-gray-100 text-gray-800 font-semibold py-3 px-4 rounded-lg transition-colors duration-200 transform hover:scale-105 flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        <span>Google ile Giriş Yap</span>
+                    </button>
                 </div>
-            </div>
-            
-            <!-- Kullanıcılar Bölümü -->
-            <div id="usersList" class="hidden" style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin: 15px 0; text-align: left;">
-                <h3 style="color: #ffd93d; margin-bottom: 10px;">📝 Kayıtlı Kullanıcılar:</h3>
-                <div id="usersContent"></div>
-            </div>
-            
-            <!-- Pong Oyunu Bölümü -->
-            <div id="pongGameSection" class="hidden" style="background: rgba(0,0,0,0.5); padding: 20px; border-radius: 10px; margin: 20px 0; text-align: center;">
-                <h3 style="color: #ffd93d; margin-bottom: 15px;">🎮 PONG OYUNU</h3>
-                <div id="pongGameArea" style="position: relative; margin: 0 auto; background: #000; border: 2px solid #fff; border-radius: 5px;">
-                    <canvas id="pongCanvas" width="800" height="400" style="display: block; border-radius: 3px;"></canvas>
-                </div>
-                <div id="gameControls" style="margin: 15px 0; color: white;">
-                    <p><strong>Kontroller:</strong></p>
-                    <p>🎮 Sol Oyuncu: W/S tuşları | Sağ Oyuncu: ↑/↓ Ok tuşları</p>
-                    <button id="startGameBtn" onclick="startPongGame()" class="submit-btn" style="background: #27ae60; margin: 10px;">🚀 Oyunu Başlat</button>
-                    <button id="resetGameBtn" onclick="resetPongGame()" class="submit-btn" style="background: #e74c3c; margin: 10px;">🔄 Yeniden Başlat</button>
-                    <button onclick="pausePongGame()" class="submit-btn" style="background: #f39c12; margin: 10px;">⏸️ Duraklat</button>
-                </div>
-                <div id="gameScore" style="color: white; font-size: 18px; margin: 10px 0;">
-                    <span id="leftScore">Oyuncu 1: 0</span> | <span id="rightScore">Oyuncu 2: 0</span>
-                </div>
-                <div id="gameStatus" style="color: #ffd93d; margin: 10px 0; font-weight: bold;"></div>
-            </div>
-            
-            <button onclick="logout()" class="submit-btn" style="margin-top: 20px; background: #e74c3c;">🚪 Çıkış Yap</button>
+                
+                <div id="loginMessage" class="text-center text-sm"></div>
+            </form>
         </div>
     </div>
 
+    <!-- Register Section // Copilot tarafından yeniden tasarlandı -->
+    <div id="registerSection" class="hidden relative w-full max-w-md">
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-white mb-2">KAYIT OL</h1>
+                <p class="text-blue-200">Yeni hesap oluşturun</p>
+            </div>
+            
+            <form id="registerForm" class="space-y-6">
+                <div class="space-y-4">
+                    <div class="relative">
+                        <input type="text" id="regUsername" name="username" 
+                               placeholder="Kullanıcı Adı" required
+                               class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200">
+                    </div>
+                    <div class="relative">
+                        <input type="email" id="regEmail" name="email" 
+                               placeholder="Email Adresi" required
+                               class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200">
+                    </div>
+                    <div class="relative">
+                        <input type="password" id="regPassword" name="password" 
+                               placeholder="Şifre" required
+                               class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent transition-all duration-200">
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    <button type="submit" id="registerBtn" 
+                            class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 transform hover:scale-105">
+                        Kayıt Ol
+                    </button>
+                    
+                    <button type="button" id="showLoginBtn" 
+                            class="w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 transform hover:scale-105">
+                        Giriş Sayfasına Dön
+                    </button>
+                </div>
+                
+                <div id="registerMessage" class="text-center text-sm"></div>
+            </form>
+        </div>
+    </div>
 
-    <script src="static/scripts/script.js"></script>
-    <!-- <script src="static/scripts/script.js" ></script> -->
+    <!-- 2FA Verification Section // Copilot tarafından yeniden tasarlandı -->
+    <div id="twoFASection" class="hidden relative w-full max-w-md">
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20">
+            <div class="text-center mb-8">
+                <div class="mx-auto w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mb-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-2">2FA DOĞRULAMA</h1>
+                <p class="text-blue-200">Email adresinize gönderilen 6 haneli kodu girin</p>
+            </div>
+            
+            <form id="twoFAForm" class="space-y-6">
+                <div class="relative">
+                    <input type="text" id="verificationCode" 
+                           placeholder="000000" maxlength="6" required
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white text-center text-2xl tracking-widest placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-green-400 focus:border-transparent transition-all duration-200">
+                </div>
+                
+                <button type="submit" id="verifyBtn" 
+                        class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors duration-200 transform hover:scale-105">
+                    Doğrula
+                </button>
+                
+                <div id="twoFAMessage" class="text-center text-sm"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Section // Copilot tarafından yeniden tasarlandı -->
+    <div id="dashboardSection" class="hidden relative w-full max-w-4xl">
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20">
+            <!-- Profile Section -->
+            <div class="text-center mb-8">
+                <div class="relative inline-block mb-4">
+                    <img id="userAvatar" src="static/media/default.jpeg" alt="Profil Resmi" 
+                         class="w-24 h-24 rounded-full border-4 border-white/30 object-cover shadow-lg">
+                    <button onclick="triggerFileUpload()" 
+                            class="absolute bottom-0 right-0 bg-blue-600 hover:bg-blue-700 text-white rounded-full w-8 h-8 flex items-center justify-center transition-colors duration-200 transform hover:scale-110"
+                            title="Profil resmini değiştir">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+                <input type="file" id="avatarUpload" accept="image/*" class="hidden" onchange="uploadAvatar()">
+                <div id="uploadStatus" class="text-sm text-blue-200 mb-2"></div>
+                
+                <h1 id="welcome_msg" class="text-3xl font-bold text-white mb-2">🎉 HOŞ GELDİN</h1>
+                <p class="text-blue-200">Başarıyla giriş yaptınız</p>
+                <p id="welcomeMessage" class="text-white/80"></p>
+            </div>
+            
+            <!-- Menu Buttons -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <button onclick="showComments()" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center justify-center space-x-2">
+                    <span class="text-2xl">💬</span>
+                    <span>Yorumlar</span>
+                </button>
+                
+                <button onclick="showPongGame()" 
+                        class="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center justify-center space-x-2">
+                    <span class="text-2xl">🎮</span>
+                    <span>Pong Oyunu</span>
+                </button>
+                
+                <button id="usersButton" onclick="showRegisteredUsers()" 
+                        class="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center justify-center space-x-2">
+                    <span class="text-2xl">👥</span>
+                    <span>Kullanıcılar</span>
+                </button>
+                
+                <button onclick="hideAllSections()" 
+                        class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 flex items-center justify-center space-x-2">
+                    <span class="text-2xl">🏠</span>
+                    <span>Ana Sayfa</span>
+                </button>
+            </div>
+            
+            <!-- Comments Section -->
+            <div id="commentsSection" class="hidden">
+                <div class="bg-white/5 rounded-xl p-6 mb-6">
+                    <h3 class="text-xl font-bold text-white mb-6 flex items-center space-x-2">
+                        <span class="text-2xl">💬</span>
+                        <span>YORUMLAR</span>
+                    </h3>
+                    
+                    <!-- Comment Form -->
+                    <div class="bg-white/10 rounded-lg p-4 mb-6">
+                        <form id="commentForm" class="space-y-4">
+                            <textarea id="commentInput" placeholder="Yorumunuzu yazın..." 
+                                    class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all duration-200 resize-none"
+                                    rows="3"></textarea>
+                            <button type="submit" 
+                                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200">
+                                Yorum Ekle
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Comments List -->
+                    <div id="commentsList" class="space-y-4 max-h-96 overflow-y-auto">
+                        <div class="text-center text-blue-200 py-8">
+                            <span class="text-4xl mb-2 block">💭</span>
+                            <span>Henüz yorum yapılmamış</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Users Section -->
+            <div id="usersSection" class="hidden">
+                <div class="bg-white/5 rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-white mb-6 flex items-center space-x-2">
+                        <span class="text-2xl">👥</span>
+                        <span>KAYITLI KULLANICILAR</span>
+                    </h3>
+                    <div id="usersList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Users will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Game Section -->
+            <div id="gameSection" class="block">
+                <div class="bg-white/5 rounded-xl p-6">
+                    <h3 class="text-xl font-bold text-white mb-6 flex items-center space-x-2">
+                        <span class="text-2xl">🎮</span>
+                        <span>PONG OYUNU</span>
+                    </h3>
+                    <div class="flex flex-col items-center">
+                        <canvas id="gameCanvas" width="800" height="600" style="background:#111;border-radius:16px;"></canvas>
+                        <div class="text-blue-200 mt-4">Klasik Pong oyununu oynamak için yön tuşlarını kullanabilirsin.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator // Copilot tarafından eklendi -->
+    <div id="loading" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="bg-white/10 backdrop-blur-lg rounded-xl p-8 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+            <p class="text-white">Yükleniyor...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript // Copilot tarafından aynı işlevsellik korundu -->
+        <script src="static/scripts/script.js"></script>
+        <script src="/game.js"></script>
+    
+    <!-- Additional Tailwind Styles // Copilot tarafından ek stiller -->
+    <style>
+        .hidden { display: none !important; }
+        
+        /* Custom scrollbar // Copilot tarafından eklendi */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
 </body>
 </html>
