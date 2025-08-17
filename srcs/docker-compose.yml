@@ -13,6 +13,7 @@ services:
       - auth
       - user
       - api-gateway
+      - chat # Chat servisini beklemesini sağlıyoruz
     networks:
       - auth_network
       - user_network
@@ -27,6 +28,7 @@ services:
       - user_network
       - static_network
       - game_network
+      - chat_network # Chat servisiyle iletişim için ağ ekliyoruz
     env_file:
       - ../.env
     restart: unless-stopped
@@ -61,7 +63,6 @@ services:
       - rabbitMQ
     restart: unless-stopped
 
-
   static:
     build: services/static-service/.
     container_name: static
@@ -86,6 +87,23 @@ services:
     networks:
       - game_network
     restart: unless-stopped
+
+  # YENİ: Chat servisi tanımı
+  chat:
+    build: services/chat-service/.
+    container_name: chat
+    env_file:
+      - ../.env
+    ports:
+      - "3005:3005"
+    volumes:
+      - chat_data:/app/data
+    networks:
+      - chat_network # Kendi ağı
+      - user_network # Diğer servislerle iletişim için
+    depends_on:
+      - rabbitMQ
+    restart: unless-stopped
   
   rabbitMQ:
     image: rabbitmq:3-management
@@ -93,17 +111,17 @@ services:
     ports:
       - "5672:5672"       # AMQP
       - "15672:15672"     # Management UI
-    # env_file:
-    #   - services/rabbitMQ/.env
     networks:
       - auth_network
       - user_network
+      - chat_network # Chat servisinin de erişebilmesi için
     restart: unless-stopped
 
 volumes:
   auth_data:
   user_data:
   static_data:
+  chat_data: # YENİ: Chat veritabanı için kalıcı depolama alanı
 
 networks:
   auth_network:
@@ -113,4 +131,6 @@ networks:
   static_network:
     driver: bridge
   game_network:
+    driver: bridge
+  chat_network: # YENİ: Chat servisi için özel ağ
     driver: bridge
