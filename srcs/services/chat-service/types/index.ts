@@ -22,6 +22,7 @@ export interface MessagesReadPayload {
     conversationId: number;
 }
 
-// export interface GameInvitePayload {
-//      
-// }
+export interface GameInvitePayload {
+    recipientId: number;
+    gameMode: 'classic' | 'custom'; 
+}
