@@ -13,7 +13,7 @@ services:
       - auth
       - user
       - api-gateway
-      - chat # Chat servisini beklemesini sağlıyoruz
+      - chat
     networks:
       - auth_network
       - user_network
