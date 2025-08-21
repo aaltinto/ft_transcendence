@@ -1,0 +1,78 @@
+/* Modern bir font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+:root {
+  --sidebar-width-open: 250px;
+  --sidebar-width-closed: 70px;
+  --background-color: #111827;
+  --sidebar-color: #1F2937;
+  --text-color: #F9FAFB;
+  --accent-color: #3B82F6;
+}
+
+.dashboard-body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  transition: padding-left 0.3s ease-in-out;
+}
+
+.sidebar {
+  height: 100%;
+  width: var(--sidebar-width-closed);
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  background-color: var(--sidebar-color);
+  overflow-x: hidden;
+  transition: width 0.3s ease-in-out;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar.open {
+  width: var(--sidebar-width-open);
+}
+
+.sidebar a {
+  padding: 10px 15px;
+  text-decoration: none;
+  font-size: 18px;
+  color: #818181;
+  display: flex;
+  align-items: center;
+  white-space: nowrap; /* Metinlerin aşağı kaymasını engelle */
+}
+
+.sidebar a .link-text {
+  display: none;
+  margin-left: 15px;
+}
+
+.sidebar.open a .link-text {
+  display: inline;
+}
+
+.sidebar a:hover {
+  color: var(--text-color);
+}
+
+.main-content {
+  transition: margin-left 0.3s ease-in-out;
+  margin-left: var(--sidebar-width-closed);
+  padding: 20px;
+}
+
+.main-content.sidebar-open {
+  margin-left: var(--sidebar-width-open);
+}
+
+.toggle-btn {
+    cursor: pointer;
+    font-size: 24px;
+    color: #818181;
+    padding: 10px 22px;
+}
