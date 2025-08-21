@@ -48,7 +48,7 @@ async function authPlugin(
         if (!userRet.success) {
           return reply
             .status(400)
-            .send({ success: false, error: mailRet.error });
+            .send({ success: false, error: userRet.error });
         }
         if (userRet.user) {
           console.log("Username already taken");
@@ -116,7 +116,7 @@ async function authPlugin(
 
         if (dbRet.user) {
           const dbUser = dbRet.user;
-          if (dbUser.google_signin) {
+          if (dbUser.method === 'google') {
             console.log("sign in via google");
             return reply
               .status(401)

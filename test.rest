@@ -6,6 +6,8 @@
 #   "password": "1234"
 # }
 
+GET https://localhost:8443/auth/JWKS.json
+
 # eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJBbGkiLCJlbWFpbCI6ImFsdGludG9wcmFrYWxpOThAZ21haWwuY29tIiwiaWF0IjoxNzUzMjg5NzQ2LCJleHAiOjE3NTMyOTMzNDZ9.Fuk7lDtBMMMIv9Rg-C6cr9bhWcJHZZYZzxTVxOY7Ek4
 
 # POST http://192.168.10.9:3001/2fa/verify
@@ -16,8 +18,8 @@
 # 	"code": "550568"
 # }
 
-DELETE http://localhost:3002/profile/delete
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywidXNlcm5hbWUiOiJBQWx0xLFudCIsImVtYWlsIjoiYWx0aW50b3ByYWthbGk5OEBnbWFpbC5jb20iLCJpYXQiOjE3NTQzNTE2MDAsImV4cCI6MTc1NDM1NTIwMH0.koujlmwtkH6NYbEf87cyXC8c14OOzhjKSK4J0xunRdE
+# DELETE http://localhost:3002/profile/delete
+# Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywidXNlcm5hbWUiOiJBQWx0xLFudCIsImVtYWlsIjoiYWx0aW50b3ByYWthbGk5OEBnbWFpbC5jb20iLCJpYXQiOjE3NTQzNTE2MDAsImV4cCI6MTc1NDM1NTIwMH0.koujlmwtkH6NYbEf87cyXC8c14OOzhjKSK4J0xunRdE
 
 # GET http://localhost:3002/search?q=al&limit=3
 # Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJBbGkiLCJlbWFpbCI6ImFsdGludG9wcmFrYWxpOThAZ21haWwuY29tIiwiaWF0IjoxNzUzMjg5NzQ2LCJleHAiOjE3NTMyOTMzNDZ9.Fuk7lDtBMMMIv9Rg-C6cr9bhWcJHZZYZzxTVxOY7Ek4

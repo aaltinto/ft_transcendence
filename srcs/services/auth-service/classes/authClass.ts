@@ -1,9 +1,8 @@
 import db from "better-sqlite3";
 import nodemailer from "nodemailer";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import { JWT } from "./jwt.js";
 import { publishQueue } from "../routes/message.js";
-import { permission } from "process";
 
 export interface dbProfile {
   id: number;
@@ -11,15 +10,10 @@ export interface dbProfile {
   email: string;
   password: string;
   is_verified: boolean;
-  google_signin: boolean;
+  method: string;
   two_fa_code: string;
   two_fa_expires: number;
   role: string;
-  perm: string;
-}
-
-export interface tokenPayload {
-
 }
 
 export interface userInfo {
@@ -27,7 +21,6 @@ export interface userInfo {
   email: string;
   id: number;
   role: string;
-  perm: string;
 }
 
 const HTML_tmp = `<!DOCTYPE html>
@@ -243,22 +236,7 @@ export class authService {
     }
   }
 
-  generateJWT(user: userInfo) {
-    // const token = jwt.sign(
-    //   {
-    //     id: user.id,
-    //     username: user.username,
-    //     email: user.email,
-    //     // role: user.role,
-    //     // perm: user.perm
-    //   },
-    //   process.env.JWT_SECRET,
-    //   {
-    //     expiresIn: '15m',
-    //     // issuer: process.env.ISS,
-    //     // audience: process.env.AUD,
-    //   }
-    // );
-    // return token;
+  login(jwt: JWT) {
+    
   }
 }

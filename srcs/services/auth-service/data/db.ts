@@ -17,11 +17,34 @@ function initDB() {
       username TEXT UNIQUE NOT NULL,
       email TEXT UNIQUE NOT NULL,
       password TEXT NOT NULL,
-      google_signin BOOLEAN DEFAULT FALSE,
+      method text DEFAULT NULL,
       two_fa_code TEXT DEFAULT NULL,
       two_fa_expires TIMESTAMP DEFAULT NULL,
       is_verified BOOLEAN DEFAULT FALSE,
+      role TEXT DEFAULT user,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+    db.exec(`
+    CREATE TABLE IF NOT EXISTS jwt_families (
+      family_id TEXT UNIQUE PRIMARY KEY,
+      user_id TEXT UNIQUE NOT NULL,
+      current_jti TEXT,
+      absolute_exp TIMESTAMP NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active'
+    )
+  `);
+    db.exec(`
+    CREATE TABLE IF NOT EXISTS refresh_tokens (
+      jti TEXT UNIQUE PRIMARY KEY,
+      family_id TEXT NOT NULL,
+      token_hash TEXT NOT NULL,
+      issued_at TIMESTAMP NOT NULL,
+      expires_at TIMESTAMP NOT NULL,
+      used_at TIMESTAMP NOT NULL,
+      revoked_at TIMESTAMP NOT NULL,
+      FOREIGN KEY (family_id) REFERENCES jwt_families(family_id) ON DELETE CASCADE
     )
   `);
   console.log("DB created at ", DB_PATH);

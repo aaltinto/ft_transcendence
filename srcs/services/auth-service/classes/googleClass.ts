@@ -102,9 +102,9 @@ export class oauth2Service {
     );
     const result = db
       .prepare(
-        "INSERT INTO users (username, password, email, google_signin, is_verified) VALUES (?, ?, ?, ?, ?)"
+        "INSERT INTO users (username, password, email, method, is_verified) VALUES (?, ?, ?, ?, ?)"
       )
-      .run(username, this.generateRandomPassword(), userInfo.email, 1, 1);
+      .run(username, this.generateRandomPassword(), userInfo.email, "google", 1);
     if (result.changes === 0) {
       return { success: false, error: "User couldn't registered" };
     }

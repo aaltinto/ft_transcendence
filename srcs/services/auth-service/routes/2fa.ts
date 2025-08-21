@@ -3,10 +3,11 @@ import Database from "better-sqlite3";
 import xss from "xss";
 import { authService, userInfo } from "../classes/authClass.js";
 import fp from "fastify-plugin";
+import { JWT } from "../classes/jwt.js";
 
 async function twoFactorAuth(
   fastify: FastifyInstance,
-  db: Database.Database
+  opts: {db: Database.Database, jwt: JWT}
 ): Promise<void> {
   let auth = new authService();
   fastify.post(
@@ -16,7 +17,7 @@ async function twoFactorAuth(
 
       const SanitizedUsername: string = xss(username);
 
-      const userExist = await auth.checkUserExist_username(db, SanitizedUsername);
+      const userExist = await auth.checkUserExist_username(opts.db, SanitizedUsername);
       if (!userExist.success) {
         return reply
           .status(400)
@@ -29,7 +30,7 @@ async function twoFactorAuth(
       }
       const user = userExist.user;
 
-      const ret = await auth.emailVerificationSend(user.email, db, 1);
+      const ret = await auth.emailVerificationSend(user.email, opts.db, 1);
 
       if (ret.success) {
         return reply
@@ -55,7 +56,7 @@ async function twoFactorAuth(
         return reply.status(400).send({ error: "Code and username required" });
       }
 
-      const userExist = await auth.checkUserExist_username(db, SanitizedUsername);
+      const userExist = await auth.checkUserExist_username(opts.db, SanitizedUsername);
       if (!userExist.success) {
         return reply
           .status(400)
@@ -70,13 +71,13 @@ async function twoFactorAuth(
       const user = userExist.user;
       console.log(user);
 
-      const ret = await auth.twoFAService.verify2fa(cleanCode, user, db);
+      const ret = await auth.twoFAService.verify2fa(cleanCode, user, opts.db);
       if (!ret.success) {
         return reply.status(400).send({ success: false, error: ret.error });
       }
 
       if (!user.is_verified) {
-        const status = await auth.saveUser(user.username, db);
+        const status = await auth.saveUser(user.username, opts.db);
         if (!status.success) {
           return reply.status(400).send({
             success: false,
@@ -85,8 +86,8 @@ async function twoFactorAuth(
         }
       }
       const userInfo = user as userInfo;
-      const token = auth.generateJWT(userInfo);
-      reply.send({ success: true, token: token });
+      const accessToken = opts.jwt.sign_jwts("access", "15m", userInfo);
+      reply.send({ success: true, token: accessToken });
     }
   );
 }

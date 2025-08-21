@@ -4,8 +4,9 @@ import crypto from 'crypto';
 import { authService, userInfo } from "../classes/authClass.js";
 import { oauth2Service } from "../classes/googleClass.js";
 import fp from "fastify-plugin"
+import { JWT } from "../classes/jwt.js";
 
-function oauth2Google(fastify: FastifyInstance, db: Database.Database): void {
+function oauth2Google(fastify: FastifyInstance, opts: {db: Database.Database, jwt: JWT}): void {
   
   let oauth2 = new oauth2Service;
   let auth = new authService;
@@ -46,31 +47,31 @@ function oauth2Google(fastify: FastifyInstance, db: Database.Database): void {
       return reply.code(400).send('Failed to fetch user info');
     }
     const userInfo = userInfoRes.userInfo;
-    const existingUser = await auth.checkUserExist_email(db, userInfo.email);
+    const existingUser = await auth.checkUserExist_email(opts.db, userInfo.email);
     if (!existingUser.success) {
       console.log(`User couldn't reqistered: ${existingUser.error}`)
       return reply.status(400).send({success: false, error: `User couldn't reqistered: ${existingUser.error}`});
     }
     else if (!existingUser.user) {
-      const status = await oauth2.registerUser(userInfo, db);
+      const status = await oauth2.registerUser(userInfo, opts.db);
       if (!status.success) {
         console.log(status.error);
         return reply.status(400).send({success: false, error: status.error});
       }
     }
-    else if (!existingUser.user.google_signin) {
+    else if (existingUser.user.method === 'google') {
       return reply.status(400).send({success: false, error: "User already exist sign in via email"});
     }
 
     let user = existingUser.user as userInfo;
     if (!user) {
-      const userRes = await auth.checkUserExist_email(db, userInfo.email);
+      const userRes = await auth.checkUserExist_email(opts.db, userInfo.email);
       if (userRes.user) {
         user = userRes.user as userInfo;
       }
     }
 
-    const token = auth.generateJWT(user);
+    const token = opts.jwt.sign_jwts("access", "15m", user);
     const redirectUrl = `${process.env.HOST_URL}?token=${token}&username=${encodeURIComponent(user.username)}&email=${encodeURIComponent(user.email)}`;
     return reply.redirect(redirectUrl);
   });
