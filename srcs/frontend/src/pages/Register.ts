@@ -1,5 +1,5 @@
 import { navigateTo } from "../router";
-import '..styles/LoginRegister.css'; // <-- ORTAK STİL DOSYAMIZI BURAYA DA IMPORT EDİYORUZ
+import '../styles/LoginRegister.css'; // <-- ORTAK STİL DOSYAMIZI BURAYA DA IMPORT EDİYORUZ
 
 export function RegisterPage() {
   const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -51,7 +51,19 @@ export function RegisterPage() {
         body: JSON.stringify({ username, email, password }),
       });
 
-      const data = await response.json();
+      // Response body'nin boş olup olmadığını kontrol et
+      const responseText = await response.text();
+      if (!responseText) {
+        throw new Error('Sunucudan boş yanıt alındı.');
+      }
+
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('JSON parse hatası:', responseText);
+        throw new Error('Sunucudan geçersiz yanıt alındı.');
+      }
 
       if (!response.ok) {
         throw new Error(data.error || 'Kayıt işlemi başarısız.');

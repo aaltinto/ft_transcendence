@@ -54,7 +54,19 @@ export function LoginPage() {
         body: JSON.stringify({ username, password }),
       });
 
-      const data = await response.json();
+      // Response body'nin boş olup olmadığını kontrol et
+      const responseText = await response.text();
+      if (!responseText) {
+        throw new Error('Sunucudan boş yanıt alındı.');
+      }
+
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('JSON parse hatası:', responseText);
+        throw new Error('Sunucudan geçersiz yanıt alındı.');
+      }
 
       if (!response.ok) {
         throw new Error(data.error || 'Giriş işlemi başarısız.');

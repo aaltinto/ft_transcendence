@@ -2,17 +2,18 @@ import { HomePage } from '../pages/Home';
 import { LoginPage } from '../pages/Login';
 import { NotFoundPage } from '../pages/NotFound';
 import { RegisterPage } from '../pages/Register';
-import { Verify2FAPage } from '../pages/Verify2FA'; // <-- İsim düzeltildi
+import { Verify2FAPage } from '../pages/Verify2FA';
+import { DashboardPage } from '../pages/Dashboard';
 
 const routes = [
-  { path: '/', component: HomePage, requiresAuth: true },
+  { path: '/home', component: HomePage, requiresAuth: true },
+  { path: '/', component: DashboardPage, requiresAuth: true },
   { path: '/login', component: LoginPage, requiresAuth: false },
   { path: '/register', component: RegisterPage, requiresAuth: false },
-  { path: '/verify-2fa', component: Verify2FAPage, requiresAuth: false }, // <-- İsim düzeltildi
+  { path: '/verify-2fa', component: Verify2FAPage, requiresAuth: false },
 ];
 
 export function navigateTo(path: string) {
-  // Aynı sayfaya tekrar yönlendirmeyi engelle (sonsuz döngüleri önler)
   if (window.location.pathname === path) {
     return;
   }
@@ -23,35 +24,40 @@ export function navigateTo(path: string) {
 function router() {
   const path = window.location.pathname;
   const isAuthenticated = localStorage.getItem('authToken') !== null;
-  const route = routes.find(r => r.path === path);
+  
+  // Dashboard'un alt yollarını (örn: /chat, /settings) ana rota olarak kabul et
+  const basePath = '/' + (path.split('/')[1] || '');
+  let route = routes.find(r => r.path === basePath);
+
+  // Eğer /chat gibi bir alt yol doğrudan girilirse ama ana rotası yoksa,
+  // / rotasını varsayalım (bu da Dashboard'u yükler).
+  if (!route && isAuthenticated && path !== '/login') {
+      route = routes.find(r => r.path === '/');
+  }
 
   if (!route) {
     NotFoundPage();
     return;
   }
 
-  // Giriş yapmış bir kullanıcı login veya register sayfasına gitmeye çalışırsa ana sayfaya yönlendir
   if (isAuthenticated && (path === '/login' || path === '/register')) {
     navigateTo('/');
     return;
   }
 
-  // Giriş yapmamış bir kullanıcı yetki gerektiren bir sayfaya gitmeye çalışırsa login'e yönlendir
   if (!isAuthenticated && route.requiresAuth) {
     navigateTo('/login');
     return;
   }
 
-  // Diğer tüm durumlarda ilgili bileşeni göster
   route.component();
 }
 
-// Event listener'lar (değişiklik yok)
 window.addEventListener('popstate', router);
 document.addEventListener('DOMContentLoaded', () => {
   document.body.addEventListener('click', e => {
     const target = e.target as HTMLElement;
-    if (target.matches('[href]') && target.closest('a')) {
+    if (target.matches('[data-link]')) {
       e.preventDefault();
       navigateTo(target.closest('a')!.getAttribute('href')!);
     }

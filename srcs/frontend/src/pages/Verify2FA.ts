@@ -1,5 +1,5 @@
 import { navigateTo } from "../router";
-import '..styles/LoginRegister.css'; // Ortak stil dosyamızı kullanıyoruz
+import '../styles/LoginRegister.css'; 
 
 export function Verify2FAPage() {
   // Login sayfasından buraya yönlendirilirken sakladığımız kullanıcı adını alıyoruz

@@ -1,51 +1,360 @@
 import { navigateTo } from "../router";
-import '..styles/Dashboard.css';
+import '../styles/Dashboard.css';
+
+declare global {
+  interface Window {
+    languages?: any;
+    currentLanguage?: string;
+    toggleSidebar?: () => void;
+    toggleSettingsMenu?: () => void;
+    toggleLanguageSelector?: () => void;
+    toggleThemeSelector?: () => void;
+    changeLanguage?: (lang: string) => void;
+    changeTheme?: (theme: string) => void;
+    changeAvatar?: () => void;
+    showNotification?: (icon: string, message: string) => void;
+    toggleLeaderboard?: () => void;
+    toggleRecentGames?: () => void;
+  }
+}
 
 export function DashboardPage() {
-  document.body.className = 'dashboard-body';
-
   const app = document.querySelector<HTMLDivElement>('#app')!;
-  app.innerHTML = `
-    <aside id="sidebar" class="sidebar">
-      <div id="sidebar-toggle" class="toggle-btn">☰</div>
-      <a href="#">
-        <span class="icon">⚙️</span>
-        <span class="link-text">Ayarlar</span>
-      </a>
-      <a href="#">
-        <span class="icon">🌍</span>
-        <span class="link-text">Dil</span>
-      </a>
-      <a href="#" id="logout-btn">
-        <span class="icon">🚪</span>
-        <span class="link-text">Çıkış Yap</span>
-      </a>
-    </aside>
 
-    <main id="main-content" class="main-content">
-      <h1>Dashboard Ana İçerik Alanı</h1>
-      <p>Burası seçilen konsepte göre dolacak.</p>
-    </main>
+  if (!window.languages) {
+    window.languages = {
+      tr: {
+        title: "Transcendence - Dashboard",
+        welcome: "🎉 HOŞ GELDİN",
+        online: "Çevrimiçi",
+        quickActions: "Hızlı İşlemler",
+        profile: "Profil",
+        friends: "Arkadaşlar",
+        settings: "Ayarlar",
+        help: "Yardım",
+        languageOptions: "Dil Seçenekleri",
+        logout: "Çıkış Yap",
+        dashboard: "Dashboard",
+        gameCenter: "Oyun Merkezi",
+        welcomeTitle: "🎮 Oyun Merkezine Hoş Geldin!",
+        welcomeSubtitle: "En eğlenceli pinpon deneyimi için hazır mısın?",
+        classicPong: "Klasik Pong",
+        classicPongDesc: "Nostaljik pinpon oyununu oyna",
+        startGame: "Oyuna Başla",
+        multiplayer: "Çok Oyunculu",
+        multiplayerDesc: "Arkadaşlarınla pinpon oyna",
+        joinRoom: "Odaya Katıl",
+        tournament: "Turnuva",
+        tournamentDesc: "Şampiyonluk için yarış",
+        joinTournament: "Turnuvaya Katıl",
+        chat: "Sohbet",
+        chatDesc: "Diğer oyuncularla sohbet et",
+        openChat: "Sohbeti Aç",
+        myStats: "İstatistiklerim",
+        totalGames: "Toplam Oyun",
+        won: "Kazanılan",
+        lost: "Kaybedilen",
+        winRate: "Kazanma Oranı",
+        leaderboard: "Lider Tablosu",
+        recentGames: "Son Oyunlar",
+        showMore: "Daha Fazla Göster",
+        showLess: "Daha Az Göster",
+        won_status: "Kazandın!",
+        lost_status: "Kaybettin",
+        vsComputer: "vs. ComputerAI",
+        vsPongMaster: "vs. PongMaster",
+        vsQuickHit: "vs. QuickHit",
+        theme: "Tema",
+        themeOptions: "Tema Seçenekleri",
+        defaultTheme: "Varsayılan",
+        nightTheme: "Gece",
+        dayTheme: "Gündüz"
+      },
+      en: {
+        title: "Transcendence - Dashboard",
+        welcome: "🎉 WELCOME",
+        online: "Online",
+        quickActions: "Quick Actions",
+        profile: "Profile",
+        friends: "Friends",
+        settings: "Settings",
+        help: "Help",
+        languageOptions: "Language Options",
+        logout: "Logout",
+        dashboard: "Dashboard",
+        gameCenter: "Game Center",
+        welcomeTitle: "🎮 Welcome to Game Center!",
+        welcomeSubtitle: "Ready for the most fun ping pong experience?",
+        classicPong: "Classic Pong",
+        classicPongDesc: "Play nostalgic ping pong game",
+        startGame: "Start Game",
+        multiplayer: "Multiplayer",
+        multiplayerDesc: "Play ping pong with friends",
+        joinRoom: "Join Room",
+        tournament: "Tournament",
+        tournamentDesc: "Compete for championship",
+        joinTournament: "Join Tournament",
+        chat: "Chat",
+        chatDesc: "Chat with other players",
+        openChat: "Open Chat",
+        myStats: "My Statistics",
+        totalGames: "Total Games",
+        won: "Won",
+        lost: "Lost",
+        winRate: "Win Rate",
+        leaderboard: "Leaderboard",
+        recentGames: "Recent Games",
+        showMore: "Show More",
+        showLess: "Show Less",
+        won_status: "You Won!",
+        lost_status: "You Lost",
+        vsComputer: "vs. ComputerAI",
+        vsPongMaster: "vs. PongMaster",
+        vsQuickHit: "vs. QuickHit",
+        theme: "Theme",
+        themeOptions: "Theme Options",
+        defaultTheme: "Default",
+        nightTheme: "Night",
+        dayTheme: "Day"
+      }
+    };
+  }
+  if (!window.currentLanguage) {
+    window.currentLanguage = 'tr';
+  }
+
+  app.innerHTML = `
+  <div class="fixed inset-0 z-0">
+    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%239fa8da\" fill-opacity=\"0.1\"%3E%3Ccircle cx=\"30\" cy=\"30\" r=\"4\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] animate-pulse"></div>
+    <div class="absolute top-20 left-10 w-20 h-20 bg-blue-500/20 rounded-full animate-float"></div>
+    <div class="absolute top-40 right-20 w-16 h-16 bg-purple-500/20 rounded-lg rotate-45 animate-bounce-slow"></div>
+  </div>
+  <div class="dashboard-layout relative z-10 flex h-screen">
+    <button id="mobile-menu-btn" class="fixed top-4 left-4 z-50 bg-white/10 backdrop-blur-lg text-white p-3 rounded-xl border border-white/20 transition-colors duration-200 hover:bg-white/20">☰</button>
+    <div class="main-sidebar w-80 backdrop-blur-lg border-r border-white/20 p-6 flex flex-col overflow-y-auto">
+      <div class="mb-8 mt-2">
+        <h3 class="text-lg font-bold text-white mb-4 text-center" data-lang="quickActions">Hızlı İşlemler</h3>
+        <div class="space-y-3">
+          <button id="btn-profile" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👤 <span data-lang="profile">Profil</span></button>
+          <button id="btn-friends" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👥 <span data-lang="friends">Arkadaşlar</span></button>
+          <button id="btn-settings" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-between">
+            <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
+            <span id="settingsArrow">▼</span>
+          </button>
+          <div id="settingsMenu" class="hidden bg-white/5 rounded-xl p-3 border border-white/10 ml-4 space-y-2">
+            <button id="btn-help" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg">❓ <span data-lang="help">Yardım</span></button>
+            <button id="btn-language" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
+              <span>🌐 <span data-lang="languageOptions">Dil Seçenekleri</span></span>
+              <span id="languageArrow">▼</span>
+            </button>
+            <div id="languageOptions" class="bg-white/10 rounded-lg p-2 ml-6 space-y-1 hidden">
+              <button data-langcode="tr" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇹🇷 Türkçe</button>
+              <button data-langcode="en" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇺🇸 English</button>
+            </div>
+            <button id="btn-theme" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
+              <span>🎨 <span data-lang="theme">Tema</span></span>
+              <span id="themeArrow">▼</span>
+            </button>
+            <div id="themeOptions" class="hidden bg-white/10 rounded-lg p-2 ml-6 space-y-1">
+              <button data-theme="default" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌈 <span data-lang="defaultTheme">Varsayılan</span></button>
+              <button data-theme="night" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌙 <span data-lang="nightTheme">Gece</span></button>
+              <button data-theme="day" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">☀️ <span data-lang="dayTheme">Gündüz</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-auto">
+        <button id="logout-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-xl">🚪 <span data-lang="logout">Çıkış Yap</span></button>
+      </div>
+    </div>
+    <div class="flex-1 flex flex-col overflow-hidden" id="mainContent">
+      <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
+        <div class="flex justify-end items-center">
+          <div id="headerAvatar" class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer">👤</div>
+        </div>
+        </nav>
+      <main class="flex-1 overflow-y-auto bg-white/5 backdrop-blur-lg p-4 md:p-8">
+        <div class="page-hero">
+          <h1 class="page-title animate-fade-in" data-lang="welcomeTitle">🎮 Oyun Merkezine Hoş Geldin!</h1>
+          <p class="page-subtitle" data-lang="welcomeSubtitle">En eğlenceli pinpon deneyimi için hazır mısın?</p>
+        </div>
+        <div class="cards-grid">
+          <div class="game-card rounded-2xl p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-start">
+            <div class="text-center">
+              <div class="text-4xl md:text-5xl mb-4 animate-bounce-slow">🏓</div>
+              <h3 class="text-lg md:text-xl font-bold text-white mb-3" data-lang="classicPong">Klasik Pong</h3>
+              <p class="text-blue-200 mb-4 text-sm md:text-base" data-lang="classicPongDesc">Nostaljik pinpon oyununu oyna</p>
+              <button class="btn btn-primary" data-lang="startGame">Oyuna Başla</button>
+            </div>
+          </div>
+          <div class="game-card rounded-2xl p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-multi">
+            <div class="text-center">
+              <div class="text-4xl md:text-5xl mb-4 animate-pulse">👥</div>
+              <h3 class="text-lg md:text-xl font-bold text-white mb-3" data-lang="multiplayer">Çok Oyunculu</h3>
+              <p class="text-blue-200 mb-4 text-sm md:text-base" data-lang="multiplayerDesc">Arkadaşlarınla pinpon oyna</p>
+              <button class="btn btn-green" data-lang="joinRoom">Odaya Katıl</button>
+            </div>
+          </div>
+          <div class="game-card rounded-2xl p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-tournament">
+            <div class="text-center">
+              <div class="text-4xl md:text-5xl mb-4 animate-float">🏆</div>
+              <h3 class="text-lg md:text-xl font-bold text-white mb-3" data-lang="tournament">Turnuva</h3>
+              <p class="text-blue-200 mb-4 text-sm md:text-base" data-lang="tournamentDesc">Şampiyonluk için yarış</p>
+              <button class="btn btn-orange" data-lang="joinTournament">Turnuvaya Katıl</button>
+            </div>
+          </div>
+          <div class="game-card rounded-2xl p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-chat">
+            <div class="text-center">
+              <div class="text-4xl md:text-5xl mb-4 animate-pulse">💬</div>
+              <h3 class="text-lg md:text-xl font-bold text-white mb-3" data-lang="chat">Sohbet</h3>
+              <p class="text-blue-200 mb-4 text-sm md:text-base" data-lang="chatDesc">Diğer oyuncularla sohbet et</p>
+              <button class="btn btn-pink" data-lang="openChat">Sohbeti Aç</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><span class="text-2xl">🥇</span><span data-lang="leaderboard">Lider Tablosu</span></div>
+          <div id="leaderboardList">
+            <div class="leader-item leader-1"><div>🥇 1. baba taşıdı - 89% <span id="winText1">kazanma</span></div><div class="leader-score">2,847</div></div>
+            <div class="leader-item leader-2"><div>🥈 2. ADTOP - 76% <span id="winText2">kazanma</span></div><div class="leader-score">2,156</div></div>
+            <div class="leader-item leader-3"><div>🥉 3. ProGamer42 - 72% <span id="winText3">kazanma</span></div><div class="leader-score">1,983</div></div>
+          </div>
+          <div class="mt-2" style="text-align:center"><button id="leaderboardToggle" class="btn" style="background:rgba(255,255,255,0.12)" data-lang="showMore">Daha Fazla Göster</button></div>
+        </div>
+        </main>
+    </div>
+  </div>
+  <div id="notification" class="fixed top-4 right-4 z-50 hidden">
+    <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-4 text-white shadow-lg"><div class="flex items-center space-x-3"><span id="notificationIcon" class="text-2xl"></span><span id="notificationText"></span></div></div>
+    </div>
   `;
 
-  // --- İŞLEVSELLİK (LOGIC) ---
+  // Helpers
+  const qs = (sel: string) => document.querySelector(sel) as HTMLElement;
+  const qsa = (sel: string) => Array.from(document.querySelectorAll(sel)) as HTMLElement[];
 
-  const sidebar = document.getElementById('sidebar')!;
-  const mainContent = document.getElementById('main-content')!;
-  const toggleBtn = document.getElementById('sidebar-toggle')!;
+  // Expose notification util
+  window.showNotification = (icon: string, message: string) => {
+    const box = qs('#notification');
+    qs('#notificationIcon').textContent = icon;
+    qs('#notificationText').textContent = message;
+    box.classList.remove('hidden');
+    setTimeout(() => box.classList.add('hidden'), 3000);
+  };
 
-  // Yan menüyü aç/kapa
-  toggleBtn.addEventListener('click', () => {
-    sidebar.classList.toggle('open');
-    mainContent.classList.toggle('sidebar-open');
-  });
+  // Sidebar toggle
+  let sidebarOpen = false;
+  window.toggleSidebar = () => {
+    const sidebar = qs('.main-sidebar');
+    const mainContent = qs('#mainContent');
+    sidebarOpen = !sidebarOpen;
+    if (sidebarOpen) {
+      sidebar.classList.add('sidebar-open');
+      if (window.innerWidth > 768) mainContent.classList.add('content-shifted');
+    } else {
+      sidebar.classList.remove('sidebar-open');
+      mainContent.classList.remove('content-shifted');
+    }
+  };
+  qs('#mobile-menu-btn').addEventListener('click', () => window.toggleSidebar && window.toggleSidebar());
 
-  // Çıkış yap butonu
-  const logoutBtn = document.getElementById('logout-btn')!;
-  logoutBtn.addEventListener('click', (e) => {
-    e.preventDefault();
+  // Settings menu
+  let settingsMenuExpanded = false;
+  window.toggleSettingsMenu = () => {
+    const menu = qs('#settingsMenu');
+    const arrow = qs('#settingsArrow');
+    settingsMenuExpanded = !settingsMenuExpanded;
+    if (settingsMenuExpanded) { menu.classList.remove('hidden'); arrow.style.transform = 'rotate(180deg)'; }
+    else { menu.classList.add('hidden'); arrow.style.transform = 'rotate(0deg)'; qs('#languageOptions').classList.add('hidden'); qs('#themeOptions').classList.add('hidden'); }
+  };
+  qs('#btn-settings').addEventListener('click', () => window.toggleSettingsMenu && window.toggleSettingsMenu());
+
+  // Language
+  let languageOptionsExpanded = false;
+  window.toggleLanguageSelector = () => {
+    const options = qs('#languageOptions');
+    const arrow = qs('#languageArrow');
+    languageOptionsExpanded = !languageOptionsExpanded;
+    if (languageOptionsExpanded) { options.classList.remove('hidden'); arrow.style.transform = 'rotate(180deg)'; }
+    else { options.classList.add('hidden'); arrow.style.transform = 'rotate(0deg)'; }
+  };
+  qs('#btn-language').addEventListener('click', () => window.toggleLanguageSelector && window.toggleLanguageSelector());
+
+  // Theme
+  let themeOptionsExpanded = false;
+  window.toggleThemeSelector = () => {
+    const options = qs('#themeOptions');
+    const arrow = qs('#themeArrow');
+    themeOptionsExpanded = !themeOptionsExpanded;
+    if (themeOptionsExpanded) { options.classList.remove('hidden'); arrow.style.transform = 'rotate(180deg)'; }
+    else { options.classList.add('hidden'); arrow.style.transform = 'rotate(0deg)'; }
+  };
+  qs('#btn-theme').addEventListener('click', () => window.toggleThemeSelector && window.toggleThemeSelector());
+
+  // Language change
+  function updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    document.title = lang.title;
+    qsa('[data-lang]').forEach(el => {
+      const key = el.getAttribute('data-lang')!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+  }
+  window.changeLanguage = (code: string) => {
+    window.currentLanguage = code;
+    updateLanguageDisplay();
+    window.showNotification && window.showNotification('🌐', window.languages![code].languageOptions);
+    window.toggleLanguageSelector && window.toggleLanguageSelector();
+  };
+  qsa('#languageOptions button[data-langcode]').forEach(btn => btn.addEventListener('click', () => window.changeLanguage!(btn.getAttribute('data-langcode')!)));
+
+  // Theme change
+  window.changeTheme = (theme: string) => {
+    const body = document.body;
+    body.classList.remove('theme-default', 'theme-night', 'theme-day');
+    if (theme === 'night') body.classList.add('theme-night');
+    else if (theme === 'day') body.classList.add('theme-day');
+    else body.classList.add('theme-default');
+    window.toggleThemeSelector && window.toggleThemeSelector();
+    window.showNotification && window.showNotification('🎨', window.languages![window.currentLanguage!].theme);
+  };
+  qsa('#themeOptions button[data-theme]').forEach(btn => btn.addEventListener('click', () => window.changeTheme!(btn.getAttribute('data-theme')!)));
+
+  // Avatar sync
+  window.changeAvatar = () => {
+    const avatars = ['👤','🎮','🏓','🎯','🚀','⭐','💎','🔥','🎲','🌟'];
+    const a = avatars[Math.floor(Math.random()*avatars.length)];
+    qs('#headerAvatar').textContent = a;
+    window.showNotification && window.showNotification('✨', window.languages![window.currentLanguage!].profile);
+  };
+  qs('#headerAvatar').addEventListener('click', () => window.changeAvatar && window.changeAvatar());
+
+  // Leaderboard toggle
+  let leaderboardExpanded = false;
+  window.toggleLeaderboard = () => {
+    const ext = document.getElementById('extendedLeaderboard');
+    if (!ext) return;
+    const btn = qs('#leaderboardToggle');
+    leaderboardExpanded = !leaderboardExpanded;
+    if (leaderboardExpanded) { ext.classList.remove('hidden'); btn.textContent = window.languages![window.currentLanguage!].showLess; }
+    else { ext.classList.add('hidden'); btn.textContent = window.languages![window.currentLanguage!].showMore; }
+  };
+  qs('#leaderboardToggle').addEventListener('click', () => window.toggleLeaderboard && window.toggleLeaderboard());
+
+  // Logout
+  qs('#logout-btn').addEventListener('click', () => {
     localStorage.removeItem('authToken');
-    document.body.className = ''; // Body class'ını temizle
     navigateTo('/login');
   });
+
+  // Close panels on outside click
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const sidebar = qs('.main-sidebar');
+    const toggleBtn = qs('#mobile-menu-btn');
+    if (!sidebar.contains(t) && !toggleBtn.contains(t) && sidebarOpen) window.toggleSidebar && window.toggleSidebar();
+  });
+
+  // Initialize
+  updateLanguageDisplay();
 }
