@@ -21,7 +21,7 @@ function initDB() {
       two_fa_code TEXT DEFAULT NULL,
       two_fa_expires TIMESTAMP DEFAULT NULL,
       is_verified BOOLEAN DEFAULT FALSE,
-      role TEXT DEFAULT user,
+      role TEXT DEFAULT 'user',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -32,7 +32,8 @@ function initDB() {
       user_id TEXT UNIQUE NOT NULL,
       current_jti TEXT,
       absolute_exp TIMESTAMP NOT NULL,
-      status TEXT NOT NULL DEFAULT 'active'
+      status TEXT NOT NULL DEFAULT 'active',
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )
   `);
     db.exec(`
@@ -42,8 +43,8 @@ function initDB() {
       token_hash TEXT NOT NULL,
       issued_at TIMESTAMP NOT NULL,
       expires_at TIMESTAMP NOT NULL,
-      used_at TIMESTAMP NOT NULL,
-      revoked_at TIMESTAMP NOT NULL,
+      used_at TIMESTAMP,
+      revoked_at TIMESTAMP,
       FOREIGN KEY (family_id) REFERENCES jwt_families(family_id) ON DELETE CASCADE
     )
   `);

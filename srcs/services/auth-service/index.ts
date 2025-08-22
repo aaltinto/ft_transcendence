@@ -7,6 +7,7 @@ import dotenv from 'dotenv';
 import oauth2Google from './routes/googleOauth2.js';
 import { JWT } from './classes/jwt.js';
 import jwtAccess from './routes/jwt.js'
+import cookie from '@fastify/cookie'
 
 dotenv.config();
 
@@ -23,11 +24,15 @@ consumeQueue('user_delete', (msg: {username: string}) => {
 
 let jwtClass = new JWT();
 
+app.register(cookie, {
+    secret: process.env.COOKIE_SECRET
+})
+
 app.register(authPlugin, { db });
 app.register(twoFactorAuth, { db, jwt: jwtClass });
 app.register(oauth2Google, {db, jwt: jwtClass });
 
-app.register(jwtAccess, jwtClass);
+app.register(jwtAccess, {db, jwt: jwtClass});
 
 app.listen( {port : 3001, host: '0.0.0.0'}, () => {
     console.log("Server running at localhost:3001");

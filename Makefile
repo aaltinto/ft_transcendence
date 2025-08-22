@@ -1,4 +1,5 @@
 COMPOSE_LOCATION=srcs/docker-compose.yml
+SERVICE ?= auth
 
 all: crt up
 
@@ -25,6 +26,11 @@ crt:
 
 	chmod 644 srcs/services/web-server/certs/server.crt
 	chmod 600 srcs/services/web-server/certs/server.key
+
+rm:
+	docker rm $(SERVICE)
+	docker rmi srcs-$(SERVICE)
+	docker volume rm srcs_$(SERVICE)_data
 
 
 fclean:

@@ -7,7 +7,7 @@ import { JWT } from "../classes/jwt.js";
 
 async function twoFactorAuth(
   fastify: FastifyInstance,
-  opts: {db: Database.Database, jwt: JWT}
+  opts: { db: Database.Database; jwt: JWT }
 ): Promise<void> {
   let auth = new authService();
   fastify.post(
@@ -17,7 +17,10 @@ async function twoFactorAuth(
 
       const SanitizedUsername: string = xss(username);
 
-      const userExist = await auth.checkUserExist_username(opts.db, SanitizedUsername);
+      const userExist = await auth.checkUserExist_username(
+        opts.db,
+        SanitizedUsername
+      );
       if (!userExist.success) {
         return reply
           .status(400)
@@ -56,7 +59,10 @@ async function twoFactorAuth(
         return reply.status(400).send({ error: "Code and username required" });
       }
 
-      const userExist = await auth.checkUserExist_username(opts.db, SanitizedUsername);
+      const userExist = await auth.checkUserExist_username(
+        opts.db,
+        SanitizedUsername
+      );
       if (!userExist.success) {
         return reply
           .status(400)
@@ -86,8 +92,36 @@ async function twoFactorAuth(
         }
       }
       const userInfo = user as userInfo;
-      const accessToken = opts.jwt.sign_jwts("access", "15m", userInfo);
-      reply.send({ success: true, token: accessToken });
+      const tokens = auth.login(opts.db, opts.jwt, reply, userInfo);
+      if (!tokens.success) {
+        return reply.status(500).send({
+          success: true,
+          error: tokens.error,
+        });
+      }
+      if (!tokens.access && !tokens.refresh) {
+        return reply.status(500).send({
+          success: true,
+          error: "can't get tokens",
+        });
+      }
+      reply.setCookie("refreshToken", tokens.refresh!, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        path: "/auth/refresh",
+      });
+
+      return reply.status(200).send({
+        success: true,
+        accessToken: tokens.access!,
+        user: {
+          id: user.id,
+          username: user.username,
+          role: user.role,
+        },
+      });
     }
   );
 }

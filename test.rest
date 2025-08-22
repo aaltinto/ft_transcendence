@@ -1,21 +1,35 @@
-# POST http://192.168.10.9:3001/login
+# POST https://localhost:8443/auth/login
 # Content-Type: application/json
 
 # {
-#   "username": "bakgun",
-#   "password": "1234"
+#   "username": "ali",
+#   "password": "123"
 # }
 
-GET https://localhost:8443/auth/JWKS.json
+# GET https://localhost:8443/auth/JWKS.json
 
-# eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJBbGkiLCJlbWFpbCI6ImFsdGludG9wcmFrYWxpOThAZ21haWwuY29tIiwiaWF0IjoxNzUzMjg5NzQ2LCJleHAiOjE3NTMyOTMzNDZ9.Fuk7lDtBMMMIv9Rg-C6cr9bhWcJHZZYZzxTVxOY7Ek4
 
-# POST http://192.168.10.9:3001/2fa/verify
+# POST https://localhost:8443/auth/refresh
+# Content-Type: application/json
+# Cookie: token=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJlZnJlc2gta2V5LTEifQ.eyJpZCI6MSwidXNlcm5hbWUiOiJhbGkiLCJyb2xlIjoidXNlciIsImp0aSI6IjI2M2MzY2U3LTEzM2YtNDFkMC04OWQyLTQ3NzAzZjIwZGVmNCIsImlhdCI6MTc1NTg1MjQyMSwiZXhwIjoxNzU4MjEzMDczOTkyLCJhdWQiOiJhcGktZ2F0ZXdheSIsImlzcyI6ImF1dGgtc2VydmljZSJ9.fQQFdukQ6dRvDXvMfJqFPWysUXRWIj5Ag0y14xgPH-oBzztH1r4h65yQXdU9COdcTzBzN9UuiVQHYI5tzOcFoOylWH-3gGGnxeEXM1hxnwHjIS-_SYbtV7eWOt4ME4n_Hop8POahe635f_hrmvd3jvgGJnvWuZ9dwWGOFqzO7c8cznv-cuYuDpdXCL94oO8k9dWAYvLpMtUZ70i9JtS4jq2JmTMWwQdZo9n2R5LT-ImzOeEnvXSKzbsn7qC2HArCkTu-_LcGYtZmN7f-ndlugTUTtaLHbssqNREeGUa4uReZ6f-fOEt29CehgEhbc4nk6olbdoi0xzKfZfc-vr2s2A
+
+# {}
+
+
+# POST https://localhost:8443/auth/2fa/verify
 # Content-Type: application/json
 
 # {
-# 	"email": "berhanberkakgun@gmail.com",
-# 	"code": "550568"
+# 	"username": "ali",
+# 	"code": "864215"
+# }
+
+# POST https://localhost:8443/auth/2fa/request
+# Content-Type: application/json
+
+# {
+# 	"username": "ali",
+# 	"code": "484734"
 # }
 
 # DELETE http://localhost:3002/profile/delete
@@ -31,13 +45,13 @@ GET https://localhost:8443/auth/JWKS.json
 # 	"email": "altintoprakali98@gmail.com"
 # }
 
-# POST http://localhost:3001/register
+# POST https://localhost:8443/auth/register
 # Content-Type: application/json
 
 # {
-# 	"username": "polat",
+# 	"username": "ali",
 # 	"password": "123",
-# 	"email": "berhanberkakgun@gmail.com"
+# 	"email": "ali.altintoprak@outlook.com"
 # }
 
 # GET http://localhost:3002/profile?username=AAltınt

@@ -13,7 +13,7 @@ services:
       - auth
       - user
       - api-gateway
-      - chat
+      # - chat
     networks:
       - auth_network
       - user_network
@@ -28,7 +28,7 @@ services:
       - user_network
       - static_network
       - game_network
-      - chat_network # Chat servisiyle iletişim için ağ ekliyoruz
+      # - chat_network # Chat servisiyle iletişim için ağ ekliyoruz
     env_file:
       - ../.env
     restart: unless-stopped
@@ -77,16 +77,16 @@ services:
       - user_network
     restart: unless-stopped
 
-  game:
-    build: services/game-service/.
-    container_name: game
-    env_file:
-      - ../.env
-    ports:
-      - "3004:3004"
-    networks:
-      - game_network
-    restart: unless-stopped
+  # game:
+  #   build: services/game-service/.
+  #   container_name: game
+  #   env_file:
+  #     - ../.env
+  #   ports:
+  #     - "3004:3004"
+  #   networks:
+  #     - game_network
+  #   restart: unless-stopped
 
   # # YENİ: Chat servisi tanımı
   # chat:

@@ -54,33 +54,39 @@ export class JWT {
     date: null,
   };
   constructor() {
-    this.jwtActions = new jwtActions;
+    this.jwtActions = new jwtActions();
     this.keySet = new Map<string, keyPair>();
     const keys = generateKeyPairs(Number(this.id));
     this.keySet.set(`access-key-${this.id}`, keys.access);
     this.keySet.set(`refresh-key-${this.id}`, keys.refresh);
   }
 
-  sign_jwts(keyType: string, expiresIn: jwt.SignOptions["expiresIn"], user: userInfo) {
+  sign_jwts(
+    keyType: string,
+    expiresIn: jwt.SignOptions["expiresIn"],
+    user: userInfo,
+    jti?: string
+  ) {
     const keySet = this.keySet.get(`${keyType}-key-${this.id}`);
     if (!keySet) {
       return { success: false, token: null, error: "Key couldn't found" };
     }
-    const token = jwt.sign(
-      {
-        id: user.id,
-        username: user.username,
-        role: user.role,
-      },
-      keySet.privateKey as jwt.Secret,
-      {
-        algorithm: "RS256",
-        expiresIn,
-        issuer: process.env.ISS!,
-        audience: process.env.AUD!,
-        keyid: keySet.keyid,
-      }
-    );
+    const payload: any = {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+    };
+
+    if (jti && keyType === 'refresh') {
+      payload.jti = jti;
+    }
+    const token = jwt.sign(payload, keySet.privateKey as jwt.Secret, {
+      algorithm: "RS256",
+      expiresIn,
+      issuer: process.env.ISS!,
+      audience: process.env.AUD!,
+      keyid: keySet.keyid,
+    });
     if (!token) {
       return { success: false, token: null, error: "Key couldn't generated" };
     }
@@ -115,17 +121,17 @@ export class JWT {
     const pubKey = createPublicKey(keySet.publicKey);
     const pubjwk = pubKey.export({ format: "jwk" });
     const JWK: JWK = {
-      ...pubjwk as {kty: string, n: string, e: string},
+      ...(pubjwk as { kty: string; n: string; e: string }),
       alg: "RS256",
       use: "sig",
       kid: keySet.keyid,
     };
     console.log(JWK);
     return {
-        success: true,
-        JWKS: JWK,
-        error: null,
-      };
+      success: true,
+      JWKS: JWK,
+      error: null,
+    };
   }
 
   createJWKS() {
@@ -134,7 +140,7 @@ export class JWT {
     const currentAccess = this.getJWK("access", this.id);
     const currentRefresh = this.getJWK("refresh", this.id);
 
-    if (currentAccess.success && currentAccess.JWKS)  {
+    if (currentAccess.success && currentAccess.JWKS) {
       keys.push(currentAccess.JWKS);
     }
     if (currentRefresh.success && currentRefresh.JWKS) {
@@ -153,6 +159,6 @@ export class JWT {
       }
     }
 
-    return { success: true, keys: keys, error: null};
+    return { success: true, keys: keys, error: null };
   }
 }

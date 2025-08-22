@@ -72,7 +72,7 @@ function oauth2Google(fastify: FastifyInstance, opts: {db: Database.Database, jw
     }
 
     const token = opts.jwt.sign_jwts("access", "15m", user);
-    const redirectUrl = `${process.env.HOST_URL}?token=${token}&username=${encodeURIComponent(user.username)}&email=${encodeURIComponent(user.email)}`;
+    const redirectUrl = `${process.env.HOST_URL}?token=${token}&username=${encodeURIComponent(user.username)}}`;
     return reply.redirect(redirectUrl);
   });
 }

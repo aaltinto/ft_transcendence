@@ -3,6 +3,8 @@ import nodemailer from "nodemailer";
 import bcrypt from "bcrypt";
 import { JWT } from "./jwt.js";
 import { publishQueue } from "../routes/message.js";
+import { FastifyReply } from "fastify";
+import { randomUUID } from "crypto";
 
 export interface dbProfile {
   id: number;
@@ -18,7 +20,6 @@ export interface dbProfile {
 
 export interface userInfo {
   username: string;
-  email: string;
   id: number;
   role: string;
 }
@@ -222,11 +223,11 @@ export class authService {
   }
 
   async saveUser(username: string, db: db.Database) {
-    db.prepare("UPDATE users SET is_verified=TRUE WHERE username=?").run(
-      username
-    );
-
     try {
+      db.prepare("UPDATE users SET is_verified = 1 WHERE username = ?").run(
+        username
+      );
+
       await publishQueue("user_created", { username: username });
       console.log("Message sent");
       return { success: true };
@@ -236,7 +237,42 @@ export class authService {
     }
   }
 
-  login(jwt: JWT) {
-    
+  login(db: db.Database, jwt: JWT, reply: FastifyReply, user: userInfo) {
+    let family_id;
+    const token_family = jwt.jwtActions.getFamilyById(db, user.id);
+    if (!token_family) {
+      return { success: false, error: "Cant get token family" };
+    }
+    if (!token_family.success) {
+      family_id = jwt.jwtActions.createJwtFamily(db, user.id);
+      if (!family_id) {
+        return {
+          success: false,
+          error: "Can't create jwt family, Can't login",
+        };
+      }
+    } else if (token_family.family?.family_id) {
+      family_id = token_family.family.family_id;
+    } else {
+      return { success: false, error: "Can't create jwt family, Can't login" };
+    }
+    const accessToken = jwt.sign_jwts("access", "15m", user);
+    if (!accessToken.success) {
+      return { success: false, error: accessToken.error };
+    }
+    const jti = randomUUID();
+    const refreshToken = jwt.sign_jwts("refresh", "7d", user, jti);
+    if (!refreshToken.success) {
+      return { success: false, error: refreshToken.error };
+    }
+    if (refreshToken.token) {
+      jwt.jwtActions.saveToken(db, family_id, jti, refreshToken.token);
+      jwt.jwtActions.updateCurrenJTI(db, family_id, jti);
+    }
+    return {
+      success: true,
+      refresh: refreshToken.token,
+      access: accessToken.token,
+    };
   }
 }

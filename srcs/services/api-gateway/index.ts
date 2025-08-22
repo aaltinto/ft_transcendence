@@ -1,17 +1,38 @@
 import Fastify from 'fastify';
 import dotenv from 'dotenv';
 import proxy from '@fastify/http-proxy';
-import { serviceEndpoints } from './classes/gateway_logic.js';
+import cookie from '@fastify/cookie'
+import { serviceEndpoints, gatewayClass, requiresJWT } from './classes/gateway_logic.js';
 import rate_limit from '@fastify/rate-limit';
 
 dotenv.config();
 
 const app = Fastify();
+const gateway = new gatewayClass()
+
+app.register(cookie, {
+    secret: process.env.COOKIE_SECRET
+})
 
 app.addHook('preHandler', async (request, reply) => {
     console.log(`Incoming request: ${request.method} ${request.url}`);
-    console.log(`Incoming request ip ${request.headers['x-forwarded-for']}`)
-    console.log(`Incoming request ip ${request.ip}`)
+    if (requiresJWT(request.url)) {
+        console.log("Checking token..")
+        const token = gateway.getToken(request);
+        if (!token) {
+            return reply.status(436).send({success: false, error: "Missing authentication token"});
+        }
+        const result = await gateway.verifyJWT(token);
+        if (!result.success) {
+            return reply.status(401).send({success: false, error: result.error})
+        }
+        if (result.payload) {
+            request.headers['x-user-data'] = JSON.stringify(result.payload);
+            request.headers['x-refresh-token'] = token;
+        }
+    } else {
+        console.log("No token reqired");
+    }
 });
 
 app.register(rate_limit, {
