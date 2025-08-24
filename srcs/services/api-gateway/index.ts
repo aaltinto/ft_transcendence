@@ -20,7 +20,7 @@ app.addHook('preHandler', async (request, reply) => {
         console.log("Checking token..")
         const token = gateway.getToken(request);
         if (!token) {
-            return reply.status(436).send({success: false, error: "Missing authentication token"});
+            return reply.status(401).send({success: false, error: "Missing authentication token"});
         }
         const result = await gateway.verifyJWT(token);
         if (!result.success) {

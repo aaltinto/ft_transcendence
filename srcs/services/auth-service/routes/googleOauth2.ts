@@ -59,7 +59,8 @@ function oauth2Google(fastify: FastifyInstance, opts: {db: Database.Database, jw
         return reply.status(400).send({success: false, error: status.error});
       }
     }
-    else if (existingUser.user.method === 'google') {
+    else if (existingUser.user.method != 'google') {
+      console.log(existingUser.user.method);
       return reply.status(400).send({success: false, error: "User already exist sign in via email"});
     }
 
@@ -72,7 +73,13 @@ function oauth2Google(fastify: FastifyInstance, opts: {db: Database.Database, jw
     }
 
     const token = opts.jwt.sign_jwts("access", "15m", user);
-    const redirectUrl = `${process.env.HOST_URL}?token=${token}&username=${encodeURIComponent(user.username)}}`;
+    if (!token.success || !token.token) {
+      return reply.status(500).send({
+        success: false,
+        error: token.error || "Token can't found",
+      })
+    }
+    const redirectUrl = `https://${process.env.HOST_URL}:8443?token=${token.token}&username=${encodeURIComponent(user.username)}`;
     return reply.redirect(redirectUrl);
   });
 }

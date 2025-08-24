@@ -3,7 +3,9 @@ import db from './data/db.js';
 import userManagement from './routes/userManagement.js';
 import dotenv from 'dotenv';
 import { consumeQueue } from './routes/message.js';
-import friendRoutes from './routes/friends.js' 
+import friendRoutes from './routes/friends.js';
+import heartbeat from './routes/onlineStat.js'
+import { heartbeatActions } from './classes/heartbeat.js';
 dotenv.config();
 
 const app = Fastify();
@@ -51,7 +53,16 @@ consumeQueue('user_created', async (msg: {username: string, url?: string}) => {
     console.log('user create', msg.username);
 });
 app.register(userManagement, db);
+app.register(heartbeat, db);
 friendRoutes(app);
+
+const heartbeatClass = new heartbeatActions();
+setInterval(() => {
+  const result = heartbeatClass.checkDeadConnections(db);
+  if (!result.success) {
+    console.error("Heartbeat error:", result.error);
+  }
+}, 60000);
 
 app.listen( {port : 3002, host: '0.0.0.0'}, () => {
     console.log("Server running at localhost:3000");
