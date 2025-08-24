@@ -28,7 +28,9 @@ export class jwtActions {
     try {
       const family_id = `${userId}-${randomUUID()}-${Date.now()}`;
       const results = db
-        .prepare("INSERT INTO jwt_families (family_id, user_id, absolute_exp) VALUES (?, ?, ?)")
+        .prepare(
+          "INSERT INTO jwt_families (family_id, user_id, absolute_exp) VALUES (?, ?, ?)"
+        )
         .run(family_id, userId, Date.now() + 1000 * 60 * 60 * 24 * 30);
       if (results.changes === 0) {
         return null;
@@ -145,8 +147,8 @@ export class jwtActions {
       }
       const family = this.getFamily(db, tokenDB.token.family_id);
       if (!family) {
-      return { success: false, error: "Cant get token family" };
-    }
+        return { success: false, error: "Cant get token family" };
+      }
       if (family.success && family.family !== null) {
         if (family.family.absolute_exp <= now) {
           db.prepare("DELETE FROM jwt_families where family_id = ?").run(
@@ -165,5 +167,14 @@ export class jwtActions {
       }
     }
     return { success: false, error: tokenDB.error };
+  }
+
+  removeExpiredToken(db: Database.Database) {
+    db.prepare("DELETE FROM refresh_tokens WHERE expires_at <= ?").run(
+      Date.now()
+    );
+    db.prepare("DELETE FROM jwt_families WHERE absolute_exp <= ?").run(
+      Date.now()
+    );
   }
 }
