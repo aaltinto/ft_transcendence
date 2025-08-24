@@ -170,11 +170,16 @@ export class jwtActions {
   }
 
   removeExpiredToken(db: Database.Database) {
-    db.prepare("DELETE FROM refresh_tokens WHERE expires_at <= ?").run(
-      Date.now()
-    );
-    db.prepare("DELETE FROM jwt_families WHERE absolute_exp <= ?").run(
-      Date.now()
-    );
+    try {
+      db.prepare("DELETE FROM refresh_tokens WHERE expires_at <= ?").run(
+        Date.now()
+      );
+      db.prepare("DELETE FROM jwt_families WHERE absolute_exp <= ?").run(
+        Date.now()
+      );
+    } catch (err) {
+      console.log("error while removing expired tokens:");
+      console.error(err);
+    }
   }
 }
