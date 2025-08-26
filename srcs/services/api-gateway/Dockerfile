@@ -7,6 +7,8 @@ COPY tsconfig.json ./
 
 RUN npm install --include=dev
 
+EXPOSE 3000
+
 COPY index.ts .
 COPY classes/. classes/.
 

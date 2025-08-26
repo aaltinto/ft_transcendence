@@ -54,10 +54,14 @@ export function Verify2FAPage() {
       }
 
       // BAŞARILI! Token'ı aldık.
-      localStorage.setItem('authToken', data.token); // Token'ı kalıcı olarak sakla
-      sessionStorage.removeItem('usernameFor2FA'); // Geçici kullanıcı adını temizle
-      document.body.className = ''; // Stil class'ını temizle
-      navigateTo('/'); // Ana sayfaya yönlendir
+      if (data.accessToken) {
+        localStorage.setItem('authToken', data.accessToken); // accessToken'ı kalıcı olarak sakla
+        sessionStorage.removeItem('usernameFor2FA'); // Geçici kullanıcı adını temizle
+        document.body.className = ''; // Stil class'ını temizle
+        navigateTo('/'); // Ana sayfaya yönlendir
+      } else {
+        throw new Error('Token alınamadı. Lütfen tekrar deneyin.');
+      }
 
     } catch (error: any) {
       messageElement.textContent = error.message;

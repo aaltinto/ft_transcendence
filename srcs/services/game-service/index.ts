@@ -19,14 +19,34 @@ const gameManager = new GameManager();
 // Routes
 app.register(gameRoutes, { gameManager });
 
-// WebSocket endpoint for real-time game updates
+// WebSocket endpoint for real-time game updates with authentication
 app.register(async function (fastify) {
   fastify.get('/ws/', { websocket: true }, (connection, req) => {
-    console.log('New WebSocket connection established');
+    console.log('New WebSocket connection attempt');
+    
+    // Query parameter'dan token'ı al
+    const token = (req.query as any)?.token as string;
+    
+    if (!token) {
+      console.log('No token provided, closing connection');
+      connection.socket.send(JSON.stringify({
+        type: 'authentication_error',
+        error: 'No authentication token provided'
+      }));
+      connection.socket.close();
+      return;
+    }
+
     try {
-      gameManager.handleConnection(connection);
+      // Token ile bağlantıyı handle et
+      gameManager.handleConnection(connection, token);
     } catch (error) {
       console.error('Error handling WebSocket connection:', error);
+      connection.socket.send(JSON.stringify({
+        type: 'connection_error',
+        error: 'Failed to establish connection'
+      }));
+      connection.socket.close();
     }
   });
 });

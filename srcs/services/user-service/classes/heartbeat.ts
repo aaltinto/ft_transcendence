@@ -46,9 +46,8 @@ export class heartbeatActions {
       const results = db
         .prepare(`UPDATE users SET status = 'offline' WHERE last_active < ?`)
         .run(Date.now() - 1000 * 60);
-      if (results.changes == 0) {
-        return { success: false, error: "Couldn't save changes" };
-      }
+      // changes == 0 is normal when no users need to be set offline
+      console.log(`Heartbeat check: ${results.changes} users set to offline`);
       return { success: true, error: null };
     } catch (err) {
       console.log("Db error:", err);

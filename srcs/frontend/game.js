@@ -30,11 +30,21 @@ class PongGameClient {
   }
   
   connectWebSocket() {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = window.location.host; // Host ve port'u otomatik al
-    const wsUrl = `${protocol}//${host}/ws/`;
+    // JWT token'ı localStorage'dan al
+    const token = localStorage.getItem('authToken');
     
-    console.log('Connecting to WebSocket:', wsUrl);
+    if (!token) {
+      console.error('No access token found. Please login first.');
+      this.showConnectionStatus('Giriş yapmanız gerekiyor! 🔐', 'error');
+      return;
+    }
+    
+    // Nginx üzerinden (HTTPS -> WSS) bağlan
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const host = window.location.host; // Örn: localhost:8443
+    const wsUrl = `${protocol}//${host}/ws/?token=${encodeURIComponent(token)}`;
+    
+    console.log('Connecting to WebSocket with token:', wsUrl);
     this.updateDebugInfo({ wsStatus: 'Connecting...' });
     
     this.ws = new WebSocket(wsUrl);
@@ -57,15 +67,26 @@ class PongGameClient {
     
     this.ws.onclose = (event) => {
       console.log('WebSocket disconnected:', event.code, event.reason);
-      this.showConnectionStatus(`Bağlantı kesildi (${event.code}) ❌`, 'error');
-      this.updateDebugInfo({ wsStatus: 'Disconnected' });
       
-      // Yeniden bağlanmayı dene (sadece normal kapanma değilse)
-      if (event.code !== 1000) {
+      // Authentication hatası kontrolü
+      if (event.code === 1008) { // Policy violation (authentication failed)
+        this.showConnectionStatus('Kimlik doğrulama başarısız! 🔐', 'error');
+        // Token'ı temizle ve login sayfasına yönlendir
+        localStorage.removeItem('authToken');
         setTimeout(() => {
-          console.log('Attempting to reconnect...');
-          this.connectWebSocket();
-        }, 3000);
+          window.location.href = '/login';
+        }, 2000);
+      } else {
+        this.showConnectionStatus(`Bağlantı kesildi (${event.code}) ❌`, 'error');
+        this.updateDebugInfo({ wsStatus: 'Disconnected' });
+        
+        // Yeniden bağlanmayı dene (sadece normal kapanma değilse)
+        if (event.code !== 1000) {
+          setTimeout(() => {
+            console.log('Attempting to reconnect...');
+            this.connectWebSocket();
+          }, 3000);
+        }
       }
     };
     
@@ -88,6 +109,31 @@ class PongGameClient {
         this.connectionId = data.connectionId;
         console.log('Connection ID:', this.connectionId);
         this.updateDebugInfo({ connectionId: this.connectionId });
+        
+        // Authentication durumunu kontrol et
+        if (data.authenticated) {
+          this.showConnectionStatus('Kimlik doğrulandı ve bağlantı kuruldu ✅', 'success');
+        }
+        break;
+        
+      case 'authentication_error':
+        console.error('Authentication error:', data.error);
+        this.showConnectionStatus('Kimlik doğrulama hatası: ' + data.error + ' 🔐', 'error');
+        // Token'ı temizle ve login sayfasına yönlendir
+        localStorage.removeItem('authToken');
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 3000);
+        break;
+        
+      case 'authentication_required':
+        console.error('Authentication required:', data.error);
+        this.showConnectionStatus('Kimlik doğrulama gerekli: ' + data.error + ' 🔐', 'error');
+        // Token'ı temizle ve login sayfasına yönlendir
+        localStorage.removeItem('authToken');
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 3000);
         break;
         
       case 'game_joined':
@@ -144,6 +190,9 @@ class PongGameClient {
       case 'join_error':
         this.showConnectionStatus('Oyuna katılamadı: ' + data.error + ' ❌', 'error');
         break;
+        
+      default:
+        console.warn('Unknown message type:', data.type);
     }
   }
   
@@ -838,7 +887,8 @@ class PongGameClient {
 
 }
   
-// Initialize game when page loads
-document.addEventListener('DOMContentLoaded', () => {
-  new PongGameClient();
-});
+// PongGameClient sınıfını global scope'a ekle
+// Game sayfasından manuel olarak başlatılacak
+if (typeof window !== 'undefined') {
+  window.PongGameClient = PongGameClient;
+}

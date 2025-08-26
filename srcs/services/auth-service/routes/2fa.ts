@@ -95,13 +95,13 @@ async function twoFactorAuth(
       const tokens = auth.login(opts.db, opts.jwt, reply, userInfo);
       if (!tokens.success) {
         return reply.status(500).send({
-          success: true,
+          success: false,
           error: tokens.error,
         });
       }
       if (!tokens.access && !tokens.refresh) {
         return reply.status(500).send({
-          success: true,
+          success: false,
           error: "can't get tokens",
         });
       }
@@ -115,7 +115,8 @@ async function twoFactorAuth(
 
       return reply.status(200).send({
         success: true,
-        accessToken: tokens.access!,
+        accessToken: tokens.access!, // access token'ı döndür
+        refreshToken: tokens.refresh!, // refresh token'ı da döndür
         user: {
           id: user.id,
           username: user.username,

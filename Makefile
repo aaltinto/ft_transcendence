@@ -1,10 +1,15 @@
 COMPOSE_LOCATION=srcs/docker-compose.yml
 SERVICE ?= auth
 
-all: crt up
+all: crt build-frontend up
 
 up:
 	docker compose -f $(COMPOSE_LOCATION) up --build
+
+build-frontend:
+	@echo "Building frontend..."
+	cd srcs/frontend && yarn install && yarn run build && cp game.js dist/
+	@echo "Frontend build completed!"
 down:
 	docker compose -f $(COMPOSE_LOCATION) down --remove-orphans
 build:
@@ -41,4 +46,4 @@ fclean:
 	-docker network rm $$(docker network ls -q)
 	docker system prune --all --volumes
 	rm -rf srcs/services/web-server/certs/server.key srcs/services/web-server/certs/server.crt
-.PHONY: all up down build
+.PHONY: all up down build build-frontend

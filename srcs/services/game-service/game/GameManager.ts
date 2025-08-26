@@ -1,16 +1,25 @@
 import { SocketStream } from '@fastify/websocket';
 import { PongGame } from './PongGame.js';
+import { JWTValidator } from '../utils/JWTValidator.js';
 
 interface GameConnection {
   socket: SocketStream;
   gameId?: string;
   playerId?: string;
+  userId?: number;
+  username?: string;
+  isAuthenticated: boolean;
 }
 
 export class GameManager {
   private games: Map<string, PongGame> = new Map();
   private connections: Map<string, GameConnection> = new Map();
   private waitingQueue: string[] = [];
+  private jwtValidator: JWTValidator;
+
+  constructor() {
+    this.jwtValidator = new JWTValidator();
+  }
 
   createGame(): string {
     const gameId = this.generateGameId();
@@ -100,15 +109,45 @@ export class GameManager {
     return game ? game.getGameState() : null;
   }
 
-  handleConnection(connection: SocketStream) {
+  async handleConnection(connection: SocketStream, token?: string) {
     const connectionId = this.generateConnectionId();
-    this.connections.set(connectionId, { socket: connection });
+    
+    // Başlangıçta authentication yapılmamış
+    this.connections.set(connectionId, { 
+      socket: connection, 
+      isAuthenticated: false 
+    });
 
-    // Bağlantı kuruldu mesajı - Doğru WebSocket API kullan
+    // Token varsa doğrula
+    if (token) {
+      const authResult = await this.authenticateConnection(connectionId, token);
+      if (!authResult.success) {
+        // Authentication başarısız, bağlantıyı kapat
+        connection.socket.send(JSON.stringify({
+          type: 'authentication_error',
+          error: authResult.error
+        }));
+        connection.socket.close();
+        this.connections.delete(connectionId);
+        return;
+      }
+    } else {
+      // Token yoksa authentication gerekli mesajı gönder
+      connection.socket.send(JSON.stringify({
+        type: 'authentication_required',
+        error: 'Authentication token required'
+      }));
+      connection.socket.close();
+      this.connections.delete(connectionId);
+      return;
+    }
+
+    // Bağlantı kuruldu mesajı
     try {
       connection.socket.send(JSON.stringify({
         type: 'connection_established',
-        connectionId
+        connectionId,
+        authenticated: true
       }));
     } catch (error) {
       console.error('Error sending connection established message:', error);
@@ -133,7 +172,37 @@ export class GameManager {
     });
   }
 
+  private async authenticateConnection(connectionId: string, token: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const validationResult = await this.jwtValidator.validateToken(token);
+      
+      if (!validationResult.valid || !validationResult.decoded) {
+        return { success: false, error: validationResult.error || 'Invalid token' };
+      }
+
+      const connection = this.connections.get(connectionId);
+      if (connection) {
+        connection.isAuthenticated = true;
+        connection.userId = validationResult.decoded.id;
+        connection.username = validationResult.decoded.username;
+      }
+
+      return { success: true };
+    } catch (error) {
+      console.error('Authentication error:', error);
+      return { success: false, error: 'Authentication failed' };
+    }
+  }
+
   private handleMessage(connectionId: string, data: any) {
+    const connection = this.connections.get(connectionId);
+    
+    // Sadece doğrulanmış bağlantılar mesaj gönderebilir
+    if (!connection?.isAuthenticated) {
+      console.warn('Unauthenticated connection attempt:', connectionId);
+      return;
+    }
+
     const { type, ...payload } = data;
 
     switch (type) {

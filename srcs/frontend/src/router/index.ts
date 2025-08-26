@@ -4,10 +4,12 @@ import { NotFoundPage } from '../pages/NotFound';
 import { RegisterPage } from '../pages/Register';
 import { Verify2FAPage } from '../pages/Verify2FA';
 import { DashboardPage } from '../pages/Dashboard';
+import { GamePage } from '../pages/Game';
 
 const routes = [
   { path: '/home', component: HomePage, requiresAuth: true },
   { path: '/', component: DashboardPage, requiresAuth: true },
+  { path: '/game', component: GamePage, requiresAuth: true },
   { path: '/login', component: LoginPage, requiresAuth: false },
   { path: '/register', component: RegisterPage, requiresAuth: false },
   { path: '/verify-2fa', component: Verify2FAPage, requiresAuth: false },

@@ -355,6 +355,25 @@ export function DashboardPage() {
     if (!sidebar.contains(t) && !toggleBtn.contains(t) && sidebarOpen) window.toggleSidebar && window.toggleSidebar();
   });
 
+  // Game card click handlers
+  qs('#card-start').addEventListener('click', () => {
+    console.log('Game card clicked - navigating to /game');
+    navigateTo('/game');
+  });
+  
+  // Oyuna Başla butonuna tıklandığında da oyun sayfasına git
+  const startGameBtn = qs('#card-start').querySelector('.btn-primary');
+  if (startGameBtn) {
+    console.log('Start game button found and event listener added');
+    startGameBtn.addEventListener('click', (e) => {
+      console.log('Start game button clicked - navigating to /game');
+      e.stopPropagation(); // Kart'a tıklama event'ini engelle
+      navigateTo('/game');
+    });
+  } else {
+    console.log('Start game button NOT found!');
+  }
+
   // Initialize
   updateLanguageDisplay();
 }
