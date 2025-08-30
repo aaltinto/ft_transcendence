@@ -124,6 +124,14 @@ export class gatewayClass {
       return token;
     }
 
+    if (request.url.includes('/ws') && request.query) {
+      const rawToken = (request.query as Record<string, any>).token;
+      if (rawToken) {
+        token = decodeURIComponent(rawToken);
+        return token;
+      }
+    }
+
     return undefined;
   }
 }

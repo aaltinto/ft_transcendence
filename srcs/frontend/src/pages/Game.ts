@@ -1,5 +1,6 @@
 import { navigateTo } from "../router";
 import '../styles/Game.css';
+import '../game/gameClient';
 
 declare global {
   interface Window {

@@ -20,16 +20,19 @@ app.addHook('preHandler', async (request, reply) => {
         console.log("Checking token..")
         const token = gateway.getToken(request);
         if (!token) {
+            console.log("Missing authentication token");
             return reply.status(401).send({success: false, error: "Missing authentication token"});
         }
         const result = await gateway.verifyJWT(token);
         if (!result.success) {
+            console.log("Token verification failed", result.error);
             return reply.status(401).send({success: false, error: result.error})
         }
         if (result.payload) {
             request.headers['x-user-data'] = JSON.stringify(result.payload);
             request.headers['x-refresh-token'] = token;
         }
+        console.log("Token accepted");
     } else {
         console.log("No token reqired");
     }
