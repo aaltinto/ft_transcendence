@@ -199,5 +199,19 @@
     };
   </script>
   <script src="game.js"></script>
+  <script>
+    // WebSocket mesajlarını işleme fonksiyonu
+    function handleWebSocketMessage(data) {
+      switch (data.type) {
+        // ...existing cases...
+        
+        case 'already_in_game':
+          this.showConnectionStatus(data.message + ' ⚠️', 'warning');
+          break;
+        
+        // ...existing cases...
+      }
+    }
+  </script>
 </body>
 </html>
