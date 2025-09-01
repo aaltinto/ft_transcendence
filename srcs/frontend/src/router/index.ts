@@ -5,11 +5,15 @@ import { RegisterPage } from '../pages/Register';
 import { Verify2FAPage } from '../pages/Verify2FA';
 import { DashboardPage } from '../pages/Dashboard';
 import { GamePage } from '../pages/Game';
+import { ProfilePage } from '../pages/Profile';
+import { HelpPage } from '../pages/Help';
 
 const routes = [
   { path: '/home', component: HomePage, requiresAuth: true },
   { path: '/', component: DashboardPage, requiresAuth: true },
   { path: '/game', component: GamePage, requiresAuth: true },
+  { path: '/profile', component: ProfilePage, requiresAuth: true },
+  { path: '/help', component: HelpPage, requiresAuth: true },
   { path: '/login', component: LoginPage, requiresAuth: false },
   { path: '/register', component: RegisterPage, requiresAuth: false },
   { path: '/verify-2fa', component: Verify2FAPage, requiresAuth: false },
