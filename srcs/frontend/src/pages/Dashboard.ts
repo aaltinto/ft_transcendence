@@ -21,6 +21,15 @@ declare global {
 export function DashboardPage() {
   const app = document.querySelector<HTMLDivElement>('#app')!;
 
+  // Debug: Check auth token on page load
+  const token = localStorage.getItem('authToken');
+  console.log('Dashboard loaded - Auth token:', token ? 'Present' : 'Not found');
+  if (!token) {
+    console.warn('No auth token found, redirecting to login');
+    window.location.href = '/login';
+    return;
+  };
+
   if (!window.languages) {
     window.languages = {
       tr: {
@@ -169,8 +178,34 @@ export function DashboardPage() {
     </div>
     <div class="flex-1 flex flex-col overflow-hidden" id="mainContent">
       <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
-        <div class="flex justify-end items-center">
-          <div id="headerAvatar" class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer">👤</div>
+        <div class="flex justify-between items-center">
+          <!-- User Search Component -->
+          <div class="relative flex-1 max-w-md user-search-container">
+            <div class="relative">
+              <input 
+                type="text" 
+                id="userSearchInput"
+                placeholder="Kullanıcı ara..." 
+                class="user-search-input w-full bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl px-4 py-2 pr-10 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                autocomplete="off"
+              >
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+              </div>
+            </div>
+            <!-- Search Results Dropdown -->
+            <div 
+              id="searchResults" 
+              class="search-results-dropdown absolute top-full left-0 right-0 mt-2 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg z-50 hidden overflow-hidden"
+            >
+              <div id="searchResultsList" class="max-h-64 overflow-y-auto">
+                <!-- Search results will be populated here -->
+              </div>
+            </div>
+          </div>
+          <div id="headerAvatar" class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer ml-4">👤</div>
         </div>
         </nav>
       <main class="flex-1 overflow-y-auto bg-white/5 backdrop-blur-lg p-4 md:p-8">
@@ -349,6 +384,172 @@ export function DashboardPage() {
     navigateTo('/profile');
   };
   qs('#headerAvatar').addEventListener('click', () => window.changeAvatar && window.changeAvatar());
+
+  // User Search Functionality
+  let searchTimeout: number;
+  
+  interface SearchResult {
+    id: number;
+    username: string;
+    status: string;
+    avatar_url?: string;
+  }
+  
+  const searchInput = qs('#userSearchInput') as HTMLInputElement;
+  const searchResults = qs('#searchResults');
+  const searchResultsList = qs('#searchResultsList');
+  
+  if (searchInput && searchResults && searchResultsList) {
+    // Search input handler
+    searchInput.addEventListener('input', (e) => {
+      const query = (e.target as HTMLInputElement).value.trim();
+      
+      // Clear previous timeout
+      if (searchTimeout) {
+        clearTimeout(searchTimeout);
+      }
+      
+      // Hide results if query is too short
+      if (query.length < 2) {
+        searchResults.classList.add('hidden');
+        return;
+      }
+      
+      // Debounce search requests
+      searchTimeout = setTimeout(() => {
+        performUserSearch(query);
+      }, 300);
+    });
+    
+    // Hide search results when clicking outside
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      if (!searchInput.contains(target) && !searchResults.contains(target)) {
+        searchResults.classList.add('hidden');
+      }
+    });
+    
+    // Show results when input is focused and has value
+    searchInput.addEventListener('focus', () => {
+      if (searchInput.value.trim().length >= 2) {
+        searchResults.classList.remove('hidden');
+      }
+    });
+  }
+  
+  async function performUserSearch(query: string) {
+    try {
+      const token = localStorage.getItem('authToken');
+      if (!token) {
+        console.error('No auth token found');
+        return;
+      }
+
+      const url = `/user/search?q=${encodeURIComponent(query)}`;
+      console.log('Search URL:', url);
+      console.log('Auth token:', token ? 'Present' : 'Missing');
+
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      console.log('Response status:', response.status);
+      console.log('Response headers:', response.headers);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.log('Error response text:', errorText);
+        throw new Error(`Search request failed: ${response.statusText}`);
+      }
+
+      const responseText = await response.text();
+      console.log('Response text:', responseText);
+      
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('JSON parse error:', parseError);
+        throw new Error('Response is not valid JSON');
+      }
+      
+      displaySearchResults(data.results || []);    } catch (error) {
+      console.error('Search error:', error);
+      searchResultsList.innerHTML = `
+        <div class="p-4 text-center text-red-400">
+          Arama sırasında hata oluştu
+        </div>
+      `;
+    }
+  }
+  
+  function displaySearchResults(results: SearchResult[]) {
+    if (!searchResultsList || !searchResults) return;
+    
+    if (results.length === 0) {
+      searchResultsList.innerHTML = `
+        <div class="p-4 text-center text-gray-400">
+          <div class="text-3xl mb-2">🔍</div>
+          <p>Kullanıcı bulunamadı</p>
+          <p class="text-xs mt-1 text-gray-500">Farklı bir arama terimi deneyin</p>
+        </div>
+      `;
+    } else {
+      searchResultsList.innerHTML = results.map(user => `
+        <div class="search-result-item p-3 hover:bg-white/10 cursor-pointer transition-colors duration-200 border-b border-white/10 last:border-b-0 user-search-result" data-user-id="${user.id}" data-username="${user.username}">
+          <div class="flex items-center space-x-3">
+            <div class="search-result-avatar relative">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center text-sm overflow-hidden">
+                ${user.avatar_url ? 
+                  `<img src="${user.avatar_url}" alt="${user.username}" class="w-8 h-8 rounded-full object-cover">` : 
+                  '👤'
+                }
+              </div>
+              <div class="status-indicator absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-black/50 ${user.status === 'online' ? 'online' : 'offline'}"></div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="search-result-username text-white font-medium truncate">${user.username}</div>
+              <div class="search-result-status text-xs flex items-center mt-0.5">
+                <span class="w-1.5 h-1.5 rounded-full ${user.status === 'online' ? 'bg-green-500' : 'bg-gray-500'} mr-1.5"></span>
+                <span class="${user.status === 'online' ? 'text-green-400' : 'text-gray-400'}">${user.status === 'online' ? 'Çevrimiçi' : 'Çevrimdışı'}</span>
+              </div>
+            </div>
+            <div class="text-xs text-gray-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      
+      // Add click handlers to results
+      searchResultsList.querySelectorAll('.user-search-result').forEach(result => {
+        result.addEventListener('click', () => {
+          const username = result.getAttribute('data-username');
+          if (username) {
+            navigateToUserProfile(username);
+          }
+        });
+      });
+    }
+    
+    searchResults.classList.remove('hidden');
+  }
+  
+  function navigateToUserProfile(username: string) {
+    // Hide search results
+    searchResults.classList.add('hidden');
+    // Clear search input
+    searchInput.value = '';
+    
+    // Navigate to user profile with username parameter
+    navigateTo(`/profile?user=${encodeURIComponent(username)}`);
+  }
 
   // Leaderboard toggle
   let leaderboardExpanded = false;
