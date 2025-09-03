@@ -78,9 +78,9 @@ function userManagement(
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const {q: searchTerm} = request.query as {q: string};
-        const currentUser = request.user;
-
-        const searchResults = userClass.userSearch(db, searchTerm, currentUser);
+        const userData = request.headers['x-user-data'] as string;
+        const currentUser = JSON.parse(userData);
+        const searchResults = await userClass.userSearch(db, searchTerm, currentUser);
 
         return reply.status(200).send(searchResults);
       } catch (error) {
