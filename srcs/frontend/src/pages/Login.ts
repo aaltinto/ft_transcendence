@@ -73,7 +73,7 @@ export function LoginPage() {
       }
       
       if (data.message && data.message.includes("Verification message send")) {
-        sessionStorage.setItem('usernameFor2FA', username);
+        localStorage.setItem('usernameFor2FA', username);
         navigateTo('/verify-2fa');
         return; 
       }

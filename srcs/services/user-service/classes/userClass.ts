@@ -97,8 +97,6 @@ export class userService {
     }
 
     const trimmedSearchTerm = searchTerm.trim();
-    console.log("trim serach:", trimmedSearchTerm);
-    console.log("current user username:", currentUser.username);
     const searchResults = await db
       .prepare(
         `
@@ -124,8 +122,6 @@ export class userService {
         `${trimmedSearchTerm}%`,
         limit
       );
-      console.log("userSearch", await this.checkUserExist_username(db, trimmedSearchTerm));
-      console.log("results:", searchResults);
       return {
         query: trimmedSearchTerm,
         results: searchResults,

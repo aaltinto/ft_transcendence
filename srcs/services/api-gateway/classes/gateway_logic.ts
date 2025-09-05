@@ -58,20 +58,19 @@ export class gatewayClass {
     if (this.JWKS === null) {
       const response = await this.updateJWKS();
       if (!response.success) {
-        return { success: false, error: response.error };
+        return { success: false, status: 500, error: response.error };
       }
     }
     try {
       const decoded = jwt.decode(token, { complete: true });
       if (!decoded || typeof decoded === "string" || !decoded.header.kid) {
-        return { success: false, error: "Invalid token format" };
+        return { success: false, status: 403, error: "Invalid token format" };
       }
 
       const jwk = this.JWKS!.find((key) => key.kid === decoded.header.kid);
       if (!jwk) {
-        return { success: false, error: "Invalid key ID" };
+        return { success: false, status: 403, error: "Invalid token key ID" };
       }
-      console.log("jwk:", jwk);
 
       const publicKey = this.jwkToPem(jwk);
 
@@ -80,14 +79,14 @@ export class gatewayClass {
         clockTolerance: 60,
       });
 
-      return { success: true, payload };
+      return { success: true, status: 200, payload };
     } catch (err) {
       if (err instanceof jwt.TokenExpiredError) {
-        return { success: false, error: "Token expired" };
+        return { success: false, status: 401, error: "token expired" };
       } else if (err instanceof jwt.JsonWebTokenError) {
-        return { success: false, error: "Invalid token" };
+        return { success: false, status: 403, error: "Invalid token" };
       }
-      return { success: false, error: "Token verification failed" };
+      return { success: false, status: 403, error: "token verification failed" };
     }
   }
 
@@ -116,11 +115,11 @@ export class gatewayClass {
       return token;
     }
 
-    if (request.cookies?.token) {
+    if (request.cookies?.refreshToken) {
       if (request.url !== "/auth/refresh") {
         return undefined;
       }
-      token = request.cookies.token;
+      token = request.cookies.refreshToken;
       return token;
     }
 

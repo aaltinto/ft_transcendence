@@ -1,5 +1,6 @@
 import { navigateTo } from "../router";
 import '../styles/Dashboard.css';
+import fetchWithAuth from "../utils/fetch";
 
 declare global {
   interface Window {
@@ -20,15 +21,6 @@ declare global {
 
 export function DashboardPage() {
   const app = document.querySelector<HTMLDivElement>('#app')!;
-
-  // Debug: Check auth token on page load
-  const token = localStorage.getItem('authToken');
-  console.log('Dashboard loaded - Auth token:', token ? 'Present' : 'Not found');
-  if (!token) {
-    console.warn('No auth token found, redirecting to login');
-    window.location.href = '/login';
-    return;
-  };
 
   if (!window.languages) {
     window.languages = {
@@ -177,10 +169,10 @@ export function DashboardPage() {
       </div>
     </div>
     <div class="flex-1 flex flex-col overflow-hidden" id="mainContent">
-      <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
-        <div class="flex justify-between items-center">
+      <nav class="bg-black/20 border-b border-white/10 px-8 py-4">
+        <div class="flex justify-end items-center">
           <!-- User Search Component -->
-          <div class="relative flex-1 max-w-md user-search-container">
+          <div class="user-search-container relative flex-1 max-w-md">
             <div class="relative">
               <input 
                 type="text" 
@@ -198,14 +190,14 @@ export function DashboardPage() {
             <!-- Search Results Dropdown -->
             <div 
               id="searchResults" 
-              class="search-results-dropdown absolute top-full left-0 right-0 mt-2 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg z-50 hidden overflow-hidden"
+              class="search-results-dropdown absolute top-full left-0 right-0 mt-2 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg hidden overflow-hidden"
             >
               <div id="searchResultsList" class="max-h-64 overflow-y-auto">
                 <!-- Search results will be populated here -->
               </div>
             </div>
           </div>
-          <div id="headerAvatar" class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer ml-4">👤</div>
+          <div id="headerAvatar" class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer">👤</div>
         </div>
         </nav>
       <main class="flex-1 overflow-y-auto bg-white/5 backdrop-blur-lg p-4 md:p-8">
@@ -253,13 +245,6 @@ export function DashboardPage() {
             <div class="leader-item leader-1"><div>🥇 1. baba taşıdı - 89% <span id="winText1">kazanma</span></div><div class="leader-score">2,847</div></div>
             <div class="leader-item leader-2"><div>🥈 2. ADTOP - 76% <span id="winText2">kazanma</span></div><div class="leader-score">2,156</div></div>
             <div class="leader-item leader-3"><div>🥉 3. ProGamer42 - 72% <span id="winText3">kazanma</span></div><div class="leader-score">1,983</div></div>
-          </div>
-          <div id="extendedLeaderboard" class="hidden">
-            <div class="leader-item"><div>🏅 4. GameMaster99 - 68% <span class="win-text">kazanma</span></div><div class="leader-score">1,742</div></div>
-            <div class="leader-item"><div>🏅 5. PingPongPro - 65% <span class="win-text">kazanma</span></div><div class="leader-score">1,634</div></div>
-            <div class="leader-item"><div>🏅 6. SpeedyPlayer - 62% <span class="win-text">kazanma</span></div><div class="leader-score">1,521</div></div>
-            <div class="leader-item"><div>🏅 7. TableTennis - 58% <span class="win-text">kazanma</span></div><div class="leader-score">1,398</div></div>
-            <div class="leader-item"><div>🏅 8. Champion2024 - 55% <span class="win-text">kazanma</span></div><div class="leader-score">1,275</div></div>
           </div>
           <div class="mt-2" style="text-align:center"><button id="leaderboardToggle" class="btn" data-lang="showMore">Daha Fazla Göster</button></div>
         </div>
@@ -439,27 +424,9 @@ export function DashboardPage() {
   
   async function performUserSearch(query: string) {
     try {
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        console.error('No auth token found');
-        return;
-      }
-
-      const url = `/user/search?q=${encodeURIComponent(query)}`;
-      console.log('Search URL:', url);
-      console.log('Auth token:', token ? 'Present' : 'Missing');
-
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+      const response = await fetchWithAuth(`/user/search?q=${query}`, {
+        method: 'GET'
       });
-
-      console.log('Response status:', response.status);
-      console.log('Response headers:', response.headers);
-
       if (!response.ok) {
         const errorText = await response.text();
         console.log('Error response text:', errorText);
@@ -548,8 +515,9 @@ export function DashboardPage() {
     searchInput.value = '';
     
     // Navigate to user profile with username parameter
-    navigateTo(`/profile?user=${encodeURIComponent(username)}`);
+    navigateTo(`/profile/${username}`);
   }
+
 
   // Leaderboard toggle
   let leaderboardExpanded = false;
@@ -576,7 +544,7 @@ export function DashboardPage() {
 
   // Logout
   qs('#logout-btn').addEventListener('click', () => {
-    localStorage.removeItem('authToken');
+    sessionStorage.removeItem('accessToken');
     navigateTo('/login');
   });
 

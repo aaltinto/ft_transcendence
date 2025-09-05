@@ -1,9 +1,11 @@
 import { navigateTo } from "../router";
+import token from "../utils/token"
+import user from "../utils/user"
 import '../styles/LoginRegister.css'; 
 
 export function Verify2FAPage() {
   // Login sayfasından buraya yönlendirilirken sakladığımız kullanıcı adını alıyoruz
-  const username = sessionStorage.getItem('usernameFor2FA');
+  const username = localStorage.getItem('usernameFor2FA');
   if (!username) {
     // Eğer bir şekilde kullanıcı adı olmadan bu sayfaya gelinirse, login'e geri yolla
     navigateTo('/login');
@@ -40,6 +42,8 @@ export function Verify2FAPage() {
     messageElement.className = 'message-area-modern';
 
     try {
+      const Token = new token();
+      const User = new user();
       // Backend'in /2fa/verify endpoint'ine istek atıyoruz
       const response = await fetch('/auth/2fa/verify', {
         method: 'POST',
@@ -55,8 +59,11 @@ export function Verify2FAPage() {
 
       // BAŞARILI! Token'ı aldık.
       if (data.accessToken) {
-        localStorage.setItem('authToken', data.accessToken); // accessToken'ı kalıcı olarak sakla
-        sessionStorage.removeItem('usernameFor2FA'); // Geçici kullanıcı adını temizle
+        Token.setToken(data.accessToken); // accessToken'ı kalıcı olarak sakla
+        localStorage.removeItem('usernameFor2FA'); // Geçici kullanıcı adını temizle
+        console.log("username: ", data.user.username);
+        User.setUsername(data.user.username);
+        User.setId(data.user.id);
         document.body.className = ''; // Stil class'ını temizle
         navigateTo('/'); // Ana sayfaya yönlendir
       } else {

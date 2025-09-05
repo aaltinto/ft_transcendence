@@ -1,5 +1,7 @@
 import { navigateTo } from "../router";
-import '../styles/Dashboard.css'; // Mevcut stil dosyasını kullanıyoruz
+import user from "../utils/user";
+import fetchWithAuth from "../utils/fetch";
+import "../styles/Dashboard.css"; // Mevcut stil dosyasını kullanıyoruz
 
 declare global {
   interface Window {
@@ -9,24 +11,57 @@ declare global {
     uploadProfilePhoto?: () => void;
     toggleRecentMatches?: () => void;
   }
+
+  interface userProfile {
+    id: number;
+    avatar_url: string;
+    username: string;
+    status: string;
+    matches_played: number;
+    matches_won: number;
+    last_active: Date;
+    created_at: Date;
+  }
 }
+const User = new user();
 
-export function ProfilePage() {
-  const app = document.querySelector<HTMLDivElement>('#app')!;
+export async function ProfilePage(
+  username: string | null = User.getUsername()
+) {
+  const app = document.querySelector<HTMLDivElement>("#app")!;
 
-  // Get username from URL parameter or use current user
-  const urlParams = new URLSearchParams(window.location.search);
-  const targetUsername = urlParams.get('user');
-  const isViewingOtherUser = !!targetUsername;
+  if (!username) {
+    username = User.getUsername();
+  }
+  const response = await fetchWithAuth(
+    `https://localhost:8443/user/profile?username=${username}`,
+    { method: "GET" }
+  );
+  if (!response.ok) {
+    throw new Error(`Unexpected status: ${response.status}`);
+  }
 
-  // Initialize with loading state
+  const userProfile = (await response.json()) as userProfile;
+  console.log("avatar url:", userProfile.avatar_url);
+  const createdDate = new Date(userProfile.created_at);
+const formattedCreatedDate = createdDate.toLocaleDateString("tr-TR", {
+  year: "numeric",
+  month: "long",
+  day: "numeric"
+});
+
   app.innerHTML = `
     <div class="fixed inset-0 z-0">
       <div class="absolute inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900"></div>
       <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%239fa8da\" fill-opacity=\"0.1\"%3E%3Ccircle cx=\"30\" cy=\"30\" r=\"4\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] animate-pulse"></div>
+      <div class="absolute top-20 left-10 w-20 h-20 bg-blue-500/20 rounded-full animate-float"></div>
+      <div class="absolute top-40 right-20 w-16 h-16 bg-purple-500/20 rounded-lg rotate-45 animate-bounce-slow"></div>
+      <div class="absolute bottom-20 left-1/3 w-12 h-12 bg-pink-500/20 rounded-full animate-float delay-1000"></div>
+      <div class="absolute top-1/3 right-10 w-14 h-14 bg-yellow-500/20 rounded-lg rotate-12 animate-bounce-slow delay-500"></div>
     </div>
     
     <div class="relative z-10 min-h-screen">
+      <!-- Header -->
       <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
         <div class="flex justify-between items-center">
           <button id="backBtn" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl transition-all duration-200 flex items-center space-x-2 border border-white/20">
@@ -34,295 +69,285 @@ export function ProfilePage() {
             <span>Geri Dön</span>
           </button>
           <h1 class="text-2xl font-bold text-white">👤 Profil</h1>
-          <div class="w-20"></div>
+          <button id="editProfileBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
+            ✏️ Düzenle
+          </button>
         </div>
       </nav>
-      
+
+      <!-- Profile Content -->
       <div class="container mx-auto px-4 py-8">
-        <div class="flex items-center justify-center min-h-[400px]">
-          <div class="text-center text-white">
-            <div class="animate-spin w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full mx-auto mb-4"></div>
-            <p>Profil yükleniyor...</p>
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          <!-- Sol Panel - Profil Bilgileri -->
+          <div class="lg:col-span-1">
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
+              <!-- Avatar ve Temel Bilgiler -->
+              <div class="text-center mb-6">
+                <div id="profileAvatar" class="w-24 h-24 mx-auto bg-gradient-to-br from-purple-500 to-blue-600 rounded-full flex items-center justify-center text-4xl cursor-pointer hover:scale-110 transition-transform duration-200 border-4 border-white/30">
+                  <img src="https://localhost:8443${userProfile.avatar_url || '/uploads/default.jpeg'}" alt="Avatar" class="w-full h-full object-cover rounded-full"/>
+                </div>
+                <h2 class="text-2xl font-bold text-white mt-4">${
+                  userProfile.username
+                }</h2>
+                <div class="flex items-center justify-center space-x-2 mt-2">
+                  <span class="w-3 h-3 ${userProfile.status == 'online' ? "bg-green-500" : "bg-gray-500"} rounded-full"></span>
+                  <span class="${userProfile.status == 'online' ? "text-green-400" : "text-gray-400"} font-medium">${
+                    userProfile.status
+                  }</span>
+                </div>
+                <div class="mt-3 text-gray-300">
+                  <p class="text-sm">${userProfile.id}</p>
+                  <p class="text-sm">Katılım: ${formattedCreatedDate}</p>
+                </div>
+              </div>
+
+              <!-- İstatistikler
+              <div class="space-y-4">
+                <div class="bg-white/5 rounded-xl p-4">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-300">Sıralama</span>
+                    <span class="text-2xl font-bold text-yellow-500">#${
+                      userProfile.id
+                    }</span>
+                  </div>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-300">Toplam Puan</span>
+                    <span class="text-2xl font-bold text-purple-400">${
+                      userProfile.id
+                    }</span>
+                  </div>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4">
+                  <div class="flex justify-between items-center">
+                    <span class="text-gray-300">Kazanma Oranı</span>
+                    <span class="text-2xl font-bold text-green-400">${
+                      userProfile.id
+                    }%</span>
+                  </div>
+                </div> -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Sağ Panel - Detaylı Bilgiler -->
+          <div class="lg:col-span-2 space-y-8">
+            
+            <!-- Oyun İstatistikleri -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
+              <h3 class="text-xl font-bold text-white mb-6 flex items-center">
+                <span class="text-2xl mr-3">📊</span>
+                Oyun İstatistikleri
+              </h3>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white/5 rounded-xl p-4 text-center">
+                  <div class="text-3xl font-bold text-blue-400">${
+                    userProfile.matches_played
+                  }</div>
+                  <div class="text-gray-300 text-sm">Toplam Oyun</div>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4 text-center">
+                  <div class="text-3xl font-bold text-green-400">${
+                    userProfile.matches_won
+                  }</div>
+                  <div class="text-gray-300 text-sm">Galibiyet</div>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4 text-center">
+                  <div class="text-3xl font-bold text-red-400">${
+                    userProfile.matches_played - userProfile.matches_won
+                  }</div>
+                  <div class="text-gray-300 text-sm">Mağlubiyet</div>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4 text-center">
+                  <div class="text-3xl font-bold text-purple-400">${
+                    userProfile.matches_played == 0
+                      ? 0
+                      : (userProfile.matches_won / userProfile.matches_played) * 100
+                  }%</div>
+                  <div class="text-gray-300 text-sm">Başarı Oranı</div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-md w-full">
+        <h3 class="text-xl font-bold text-white mb-6">Profili Düzenle</h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-gray-300 text-sm mb-2">Kullanıcı Adı</label>
+            <input id="editUsername" type="text" value="${
+              userProfile.username
+            }" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
+          </div>
+          <div>
+            <label class="block text-gray-300 text-sm mb-2">E-posta</label>
+            <input id="editEmail" type="email" value="${
+              userProfile.id
+            }" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
+          </div>
+          <div class="flex space-x-3 pt-4">
+            <button id="saveProfileBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl transition-colors duration-200">
+              Kaydet
+            </button>
+            <button id="cancelEditBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200">
+              İptal
+            </button>
           </div>
         </div>
       </div>
     </div>
   `;
 
-  // Back button functionality
-  const backBtn = document.querySelector('#backBtn');
-  if (backBtn) {
-    backBtn.addEventListener('click', () => {
-      navigateTo('/dashboard');
+  // Helper function
+  const qs = (sel: string) => document.querySelector(sel) as HTMLElement;
+
+  // Event Listeners
+
+  // Back button
+  qs("#backBtn").addEventListener("click", () => {
+    navigateTo("/");
+  });
+
+  // Edit profile button
+  window.editProfile = () => {
+    const modal = qs("#editProfileModal");
+    modal.classList.remove("hidden");
+  };
+
+  qs("#editProfileBtn").addEventListener("click", () => {
+    window.editProfile && window.editProfile();
+  });
+
+  // Save profile
+  window.saveProfile = () => {
+    const modal = qs("#editProfileModal");
+    const newUsername = (qs("#editUsername") as HTMLInputElement).value;
+    const newEmail = (qs("#editEmail") as HTMLInputElement).value;
+
+    // Burada gerçek uygulamada API çağrısı yapılacak
+    console.log("Profil güncellendi:", {
+      username: newUsername,
+      email: newEmail,
     });
-  }
 
-  // Load user profile data
-  loadUserProfile(targetUsername || undefined);
+    modal.classList.add("hidden");
 
-  async function loadUserProfile(username?: string) {
-    try {
-      const token = localStorage.getItem('authToken');
-      if (!token) {
-        navigateTo('/login');
-        return;
-      }
-
-      let url = '/user/profile';
-      if (username) {
-        url += `?username=${encodeURIComponent(username)}`;
-      }
-
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (!response.ok) {
-        if (response.status === 404) {
-          renderUserNotFound();
-          return;
-        }
-        throw new Error(`Profile request failed: ${response.statusText}`);
-      }
-
-      const userProfile = await response.json();
-      renderProfile(userProfile, isViewingOtherUser);
-
-    } catch (error) {
-      console.error('Profile loading error:', error);
-      renderProfileError();
+    // Show notification (Dashboard'dan gelen global function)
+    if (window.showNotification) {
+      window.showNotification("✅", "Profil başarıyla güncellendi!");
     }
-  }
+  };
 
-  function renderProfile(userProfile: any, isOtherUser: boolean) {
-    app.innerHTML = `
-      <div class="fixed inset-0 z-0">
-        <div class="absolute inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900"></div>
-        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%239fa8da\" fill-opacity=\"0.1\"%3E%3Ccircle cx=\"30\" cy=\"30\" r=\"4\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] animate-pulse"></div>
-        <div class="absolute top-20 left-10 w-20 h-20 bg-blue-500/20 rounded-full animate-float"></div>
-        <div class="absolute top-40 right-20 w-16 h-16 bg-purple-500/20 rounded-lg rotate-45 animate-bounce-slow"></div>
-        <div class="absolute bottom-20 left-1/3 w-12 h-12 bg-pink-500/20 rounded-full animate-float delay-1000"></div>
-        <div class="absolute top-1/3 right-10 w-14 h-14 bg-yellow-500/20 rounded-lg rotate-12 animate-bounce-slow delay-500"></div>
-      </div>
-      
-      <div class="relative z-10 min-h-screen">
-        <!-- Header -->
-        <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
-          <div class="flex justify-between items-center">
-            <button id="backBtn" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl transition-all duration-200 flex items-center space-x-2 border border-white/20">
-              <span>←</span>
-              <span>Geri Dön</span>
-            </button>
-            <h1 class="text-2xl font-bold text-white">👤 ${isOtherUser ? userProfile.username + ' - Profil' : 'Profil'}</h1>
-            ${!isOtherUser ? `
-              <button id="editProfileBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
-                ✏️ Düzenle
-              </button>
-            ` : '<div class="w-20"></div>'}
-          </div>
-        </nav>
+  qs("#saveProfileBtn").addEventListener("click", () => {
+    window.saveProfile && window.saveProfile();
+  });
 
-        <!-- Profile Content -->
-        <div class="container mx-auto px-4 py-8">
-          <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+  // Cancel edit
+  qs("#cancelEditBtn").addEventListener("click", () => {
+    qs("#editProfileModal").classList.add("hidden");
+  });
+
+  // Change avatar
+  window.changeProfileAvatar = async () => {
+    if (User.getUsername() != userProfile.username) {
+      return;
+    }
+    // Create a file input element
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*'; // Only accept image files
+    fileInput.style.display = 'none';
+    
+    // Add change event listener
+    fileInput.addEventListener('change', async (event) => {
+      const file = (event.target as HTMLInputElement).files?.[0];
+      if (file) {
+        try {
+          // Create FormData to send the file
+          const formData = new FormData();
+          formData.append('avatar', file);
+          
+          // Upload the file to your backend
+          const response = await fetchWithAuth(`https://localhost:8443/image?username=${User.getUsername()}`, {
+            method: 'POST',
+            body: formData
+          });
+          
+          if (response.ok) {
+            console.log('response ok');
+            const result = await response.json();
+            console.log('url:', result.url);
+            // Update the avatar image in the DOM
+            const avatarImg = document.querySelector('#profileAvatar img') as HTMLImageElement;
+            if (avatarImg && result.url) {
+              avatarImg.src = `https://localhost:8443${result.url}`;
+            }
             
-            <!-- Sol Panel - Profil Bilgileri -->
-            <div class="lg:col-span-1">
-              <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
-                <!-- Avatar ve Temel Bilgiler -->
-                <div class="text-center mb-6">
-                  <div id="profileAvatar" class="w-24 h-24 mx-auto bg-gradient-to-br from-purple-500 to-blue-600 rounded-full flex items-center justify-center text-4xl ${!isOtherUser ? 'cursor-pointer hover:scale-110' : ''} transition-transform duration-200 border-4 border-white/30">
-                    ${userProfile.avatar_url ? 
-                      `<img src="${userProfile.avatar_url}" alt="${userProfile.username}" class="w-24 h-24 rounded-full object-cover">` : 
-                      '👤'
-                    }
-                  </div>
-                  <h2 class="text-2xl font-bold text-white mt-4">${userProfile.username || userProfile.display_name || 'Bilinmeyen Kullanıcı'}</h2>
-                  <div class="flex items-center justify-center space-x-2 mt-2">
-                    <span class="w-3 h-3 ${userProfile.status === 'online' ? 'bg-green-500' : 'bg-gray-500'} rounded-full ${userProfile.status === 'online' ? 'animate-pulse' : ''}"></span>
-                    <span class="${userProfile.status === 'online' ? 'text-green-400' : 'text-gray-400'} font-medium">${userProfile.status === 'online' ? 'Çevrimiçi' : 'Çevrimdışı'}</span>
-                  </div>
-                  ${userProfile.email && !isOtherUser ? `
-                    <div class="mt-3 text-gray-300">
-                      <p class="text-sm">${userProfile.email}</p>
-                    </div>
-                  ` : ''}
-                  ${userProfile.created_at ? `
-                    <div class="mt-2 text-gray-300">
-                      <p class="text-sm">Katılım: ${new Date(userProfile.created_at).toLocaleDateString('tr-TR')}</p>
-                    </div>
-                  ` : ''}
-                </div>
-
-                <!-- İstatistikler -->
-                <div class="space-y-4">
-                  <div class="bg-white/5 rounded-xl p-4">
-                    <div class="flex justify-between items-center">
-                      <span class="text-gray-300">Seviye</span>
-                      <span class="text-white font-bold">${userProfile.level || 1}</span>
-                    </div>
-                  </div>
-                  
-                  <div class="bg-white/5 rounded-xl p-4">
-                    <div class="flex justify-between items-center">
-                      <span class="text-gray-300">Toplam Puan</span>
-                      <span class="text-white font-bold">${userProfile.total_score || 0}</span>
-                    </div>
-                  </div>
-                  
-                  <div class="bg-white/5 rounded-xl p-4">
-                    <div class="flex justify-between items-center">
-                      <span class="text-gray-300">Ülke</span>
-                      <span class="text-white font-bold">${userProfile.country || 'Bilinmiyor'}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Sağ Panel - Aktiviteler ve Detaylar -->
-            <div class="lg:col-span-2">
-              <div class="space-y-6">
-                <!-- Oyun Geçmişi -->
-                <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
-                  <h3 class="text-xl font-bold text-white mb-4 flex items-center space-x-2">
-                    <span>🎮</span>
-                    <span>Oyun Geçmişi</span>
-                  </h3>
-                  <div class="space-y-3">
-                    <div class="bg-white/5 rounded-xl p-4 flex justify-between items-center">
-                      <div>
-                        <p class="text-white font-medium">Son Aktif</p>
-                        <p class="text-gray-400 text-sm">${userProfile.last_active ? new Date(userProfile.last_active).toLocaleDateString('tr-TR') : 'Bilinmiyor'}</p>
-                      </div>
-                      <div class="text-right">
-                        <p class="text-green-400 font-bold text-lg">Aktif Oyuncu</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Hakkında -->
-                <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
-                  <h3 class="text-xl font-bold text-white mb-4 flex items-center space-x-2">
-                    <span>📝</span>
-                    <span>Hakkında</span>
-                  </h3>
-                  <div class="text-gray-300">
-                    <p>${userProfile.bio || 'Bu kullanıcı henüz bir biyografi eklememiş.'}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    // Event listeners
-    setupEventListeners(isOtherUser);
-  }
-
-  function renderUserNotFound() {
-    app.innerHTML = `
-      <div class="fixed inset-0 z-0">
-        <div class="absolute inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900"></div>
-      </div>
-      
-      <div class="relative z-10 min-h-screen">
-        <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
-          <div class="flex justify-between items-center">
-            <button id="backBtn" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl transition-all duration-200 flex items-center space-x-2 border border-white/20">
-              <span>←</span>
-              <span>Geri Dön</span>
-            </button>
-            <h1 class="text-2xl font-bold text-white">👤 Profil</h1>
-            <div class="w-20"></div>
-          </div>
-        </nav>
-        
-        <div class="container mx-auto px-4 py-8">
-          <div class="flex items-center justify-center min-h-[400px]">
-            <div class="text-center text-white bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20">
-              <div class="text-6xl mb-4">🚫</div>
-              <h2 class="text-2xl font-bold mb-2">Kullanıcı Bulunamadı</h2>
-              <p class="text-gray-300 mb-4">Aradığınız kullanıcı mevcut değil veya silinmiş olabilir.</p>
-              <button id="backToDashboard" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-xl transition-all duration-200">
-                Dashboard'a Dön
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.querySelector('#backBtn')?.addEventListener('click', () => navigateTo('/dashboard'));
-    document.querySelector('#backToDashboard')?.addEventListener('click', () => navigateTo('/dashboard'));
-  }
-
-  function renderProfileError() {
-    app.innerHTML = `
-      <div class="fixed inset-0 z-0">
-        <div class="absolute inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900"></div>
-      </div>
-      
-      <div class="relative z-10 min-h-screen">
-        <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
-          <div class="flex justify-between items-center">
-            <button id="backBtn" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl transition-all duration-200 flex items-center space-x-2 border border-white/20">
-              <span>←</span>
-              <span>Geri Dön</span>
-            </button>
-            <h1 class="text-2xl font-bold text-white">👤 Profil</h1>
-            <div class="w-20"></div>
-          </div>
-        </nav>
-        
-        <div class="container mx-auto px-4 py-8">
-          <div class="flex items-center justify-center min-h-[400px]">
-            <div class="text-center text-white bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20">
-              <div class="text-6xl mb-4">⚠️</div>
-              <h2 class="text-2xl font-bold mb-2">Hata Oluştu</h2>
-              <p class="text-gray-300 mb-4">Profil yüklenirken bir hata oluştu.</p>
-              <button id="retryBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-xl transition-all duration-200 mr-2">
-                Tekrar Dene
-              </button>
-              <button id="backToDashboard" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-xl transition-all duration-200">
-                Dashboard'a Dön
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.querySelector('#backBtn')?.addEventListener('click', () => navigateTo('/dashboard'));
-    document.querySelector('#retryBtn')?.addEventListener('click', () => loadUserProfile(targetUsername || undefined));
-    document.querySelector('#backToDashboard')?.addEventListener('click', () => navigateTo('/dashboard'));
-  }
-
-  function setupEventListeners(isOtherUser: boolean) {
-    // Back button
-    document.querySelector('#backBtn')?.addEventListener('click', () => {
-      navigateTo('/dashboard');
+            if (window.showNotification) {
+              window.showNotification("✅", "Profil fotoğrafı başarıyla güncellendi!");
+            }
+          } else {
+            throw new Error('Upload failed');
+          }
+        } catch (error) {
+          console.error('Error uploading avatar:', error);
+          if (window.showNotification) {
+            window.showNotification("❌", "Profil fotoğrafı yüklenirken hata oluştu!");
+          }
+        }
+      }
     });
+    
+    // Trigger the file selection dialog
+    document.body.appendChild(fileInput);
+    fileInput.click();
+    document.body.removeChild(fileInput);
+  };
 
-    if (!isOtherUser) {
-      // Edit profile button
-      document.querySelector('#editProfileBtn')?.addEventListener('click', () => {
-        // TODO: Implement profile editing functionality
-        console.log('Edit profile clicked');
-      });
+  qs("#profileAvatar").addEventListener("click", () => {
+    window.changeProfileAvatar && window.changeProfileAvatar();
+  });
 
-      // Avatar click for current user
-      document.querySelector('#profileAvatar')?.addEventListener('click', () => {
-        // TODO: Implement avatar change functionality
-        console.log('Avatar clicked');
-      });
+  // Recent matches toggle
+  let recentMatchesExpanded = false;
+  window.toggleRecentMatches = () => {
+    const extendedMatches = qs("#extendedRecentMatches");
+    const toggleBtn = qs("#recentMatchesToggle");
+
+    recentMatchesExpanded = !recentMatchesExpanded;
+
+    if (recentMatchesExpanded) {
+      extendedMatches.classList.remove("hidden");
+      toggleBtn.textContent = "Daha Az Göster";
+    } else {
+      extendedMatches.classList.add("hidden");
+      toggleBtn.textContent = "Daha Fazla Göster";
     }
-  }
+  };
+
+  qs("#recentMatchesToggle").addEventListener("click", () => {
+    window.toggleRecentMatches && window.toggleRecentMatches();
+  });
+
+  // Modal close on outside click
+  qs("#editProfileModal").addEventListener("click", (e) => {
+    if (e.target === qs("#editProfileModal")) {
+      qs("#editProfileModal").classList.add("hidden");
+    }
+  });
+
+  // ESC key to close modal
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      qs("#editProfileModal").classList.add("hidden");
+    }
+  });
 }

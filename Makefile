@@ -1,9 +1,9 @@
 COMPOSE_LOCATION=srcs/docker-compose.yml
 SERVICE ?= auth
 
-all: crt build-frontend up
+all: crt up
 
-up:
+up: build-frontend
 	docker compose -f $(COMPOSE_LOCATION) up --build
 
 build-frontend:

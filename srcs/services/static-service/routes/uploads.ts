@@ -9,12 +9,18 @@ import { pipeline } from 'stream/promises';
 import { downloadImageFromUrl } from './download.js';
 
 const uploadRoute: FastifyPluginAsync = async (fastify) => {
-  fastify.post('/uploads/upload', async function (request: FastifyRequest, reply: FastifyReply) {
+  fastify.post('/image', async function (request: FastifyRequest, reply: FastifyReply) {
   try {
     console.log('request received');
+    const userdata = request.headers['x-user-data'] as string;
+    const user = JSON.parse(userdata);
 
     const { username } = request.query as { username: string };
     console.log('username: ', username);
+    if (user.username != username || user.role != 'admin') {
+      return reply.status(403).send({ error: 'Forbidden' });
+    }
+    
 
     const data = await request.file();
 
@@ -37,6 +43,7 @@ const uploadRoute: FastifyPluginAsync = async (fastify) => {
     const fileUrl = `/uploads/${filename}`;
     await publishQueue("update-link", { url: fileUrl, username });
 
+    console.log("Img url", fileUrl);
     return reply.status(200).send({ url: fileUrl });
   } catch (err) {
     console.error('Upload error:', err);

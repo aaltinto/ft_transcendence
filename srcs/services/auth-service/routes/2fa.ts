@@ -115,8 +115,7 @@ async function twoFactorAuth(
 
       return reply.status(200).send({
         success: true,
-        accessToken: tokens.access!, // access token'ı döndür
-        refreshToken: tokens.refresh!, // refresh token'ı da döndür
+        accessToken: tokens.access!,
         user: {
           id: user.id,
           username: user.username,

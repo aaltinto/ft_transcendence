@@ -1,6 +1,7 @@
 import { navigateTo } from "../router";
 import '../styles/Game.css';
 import '../game/gameClient';
+import tokenClass from "../utils/token";
 
 declare global {
   interface Window {
@@ -8,13 +9,16 @@ declare global {
   }
 }
 
-export function GamePage() {
+export async function GamePage() {
+  const Token = new tokenClass();
   // Token kontrolü
-  const token = localStorage.getItem('authToken');
+  const token = Token.getToken();
   if (!token) {
-    // Token yoksa login sayfasına yönlendir
-    window.location.href = '/login';
-    return;
+    const result = await Token.refreshToken();
+    if (!result.success) {
+      window.location.href = '/login';
+      return;
+    }
   }
 
   const app = document.querySelector<HTMLDivElement>('#app')!;
