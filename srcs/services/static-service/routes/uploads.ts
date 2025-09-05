@@ -17,7 +17,7 @@ const uploadRoute: FastifyPluginAsync = async (fastify) => {
 
     const { username } = request.query as { username: string };
     console.log('username: ', username);
-    if (user.username != username || user.role != 'admin') {
+    if (user.username != username && user.role != 'admin') {
       return reply.status(403).send({ error: 'Forbidden' });
     }
     
