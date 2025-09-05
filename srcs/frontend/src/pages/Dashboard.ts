@@ -130,45 +130,8 @@ export function DashboardPage() {
     <div class="absolute top-20 left-10 w-20 h-20 bg-blue-500/20 rounded-full animate-float"></div>
     <div class="absolute top-40 right-20 w-16 h-16 bg-purple-500/20 rounded-lg rotate-45 animate-bounce-slow"></div>
   </div>
-  <div class="dashboard-layout relative z-10 flex h-screen">
-    <button id="mobile-menu-btn" class="fixed top-4 left-4 z-50 bg-white/10 backdrop-blur-lg text-white p-3 rounded-xl border border-white/20 transition-colors duration-200 hover:bg-white/20">☰</button>
-    <div class="main-sidebar w-80 backdrop-blur-lg border-r border-white/20 p-6 flex flex-col overflow-y-auto">
-      <div class="mb-8 mt-2">
-        <h3 class="text-lg font-bold text-white mb-4 text-center" data-lang="quickActions">Hızlı İşlemler</h3>
-        <div class="space-y-3">
-          <button id="btn-profile" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👤 <span data-lang="profile">Profil</span></button>
-          <button id="btn-friends" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👥 <span data-lang="friends">Arkadaşlar</span></button>
-          <button id="btn-settings" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-between">
-            <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
-            <span id="settingsArrow">▼</span>
-          </button>
-          <div id="settingsMenu" class="hidden bg-white/5 rounded-xl p-3 border border-white/10 ml-4 space-y-2">
-            <button id="btn-help" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg">❓ <span data-lang="help">Yardım</span></button>
-            <button id="btn-language" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
-              <span>🌐 <span data-lang="languageOptions">Dil Seçenekleri</span></span>
-              <span id="languageArrow">▼</span>
-            </button>
-            <div id="languageOptions" class="bg-white/10 rounded-lg p-2 ml-6 space-y-1 hidden">
-              <button data-langcode="tr" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇹🇷 Türkçe</button>
-              <button data-langcode="en" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇺🇸 English</button>
-            </div>
-            <button id="btn-theme" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
-              <span>🎨 <span data-lang="theme">Tema</span></span>
-              <span id="themeArrow">▼</span>
-            </button>
-            <div id="themeOptions" class="hidden bg-white/10 rounded-lg p-2 ml-6 space-y-1">
-              <button data-theme="default" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌈 <span data-lang="defaultTheme">Varsayılan</span></button>
-              <button data-theme="night" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌙 <span data-lang="nightTheme">Gece</span></button>
-              <button data-theme="day" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">☀️ <span data-lang="dayTheme">Gündüz</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="mt-auto">
-        <button id="logout-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-xl">🚪 <span data-lang="logout">Çıkış Yap</span></button>
-      </div>
-    </div>
-    <div class="flex-1 flex flex-col overflow-hidden" id="mainContent">
+  <div class="dashboard-layout relative z-10 h-screen">
+    <div class="flex flex-col overflow-hidden w-full" id="mainContent">
       <nav class="bg-black/20 border-b border-white/10 px-8 py-4">
         <div class="flex justify-end items-center">
           <!-- User Search Component -->
@@ -197,7 +160,44 @@ export function DashboardPage() {
               </div>
             </div>
           </div>
-          <div id="headerAvatar" class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer">👤</div>
+          <div class="relative">
+            <div id="headerAvatar" class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer transition-all duration-200 hover:border-purple-400">👤</div>
+            <!-- Quick Actions Menu -->
+            <div id="quickActionsMenu" class="absolute top-12 right-0 w-64 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg hidden z-50">
+              <div class="p-4">
+                <h3 class="text-lg font-bold text-white mb-4 text-center" data-lang="quickActions">Hızlı İşlemler</h3>
+                <div class="space-y-3">
+                  <button id="btn-profile-header" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👤 <span data-lang="profile">Profil</span></button>
+                  <button id="btn-friends-header" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👥 <span data-lang="friends">Arkadaşlar</span></button>
+                  <button id="btn-settings-header" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-between">
+                    <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
+                    <span id="settingsArrowHeader">▼</span>
+                  </button>
+                  <div id="settingsMenuHeader" class="hidden bg-white/5 rounded-xl p-3 border border-white/10 ml-4 space-y-2">
+                    <button id="btn-help-header" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg">❓ <span data-lang="help">Yardım</span></button>
+                    <button id="btn-language-header" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
+                      <span>🌐 <span data-lang="languageOptions">Dil Seçenekleri</span></span>
+                      <span id="languageArrowHeader">▼</span>
+                    </button>
+                    <div id="languageOptionsHeader" class="bg-white/10 rounded-lg p-2 ml-6 space-y-1 hidden">
+                      <button data-langcode="tr" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇹🇷 Türkçe</button>
+                      <button data-langcode="en" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇺🇸 English</button>
+                    </div>
+                    <button id="btn-theme-header" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
+                      <span>🎨 <span data-lang="theme">Tema</span></span>
+                      <span id="themeArrowHeader">▼</span>
+                    </button>
+                    <div id="themeOptionsHeader" class="hidden bg-white/10 rounded-lg p-2 ml-6 space-y-1">
+                      <button data-theme="default" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌈 <span data-lang="defaultTheme">Varsayılan</span></button>
+                      <button data-theme="night" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌙 <span data-lang="nightTheme">Gece</span></button>
+                      <button data-theme="day" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">☀️ <span data-lang="dayTheme">Gündüz</span></button>
+                    </div>
+                  </div>
+                  <button id="logout-btn-header" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-xl">🚪 <span data-lang="logout">Çıkış Yap</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
         </nav>
       <main class="flex-1 overflow-y-auto bg-white/5 backdrop-blur-lg p-4 md:p-8">
@@ -269,32 +269,108 @@ export function DashboardPage() {
     setTimeout(() => box.classList.add('hidden'), 3000);
   };
 
-  // Sidebar toggle
-  let sidebarOpen = false;
-  window.toggleSidebar = () => {
-    const sidebar = qs('.main-sidebar');
-    const mainContent = qs('#mainContent');
-    sidebarOpen = !sidebarOpen;
-    if (sidebarOpen) {
-      sidebar.classList.add('sidebar-open');
-      if (window.innerWidth > 768) mainContent.classList.add('content-shifted');
+  // Quick Actions Menu toggle
+  let quickActionsMenuOpen = false;
+  const toggleQuickActionsMenu = () => {
+    const menu = qs('#quickActionsMenu');
+    quickActionsMenuOpen = !quickActionsMenuOpen;
+    if (quickActionsMenuOpen) {
+      menu.classList.remove('hidden');
     } else {
-      sidebar.classList.remove('sidebar-open');
-      mainContent.classList.remove('content-shifted');
+      menu.classList.add('hidden');
+      // Close all submenus when main menu closes
+      const settingsMenuHeader = qs('#settingsMenuHeader');
+      const languageOptionsHeader = qs('#languageOptionsHeader');
+      const themeOptionsHeader = qs('#themeOptionsHeader');
+      if (settingsMenuHeader) settingsMenuHeader.classList.add('hidden');
+      if (languageOptionsHeader) languageOptionsHeader.classList.add('hidden');
+      if (themeOptionsHeader) themeOptionsHeader.classList.add('hidden');
     }
   };
-  qs('#mobile-menu-btn').addEventListener('click', () => window.toggleSidebar && window.toggleSidebar());
 
-  // Settings menu
-  let settingsMenuExpanded = false;
-  window.toggleSettingsMenu = () => {
-    const menu = qs('#settingsMenu');
-    const arrow = qs('#settingsArrow');
-    settingsMenuExpanded = !settingsMenuExpanded;
-    if (settingsMenuExpanded) { menu.classList.remove('hidden'); arrow.style.transform = 'rotate(180deg)'; }
-    else { menu.classList.add('hidden'); arrow.style.transform = 'rotate(0deg)'; qs('#languageOptions').classList.add('hidden'); qs('#themeOptions').classList.add('hidden'); }
+  // Avatar click handler
+  qs('#headerAvatar').addEventListener('click', toggleQuickActionsMenu);
+
+  // Close menu when clicking outside
+  document.addEventListener('click', (e) => {
+    const menu = qs('#quickActionsMenu');
+    const avatar = qs('#headerAvatar');
+    if (menu && avatar && !menu.contains(e.target as Node) && !avatar.contains(e.target as Node)) {
+      if (quickActionsMenuOpen) {
+        toggleQuickActionsMenu();
+      }
+    }
+  });
+
+  // Settings menu (header version)
+  let settingsMenuExpandedHeader = false;
+  const toggleSettingsMenuHeader = () => {
+    const menu = qs('#settingsMenuHeader');
+    const arrow = qs('#settingsArrowHeader');
+    if (menu && arrow) {
+      settingsMenuExpandedHeader = !settingsMenuExpandedHeader;
+      if (settingsMenuExpandedHeader) { 
+        menu.classList.remove('hidden'); 
+        arrow.style.transform = 'rotate(180deg)'; 
+      } else { 
+        menu.classList.add('hidden'); 
+        arrow.style.transform = 'rotate(0deg)'; 
+        const languageOptionsHeader = qs('#languageOptionsHeader');
+        const themeOptionsHeader = qs('#themeOptionsHeader');
+        if (languageOptionsHeader) languageOptionsHeader.classList.add('hidden'); 
+        if (themeOptionsHeader) themeOptionsHeader.classList.add('hidden'); 
+      }
+    }
   };
-  qs('#btn-settings').addEventListener('click', () => window.toggleSettingsMenu && window.toggleSettingsMenu());
+  
+  const settingsHeaderBtn = qs('#btn-settings-header');
+  if (settingsHeaderBtn) {
+    settingsHeaderBtn.addEventListener('click', toggleSettingsMenuHeader);
+  }
+
+  // Language (header version)
+  let languageOptionsExpandedHeader = false;
+  const toggleLanguageSelectorHeader = () => {
+    const options = qs('#languageOptionsHeader');
+    const arrow = qs('#languageArrowHeader');
+    if (options && arrow) {
+      languageOptionsExpandedHeader = !languageOptionsExpandedHeader;
+      if (languageOptionsExpandedHeader) { 
+        options.classList.remove('hidden'); 
+        arrow.style.transform = 'rotate(180deg)'; 
+      } else { 
+        options.classList.add('hidden'); 
+        arrow.style.transform = 'rotate(0deg)'; 
+      }
+    }
+  };
+  
+  const languageHeaderBtn = qs('#btn-language-header');
+  if (languageHeaderBtn) {
+    languageHeaderBtn.addEventListener('click', toggleLanguageSelectorHeader);
+  }
+
+  // Theme (header version)
+  let themeOptionsExpandedHeader = false;
+  const toggleThemeSelectorHeader = () => {
+    const options = qs('#themeOptionsHeader');
+    const arrow = qs('#themeArrowHeader');
+    if (options && arrow) {
+      themeOptionsExpandedHeader = !themeOptionsExpandedHeader;
+      if (themeOptionsExpandedHeader) { 
+        options.classList.remove('hidden'); 
+        arrow.style.transform = 'rotate(180deg)'; 
+      } else { 
+        options.classList.add('hidden'); 
+        arrow.style.transform = 'rotate(0deg)'; 
+      }
+    }
+  };
+  
+  const themeHeaderBtn = qs('#btn-theme-header');
+  if (themeHeaderBtn) {
+    themeHeaderBtn.addEventListener('click', toggleThemeSelectorHeader);
+  }
 
   // Language
   let languageOptionsExpanded = false;
@@ -305,19 +381,6 @@ export function DashboardPage() {
     if (languageOptionsExpanded) { options.classList.remove('hidden'); arrow.style.transform = 'rotate(180deg)'; }
     else { options.classList.add('hidden'); arrow.style.transform = 'rotate(0deg)'; }
   };
-  qs('#btn-language').addEventListener('click', () => window.toggleLanguageSelector && window.toggleLanguageSelector());
-
-  // Theme
-  let themeOptionsExpanded = false;
-  window.toggleThemeSelector = () => {
-    const options = qs('#themeOptions');
-    const arrow = qs('#themeArrow');
-    themeOptionsExpanded = !themeOptionsExpanded;
-    if (themeOptionsExpanded) { options.classList.remove('hidden'); arrow.style.transform = 'rotate(180deg)'; }
-    else { options.classList.add('hidden'); arrow.style.transform = 'rotate(0deg)'; }
-  };
-  qs('#btn-theme').addEventListener('click', () => window.toggleThemeSelector && window.toggleThemeSelector());
-
   // Language change
   function updateLanguageDisplay() {
     const lang = window.languages![window.currentLanguage!];
@@ -333,7 +396,11 @@ export function DashboardPage() {
     window.showNotification && window.showNotification('🌐', window.languages![code].languageOptions);
     window.toggleLanguageSelector && window.toggleLanguageSelector();
   };
-  qsa('#languageOptions button[data-langcode]').forEach(btn => btn.addEventListener('click', () => window.changeLanguage!(btn.getAttribute('data-langcode')!)));
+  // Header language options
+  qsa('#languageOptionsHeader button[data-langcode]').forEach(btn => btn.addEventListener('click', () => {
+    window.changeLanguage!(btn.getAttribute('data-langcode')!);
+    toggleQuickActionsMenu();
+  }));
 
   // Theme change
   window.changeTheme = (theme: string) => {
@@ -356,19 +423,17 @@ export function DashboardPage() {
     window.toggleThemeSelector && window.toggleThemeSelector();
     window.showNotification && window.showNotification('🎨', `Tema "${theme}" olarak değiştirildi`);
   };
-  qsa('#themeOptions button[data-theme]').forEach(btn => {
+  // Header theme options
+  qsa('#themeOptionsHeader button[data-theme]').forEach(btn => {
     btn.addEventListener('click', () => {
       const themeValue = btn.getAttribute('data-theme');
-      console.log('Theme button clicked:', themeValue);
+      console.log('Header theme button clicked:', themeValue);
       window.changeTheme!(themeValue!);
+      toggleQuickActionsMenu();
     });
   });
 
-  // Avatar click - navigate to profile
-  window.changeAvatar = () => {
-    navigateTo('/profile');
-  };
-  qs('#headerAvatar').addEventListener('click', () => window.changeAvatar && window.changeAvatar());
+  // Avatar navigation removed - now handled by quick actions menu toggle
 
   // User Search Functionality
   let searchTimeout: number;
@@ -542,28 +607,50 @@ export function DashboardPage() {
     leaderboardToggleBtn.addEventListener('click', () => window.toggleLeaderboard && window.toggleLeaderboard());
   }
 
-  // Logout
-  qs('#logout-btn').addEventListener('click', () => {
-    sessionStorage.removeItem('accessToken');
-    navigateTo('/login');
-  });
-
-  // Profile button
-  qs('#btn-profile').addEventListener('click', () => {
-    navigateTo('/profile');
-  });
-
-  // Help button
-  qs('#btn-help').addEventListener('click', () => {
-    navigateTo('/help');
-  });
-
-  // Close panels on outside click
+  // Header menu button handlers
+  // Simple event delegation for menu buttons
   document.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    const sidebar = qs('.main-sidebar');
-    const toggleBtn = qs('#mobile-menu-btn');
-    if (!sidebar.contains(t) && !toggleBtn.contains(t) && sidebarOpen) window.toggleSidebar && window.toggleSidebar();
+    const target = e.target as HTMLElement;
+    
+    // Profile button
+    if (target.id === 'btn-profile-header' || target.closest('#btn-profile-header')) {
+      console.log('Profile button clicked via delegation!');
+      e.preventDefault();
+      e.stopPropagation();
+      navigateTo('/profile');
+      toggleQuickActionsMenu();
+      return;
+    }
+    
+    // Friends button
+    if (target.id === 'btn-friends-header' || target.closest('#btn-friends-header')) {
+      console.log('Friends button clicked via delegation!');
+      e.preventDefault();
+      e.stopPropagation();
+      navigateTo('/friends');
+      toggleQuickActionsMenu();
+      return;
+    }
+    
+    // Help button
+    if (target.id === 'btn-help-header' || target.closest('#btn-help-header')) {
+      console.log('Help button clicked via delegation!');
+      e.preventDefault();
+      e.stopPropagation();
+      navigateTo('/help');
+      toggleQuickActionsMenu();
+      return;
+    }
+    
+    // Logout button
+    if (target.id === 'logout-btn-header' || target.closest('#logout-btn-header')) {
+      console.log('Logout button clicked via delegation!');
+      e.preventDefault();
+      e.stopPropagation();
+      sessionStorage.removeItem('accessToken');
+      navigateTo('/login');
+      return;
+    }
   });
 
   // Game card click handlers
