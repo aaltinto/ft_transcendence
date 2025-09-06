@@ -9,6 +9,7 @@ import { ProfilePage } from "../pages/Profile";
 import { HelpPage } from "../pages/Help";
 import token from "../utils/token";
 import fetchWithAuth from "../utils/fetch";
+import { Navbar } from '../components/Navbar';
 
 let isAuthenticated = false;
 
@@ -49,6 +50,7 @@ async function router() {
 
   if (!route) {
     NotFoundPage();
+    Navbar();
     return;
   }
 
@@ -68,14 +70,16 @@ async function router() {
   if (path.startsWith("/profile/")) {
     const username = path.split("/")[2] || null;
     ProfilePage(username);
+    Navbar();
     return;
   }
 
   route.component();
+  Navbar();
 }
 
 window.addEventListener("popstate", router);
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   document.body.addEventListener("click", (e) => {
     const target = e.target as HTMLElement;
     if (target.matches("[data-link]")) {
@@ -83,7 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
       navigateTo(target.closest("a")!.getAttribute("href")!);
     }
   });
-  router();
+  await router();
 });
 
 const heartBeat = async () => {

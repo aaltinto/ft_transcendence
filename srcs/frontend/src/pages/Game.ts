@@ -32,8 +32,8 @@ export async function GamePage() {
       <div>Player ID: <span id="playerId">None</span></div>
     </div>
 
-    <!-- Header -->
-    <div class="absolute top-0 left-0 right-0 p-4 z-10">
+    <!-- Header
+    <div class="relative top-0 left-0 right-0 p-4 z-10">
       <div class="flex justify-between items-center max-w-6xl mx-auto">
         <div class="flex items-center space-x-2">
           <span class="text-2xl">🏓</span>
@@ -45,7 +45,7 @@ export async function GamePage() {
           <button id="backToDashboard" class="bg-blue-500 hover:bg-blue-600 px-4 py-1 rounded text-sm mt-1 transition-colors">← Dashboard'a Dön</button>
         </div>
       </div>
-    </div>
+    </div>  -->
 
     <div class="container mx-auto px-4 pt-20">          
       <div class="max-w-6xl mx-auto">

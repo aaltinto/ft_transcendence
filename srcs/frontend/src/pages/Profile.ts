@@ -1,4 +1,4 @@
-import { navigateTo } from "../router";
+// import { navigateTo } from "../router";
 import user from "../utils/user";
 import fetchWithAuth from "../utils/fetch";
 import "../styles/Dashboard.css"; // Mevcut stil dosyasını kullanıyoruz
@@ -50,17 +50,9 @@ export async function ProfilePage(
   });
 
   app.innerHTML = `
-    <div class="fixed inset-0 z-0">
-      <div class="absolute inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900"></div>
-      <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%239fa8da\" fill-opacity=\"0.1\"%3E%3Ccircle cx=\"30\" cy=\"30\" r=\"4\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] animate-pulse"></div>
-      <div class="absolute top-20 left-10 w-20 h-20 bg-blue-500/20 rounded-full animate-float"></div>
-      <div class="absolute top-40 right-20 w-16 h-16 bg-purple-500/20 rounded-lg rotate-45 animate-bounce-slow"></div>
-      <div class="absolute bottom-20 left-1/3 w-12 h-12 bg-pink-500/20 rounded-full animate-float delay-1000"></div>
-      <div class="absolute top-1/3 right-10 w-14 h-14 bg-yellow-500/20 rounded-lg rotate-12 animate-bounce-slow delay-500"></div>
-    </div>
     
-    <div class="relative z-10 min-h-screen">
-      <!-- Header -->
+    <!-- <div class="relative z-10 min-h-screen"> -->
+      <!-- Header
       <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
         <div class="flex justify-between items-center">
           <button id="backBtn" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl transition-all duration-200 flex items-center space-x-2 border border-white/20">
@@ -72,7 +64,7 @@ export async function ProfilePage(
             ✏️ Düzenle
           </button>
         </div>
-      </nav>
+      </nav> -->
 
       <!-- Profile Content -->
       <div class="container mx-auto px-4 py-8">
@@ -107,9 +99,11 @@ export async function ProfilePage(
                   <p class="text-sm">${userProfile.id}</p>
                   <p class="text-sm">Katılım: ${formattedCreatedDate}</p>
                 </div>
+                 <button id="editProfileBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
+                  ✏️ Düzenle
+                </button>
               </div>
 
-              <!-- İstatistikler
               <div class="space-y-4">
                 <div class="bg-white/5 rounded-xl p-4">
                   <div class="flex justify-between items-center">
@@ -134,7 +128,7 @@ export async function ProfilePage(
                       userProfile.id
                     }%</span>
                   </div>
-                </div> -->
+                </div>
               </div>
             </div>
           </div>
@@ -178,10 +172,44 @@ export async function ProfilePage(
                 </div>
               </div>
             </div>
+
+          <!-- Son Maçlar -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
+              <h3 class="text-xl font-bold text-white mb-6 flex items-center">
+                <span class="text-2xl mr-3">🎮</span>
+                Son Maçlar
+              </h3>
+              <div class="space-y-3" id="recentMatchesList">
+                ${`
+                  <div class="bg-white/5 rounded-xl p-4 flex justify-between items-center hover:bg-white/10 transition-colors duration-200">
+                    <div class="flex items-center space-x-4">
+                      <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-xl">
+                        🏓
+                      </div>
+                      <div>
+                        <div class="font-bold text-white">vs ${userProfile.id}</div>
+                        <div class="text-gray-300 text-sm">${userProfile.id}</div>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <div class="font-bold ${'win' === 'win' ? 'text-green-400' : 'text-red-400'}">
+                        ${'win' === 'win' ? 'GALİBİYET' : 'MAĞLUBİYET'}
+                      </div>
+                      <div class="text-gray-300 text-sm">${userProfile.id}</div>
+                    </div>
+                  </div>
+                `}
+              </div>
+              <div class="mt-4 text-center">
+                <button id="recentMatchesToggle" class="btn bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-xl transition-all duration-200">
+                  Daha Fazla Göster
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
+    </div>
     </div>
 
     <!-- Edit Profile Modal -->
@@ -218,11 +246,6 @@ export async function ProfilePage(
   const qs = (sel: string) => document.querySelector(sel) as HTMLElement;
 
   // Event Listeners
-
-  // Back button
-  qs("#backBtn").addEventListener("click", () => {
-    navigateTo("/");
-  });
 
   // Edit profile button
   window.editProfile = () => {
@@ -265,7 +288,9 @@ export async function ProfilePage(
 
   // Change avatar
   window.changeProfileAvatar = async () => {
+    console.log("Clicked");
     if (User.getUsername() != userProfile.username) {
+      console.log("Different names than profile");
       return;
     }
     // Create a file input element
@@ -331,9 +356,22 @@ export async function ProfilePage(
     document.body.removeChild(fileInput);
   };
 
-  qs("#profileAvatar").addEventListener("click", () => {
-    window.changeProfileAvatar && window.changeProfileAvatar();
-  });
+  // qs("#profileAvatar").addEventListener("click", () => {
+  //   console.log("profile avatar");
+  //   window.changeProfileAvatar && window.changeProfileAvatar();
+  // });
+  setTimeout(() => {
+    const profileAvatar = document.querySelector("#profileAvatar");
+    if (profileAvatar) {
+      console.log("Found profile avatar element, attaching event listener");
+      profileAvatar.addEventListener("click", () => {
+        console.log("profile avatar clicked");
+        window.changeProfileAvatar && window.changeProfileAvatar();
+      });
+    } else {
+      console.error("Profile avatar element not found!");
+    }
+  }, 100);
 
   // Recent matches toggle
   let recentMatchesExpanded = false;
