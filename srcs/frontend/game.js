@@ -13,6 +13,9 @@ class PongGameClient {
     this.playerId = null;
     this.isMultiplayer = false;
     
+    // Oyun modu: 'menu', 'local', 'online'
+    this.gameMode = 'menu';
+    
     // Harry Potter teması için değişkenler
     this.magicParticles = [];
     this.lightningBolts = [];
@@ -25,11 +28,237 @@ class PongGameClient {
     this.generateCastleBackground();
     
     this.initializeControls();
+    this.showModeSelection(); // WebSocket bağlantısı yerine mod seçimi göster
+  }
+  
+  showModeSelection() {
+    // Canvas'ı gizle, mod seçim ekranını göster
+    this.canvas.style.display = 'none';
+    this.hideGameControls();
+    this.hideScoreDisplay();
+    
+    // Mod seçim ekranını oluştur
+    this.createModeSelectionScreen();
+  }
+  
+  createModeSelectionScreen() {
+    // Varsa eski mod seçim ekranını kaldır
+    const existingModeScreen = document.getElementById('modeSelectionScreen');
+    if (existingModeScreen) {
+      existingModeScreen.remove();
+    }
+    
+    const modeScreen = document.createElement('div');
+    modeScreen.id = 'modeSelectionScreen';
+    modeScreen.className = 'text-center mb-8';
+    modeScreen.innerHTML = `
+      <div class="game-card rounded-2xl p-8 max-w-md mx-auto">
+        <h3 class="text-3xl font-bold mb-6 text-center text-purple-300">🎮 Oyun Modu Seçin</h3>
+        <div class="space-y-4">
+          <button id="localModeBtn" class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+            🏠 Yerel Oyun (2 Kişi)
+            <div class="text-sm opacity-75 mt-1">Aynı bilgisayarda arkadaşınla oyna</div>
+          </button>
+          <button id="onlineModeBtn" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+            🌐 Online Oyun
+            <div class="text-sm opacity-75 mt-1">İnternette rastgele rakiple oyna</div>
+          </button>
+        </div>
+      </div>
+    `;
+    
+    // Game canvas'tan önce ekle
+    const canvasWrapper = this.canvas.parentElement;
+    canvasWrapper.parentElement.insertBefore(modeScreen, canvasWrapper);
+    
+    // Event listener'ları ekle
+    document.getElementById('localModeBtn').addEventListener('click', () => {
+      this.startLocalMode();
+    });
+    
+    document.getElementById('onlineModeBtn').addEventListener('click', () => {
+      this.startOnlineMode();
+    });
+  }
+  
+  startLocalMode() {
+    this.gameMode = 'local';
+    this.isMultiplayer = false;
+    
+    // Mod seçim ekranını kaldır
+    const modeScreen = document.getElementById('modeSelectionScreen');
+    if (modeScreen) {
+      modeScreen.remove();
+    }
+    
+    // Game UI'ını göster
+    this.showGameInterface();
     this.initializeLocalGame();
+    this.addBackToMenuButton();
+    
+    this.showConnectionStatus('Yerel oyun modu başlatıldı! 🏠', 'success');
+  }
+  
+  startOnlineMode() {
+    this.gameMode = 'online';
+    this.isMultiplayer = true;
+    
+    // Mod seçim ekranını kaldır
+    const modeScreen = document.getElementById('modeSelectionScreen');
+    if (modeScreen) {
+      modeScreen.remove();
+    }
+    
+    // Game UI'ını göster
+    this.showGameInterface();
+    this.addBackToMenuButton();
+    
+    // WebSocket bağlantısını başlat
     this.connectWebSocket();
+    this.showConnectionStatus('Online moda geçiliyor... 🌐', 'info');
+  }
+  
+  showGameInterface() {
+    // Canvas'ı göster
+    this.canvas.style.display = 'block';
+    this.showGameControls();
+    this.showScoreDisplay();
+  }
+  
+  hideGameControls() {
+    const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
+    if (controls) {
+      controls.style.display = 'none';
+    }
+  }
+  
+  showGameControls() {
+    const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
+    if (controls) {
+      controls.style.display = 'flex';
+      
+      // Online modda olan multiplayer butonunu kaldır
+      const multiplayerBtn = controls.querySelector('button:last-child');
+      if (multiplayerBtn && multiplayerBtn.textContent.includes('Online Oyun Bul')) {
+        multiplayerBtn.remove();
+      }
+      
+      // Online modda multiplayer butonu ekle
+      if (this.gameMode === 'online') {
+        const multiplayerBtn = document.createElement('button');
+        multiplayerBtn.textContent = '🔍 Rakip Ara';
+        multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
+        multiplayerBtn.addEventListener('click', () => {
+          this.findMultiplayerGame();
+        });
+        controls.appendChild(multiplayerBtn);
+        
+        // Online modda gereksiz butonları gizle
+        document.getElementById('startBtn').style.display = 'none';
+        document.getElementById('pauseBtn').style.display = 'none';
+        document.getElementById('resetBtn').style.display = 'none';
+      } else {
+        // Yerel modda butonları göster
+        document.getElementById('startBtn').style.display = 'inline-block';
+        document.getElementById('pauseBtn').style.display = 'inline-block';
+        document.getElementById('resetBtn').style.display = 'inline-block';
+      }
+    }
+  }
+  
+  hideScoreDisplay() {
+    const scoreDisplay = document.querySelector('.flex.justify-center.items-center.space-x-12');
+    if (scoreDisplay) {
+      scoreDisplay.parentElement.style.display = 'none';
+    }
+  }
+  
+  showScoreDisplay() {
+    const scoreDisplay = document.querySelector('.flex.justify-center.items-center.space-x-12');
+    if (scoreDisplay) {
+      scoreDisplay.parentElement.style.display = 'block';
+    }
+  }
+  
+  addBackToMenuButton() {
+    // Varsa eski butonu kaldır
+    const existingBackBtn = document.getElementById('backToMenuBtn');
+    if (existingBackBtn) {
+      existingBackBtn.remove();
+    }
+    
+    const backBtn = document.createElement('button');
+    backBtn.id = 'backToMenuBtn';
+    backBtn.textContent = '← Ana Menü';
+    backBtn.className = 'bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg';
+    backBtn.addEventListener('click', () => {
+      this.backToMenu();
+    });
+    
+    // Game controls'un üstüne ekle
+    const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
+    if (controls) {
+      controls.parentElement.insertBefore(backBtn, controls);
+      // Margin ekle
+      backBtn.style.marginBottom = '1rem';
+      backBtn.style.textAlign = 'center';
+      backBtn.style.display = 'block';
+      backBtn.style.margin = '0 auto 1rem auto';
+    }
+  }
+  
+  backToMenu() {
+    // Oyunu durdur
+    this.pauseGame();
+    
+    // WebSocket bağlantısını kes
+    if (this.ws) {
+      // Server'a disconnect mesajı gönder
+      if (this.ws.readyState === WebSocket.OPEN) {
+        this.sendWebSocketMessage('disconnect_player');
+      }
+      this.ws.close();
+      this.ws = null;
+    }
+    
+    // Interval'ları temizle
+    if (this.inputLoop) {
+      clearInterval(this.inputLoop);
+      this.inputLoop = null;
+    }
+    
+    if (this.multiplayerEffectLoop) {
+      clearInterval(this.multiplayerEffectLoop);
+      this.multiplayerEffectLoop = null;
+    }
+    
+    // Oyun durumunu sıfırla
+    this.gameMode = 'menu';
+    this.isMultiplayer = false;
+    this.connectionId = null;
+    this.gameId = null;
+    this.playerId = null;
+    
+    // Back to menu butonunu kaldır
+    const backBtn = document.getElementById('backToMenuBtn');
+    if (backBtn) {
+      backBtn.remove();
+    }
+    
+    // Skorları sıfırla
+    document.getElementById('player1Score').textContent = '0';
+    document.getElementById('player2Score').textContent = '0';
+    
+    this.showConnectionStatus('Ana menüye dönüldü 🏠', 'info');
+    this.showModeSelection();
   }
   
   connectWebSocket() {
+    // Sadece online modda bağlan
+    if (this.gameMode !== 'online') {
+      return;
+    }
+    
     // JWT token'ı localStorage'dan al
     const token = localStorage.getItem('authToken');
     
@@ -191,6 +420,10 @@ class PongGameClient {
         this.showConnectionStatus('Oyuna katılamadı: ' + data.error + ' ❌', 'error');
         break;
         
+      case 'already_in_game':
+        this.showConnectionStatus(data.message + ' ⚠️', 'warning');
+        break;
+        
       default:
         console.warn('Unknown message type:', data.type);
     }
@@ -215,7 +448,7 @@ class PongGameClient {
   }
   
   updateGameFromServer(serverGameState) {
-    if (!this.isMultiplayer) return;
+    if (this.gameMode !== 'online') return;
     
     // Önceki pozisyonu kaydet (efektler için)
     const prevBallPos = this.gameState?.ball ? 
@@ -276,6 +509,8 @@ class PongGameClient {
   }
   
   sendWebSocketMessage(type, data = {}) {
+    if (this.gameMode !== 'online') return;
+    
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       const message = { type, ...data };
       this.ws.send(JSON.stringify(message));
@@ -312,9 +547,9 @@ class PongGameClient {
   }
   
   initializeControls() {
-    // Button controls - multiplayer desteği ile güncelle
+    // Button controls - mod sistemine göre güncelle
     document.getElementById('startBtn').addEventListener('click', () => {
-      if (this.isMultiplayer) {
+      if (this.gameMode === 'online') {
         this.sendWebSocketMessage('find_game');
       } else {
         this.startGame();
@@ -323,27 +558,13 @@ class PongGameClient {
     
     document.getElementById('pauseBtn').addEventListener('click', () => this.pauseGame());
     document.getElementById('resetBtn').addEventListener('click', () => {
-      if (this.isMultiplayer) {
+      if (this.gameMode === 'online') {
         this.sendWebSocketMessage('reset_game');
       } else {
         this.resetGame();
       }
     });
-  
-    // Multiplayer oyun bulma butonu ekle
-    const multiplayerBtn = document.createElement('button');
-    multiplayerBtn.textContent = '🌐 Online Oyun Bul';
-    multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
-    multiplayerBtn.addEventListener('click', () => {
-      this.findMultiplayerGame();
-    });
-    
-    // Butonları bulup multiplayer butonunu ekle
-    const buttonContainer = document.querySelector('.flex.justify-center.space-x-4.mb-8');
-    if (buttonContainer) {
-      buttonContainer.appendChild(multiplayerBtn);
-    }
-  
+
     // Keyboard controls - throttling'i kaldır, sadece keydown/keyup durumlarını track et
     this.inputState = {
       w: false,
@@ -354,7 +575,7 @@ class PongGameClient {
     
     // Multiplayer için sürekli input gönderim döngüsü
     this.inputLoop = setInterval(() => {
-      if (this.isMultiplayer && this.gameId) {
+      if (this.gameMode === 'online' && this.gameId) {
         // Her aktif tuş için input gönder
         Object.keys(this.inputState).forEach(key => {
           if (this.inputState[key]) {
@@ -376,8 +597,8 @@ class PongGameClient {
         this.inputState[key] = true;
       }
       
-      // Multiplayer modda sadece ilk basışta mesaj gönder
-      if (this.isMultiplayer && this.gameId && !wasPressed) {
+      // Online modda sadece ilk basışta mesaj gönder
+      if (this.gameMode === 'online' && this.gameId && !wasPressed) {
         this.sendWebSocketMessage('player_input', {
           input: { key: e.key, pressed: true }
         });
@@ -395,8 +616,8 @@ class PongGameClient {
         this.inputState[key] = false;
       }
       
-      // Multiplayer modda keyup mesajı gönder
-      if (this.isMultiplayer && this.gameId) {
+      // Online modda keyup mesajı gönder
+      if (this.gameMode === 'online' && this.gameId) {
         this.sendWebSocketMessage('player_input', {
           input: { key: e.key, pressed: false }
         });
@@ -406,6 +627,17 @@ class PongGameClient {
   }
   
   findMultiplayerGame() {
+    // Disable button temporarily to prevent multiple clicks
+    const findBtn = document.querySelector('button:contains("Rakip Ara")') || document.getElementById('findGameBtn');
+    if (findBtn) {
+      findBtn.disabled = true;
+      findBtn.textContent = 'Aranıyor...';
+      setTimeout(() => {
+        findBtn.disabled = false;
+        findBtn.textContent = '🔍 Rakip Ara';
+      }, 3000); // Re-enable after 3 seconds
+    }
+    
     console.log('Finding multiplayer game...');
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.sendWebSocketMessage('find_game');
@@ -446,8 +678,8 @@ class PongGameClient {
   }
   
   handleInput() {
-    // Multiplayer modda input server tarafından yönetiliyor
-    if (this.isMultiplayer) return;
+    // Online modda input server tarafından yönetiliyor
+    if (this.gameMode === 'online') return;
     
     if (!this.gameState.isRunning) return;
   
@@ -480,7 +712,7 @@ class PongGameClient {
   }
   
   startGame() {
-    if (this.isMultiplayer) {
+    if (this.gameMode === 'online') {
       this.sendWebSocketMessage('start_game');
       return;
     }
@@ -499,7 +731,7 @@ class PongGameClient {
   }
   
   pauseGame() {
-    if (this.isMultiplayer) return; // Multiplayer'da pause server tarafından yönetiliyor
+    if (this.gameMode === 'online') return; // Online'da pause server tarafından yönetiliyor
     
     this.gameState.isRunning = false;
     if (this.gameLoop) {
@@ -509,7 +741,7 @@ class PongGameClient {
   }
   
   resetGame() {
-    if (this.isMultiplayer) {
+    if (this.gameMode === 'online') {
       this.sendWebSocketMessage('reset_game');
       return;
     }
@@ -520,8 +752,8 @@ class PongGameClient {
   }
   
   update() {
-    // Multiplayer modda update server tarafından yapılıyor
-    if (this.isMultiplayer) return;
+    // Online modda update server tarafından yapılıyor
+    if (this.gameMode === 'online') return;
     
     if (!this.gameState.isRunning) return;
     
