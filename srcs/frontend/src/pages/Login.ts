@@ -1,5 +1,10 @@
 import { navigateTo } from "../router";
 import '../styles/LoginRegister.css';
+import user from "../utils/user";
+import token from "../utils/token";
+
+const User = new user();
+const Token = new token();
 
 export function LoginPage() {
   const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -78,8 +83,10 @@ export function LoginPage() {
         return; 
       }
 
-      if (data.token) {
-        localStorage.setItem('authToken', data.token);
+      if (data.accessToken) {
+        User.setUsername(data.user.username);
+        User.setId(data.user.id);
+        Token.setToken(data.accessToken);
         document.body.className = '';
         navigateTo('/');
       }

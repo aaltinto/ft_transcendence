@@ -58,6 +58,16 @@ function initDB() {
       VALUES (NEW.friend_id, NEW.user_id, 'accepted', NEW.requested_by, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
     END;
   `);
+
+  const adminExists = db.prepare('SELECT 1 FROM users WHERE username = ?').get('admin');
+  if (!adminExists) {
+    db.prepare(`
+      INSERT INTO users (username)
+      VALUES (?)
+    `).run(
+      'admin'
+    );
+  }
 }
 
 export class FriendsService {

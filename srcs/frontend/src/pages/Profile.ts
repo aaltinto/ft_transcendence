@@ -24,7 +24,6 @@ declare global {
   }
 }
 const User = new user();
-
 export async function ProfilePage(
   username: string | null = User.getUsername()
 ) {
@@ -44,11 +43,11 @@ export async function ProfilePage(
   const userProfile = (await response.json()) as userProfile;
   console.log("avatar url:", userProfile.avatar_url);
   const createdDate = new Date(userProfile.created_at);
-const formattedCreatedDate = createdDate.toLocaleDateString("tr-TR", {
-  year: "numeric",
-  month: "long",
-  day: "numeric"
-});
+  const formattedCreatedDate = createdDate.toLocaleDateString("tr-TR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
   app.innerHTML = `
     <div class="fixed inset-0 z-0">
@@ -85,16 +84,24 @@ const formattedCreatedDate = createdDate.toLocaleDateString("tr-TR", {
               <!-- Avatar ve Temel Bilgiler -->
               <div class="text-center mb-6">
                 <div id="profileAvatar" class="w-24 h-24 mx-auto bg-gradient-to-br from-purple-500 to-blue-600 rounded-full flex items-center justify-center text-4xl cursor-pointer hover:scale-110 transition-transform duration-200 border-4 border-white/30">
-                  <img src="https://localhost:8443${userProfile.avatar_url || '/uploads/default.jpeg'}" alt="Avatar" class="w-full h-full object-cover rounded-full"/>
+                  <img src="https://localhost:8443${
+                    userProfile.avatar_url || "/uploads/default.jpeg"
+                  }" alt="Avatar" class="w-full h-full object-cover rounded-full"/>
                 </div>
                 <h2 class="text-2xl font-bold text-white mt-4">${
                   userProfile.username
                 }</h2>
                 <div class="flex items-center justify-center space-x-2 mt-2">
-                  <span class="w-3 h-3 ${userProfile.status == 'online' ? "bg-green-500" : "bg-gray-500"} rounded-full"></span>
-                  <span class="${userProfile.status == 'online' ? "text-green-400" : "text-gray-400"} font-medium">${
-                    userProfile.status
-                  }</span>
+                  <span class="w-3 h-3 ${
+                    userProfile.status == "online"
+                      ? "bg-green-500"
+                      : "bg-gray-500"
+                  } rounded-full"></span>
+                  <span class="${
+                    userProfile.status == "online"
+                      ? "text-green-400"
+                      : "text-gray-400"
+                  } font-medium">${userProfile.status}</span>
                 </div>
                 <div class="mt-3 text-gray-300">
                   <p class="text-sm">${userProfile.id}</p>
@@ -164,7 +171,8 @@ const formattedCreatedDate = createdDate.toLocaleDateString("tr-TR", {
                   <div class="text-3xl font-bold text-purple-400">${
                     userProfile.matches_played == 0
                       ? 0
-                      : (userProfile.matches_won / userProfile.matches_played) * 100
+                      : (userProfile.matches_won / userProfile.matches_played) *
+                        100
                   }%</div>
                   <div class="text-gray-300 text-sm">Başarı Oranı</div>
                 </div>
@@ -261,51 +269,62 @@ const formattedCreatedDate = createdDate.toLocaleDateString("tr-TR", {
       return;
     }
     // Create a file input element
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.accept = 'image/*'; // Only accept image files
-    fileInput.style.display = 'none';
-    
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/*"; // Only accept image files
+    fileInput.style.display = "none";
+
     // Add change event listener
-    fileInput.addEventListener('change', async (event) => {
+    fileInput.addEventListener("change", async (event) => {
       const file = (event.target as HTMLInputElement).files?.[0];
       if (file) {
         try {
           // Create FormData to send the file
           const formData = new FormData();
-          formData.append('avatar', file);
-          
+          formData.append("avatar", file);
+
           // Upload the file to your backend
-          const response = await fetchWithAuth(`https://localhost:8443/image?username=${User.getUsername()}`, {
-            method: 'POST',
-            body: formData
-          });
-          
+          const response = await fetchWithAuth(
+            `https://localhost:8443/image?username=${User.getUsername()}`,
+            {
+              method: "POST",
+              body: formData,
+            }
+          );
+
           if (response.ok) {
-            console.log('response ok');
+            console.log("response ok");
             const result = await response.json();
-            console.log('url:', result.url);
+            console.log("url:", result.url);
             // Update the avatar image in the DOM
-            const avatarImg = document.querySelector('#profileAvatar img') as HTMLImageElement;
+            const avatarImg = document.querySelector(
+              "#profileAvatar img"
+            ) as HTMLImageElement;
             if (avatarImg && result.url) {
               avatarImg.src = `https://localhost:8443${result.url}`;
             }
-            
+
             if (window.showNotification) {
-              window.showNotification("✅", "Profil fotoğrafı başarıyla güncellendi!");
+              window.showNotification(
+                "✅",
+                "Profil fotoğrafı başarıyla güncellendi!"
+              );
             }
           } else {
-            throw new Error('Upload failed');
+            throw new Error("Upload failed");
           }
         } catch (error) {
-          console.error('Error uploading avatar:', error);
+          console.error("Error uploading avatar:", error);
           if (window.showNotification) {
-            window.showNotification("❌", "Profil fotoğrafı yüklenirken hata oluştu!");
+            window.showNotification(
+              "❌",
+              "Profil fotoğrafı yüklenirken hata oluştu!"
+            );
           }
         }
       }
     });
-    
+
     // Trigger the file selection dialog
     document.body.appendChild(fileInput);
     fileInput.click();

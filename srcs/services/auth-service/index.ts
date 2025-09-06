@@ -25,7 +25,7 @@ app.register(cookie, {
   secret: process.env.COOKIE_SECRET,
 });
 
-app.register(authPlugin, { db });
+app.register(authPlugin, { db, jwt: jwtClass });
 app.register(twoFactorAuth, { db, jwt: jwtClass });
 app.register(oauth2Google, { db, jwt: jwtClass });
 

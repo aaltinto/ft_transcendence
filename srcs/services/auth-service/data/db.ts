@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
+import bcrypt from "bcrypt";
 
 const DATA_DIR: string = '/app/data';
 const DB_PATH: string = path.join(DATA_DIR, 'auth.db');
@@ -10,7 +11,7 @@ if (!fs.existsSync(DATA_DIR))
 
 const db = Database(DB_PATH);
 
-function initDB() {
+async function initDB() {
     db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -48,6 +49,24 @@ function initDB() {
       FOREIGN KEY (family_id) REFERENCES jwt_families(family_id) ON DELETE CASCADE
     )
   `);
+
+
+  const adminExists = db.prepare('SELECT 1 FROM users WHERE role = ? LIMIT 1').get('admin');
+  if (!adminExists) {
+    const hashedPassword = await bcrypt.hash("123", 10);
+    db.prepare(`
+      INSERT INTO users (username, email, password, role, is_verified)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(
+      'admin', 
+      'admin@example.com', 
+      hashedPassword,
+      'admin', 
+      1
+    );
+    console.log('Default admin user created: username=admin, password=123');
+  }
+
   console.log("DB created at ", DB_PATH);
 }
 

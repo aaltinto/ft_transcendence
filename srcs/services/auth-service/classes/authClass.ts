@@ -159,7 +159,7 @@ export class authService {
     if (!username) {
       return { success: false, error: "username couldn't read" };
     }
-    const user = (await db
+    const user = ( db
       .prepare("SELECT * FROM users WHERE username = ?")
       .get(username)) as dbProfile;
     if (user) {
