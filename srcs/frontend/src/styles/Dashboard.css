@@ -62,3 +62,180 @@
 .btn:hover { filter: brightness(1.05); }
 
 .logout-danger { background: linear-gradient(90deg, #ef4444, #dc2626); color:#fff; border-radius:12px; padding:12px 16px; font-weight:700; }
+
+/* ================= THEME STYLES ================= */
+
+/* Default Theme (current) */
+body.theme-default,
+body:not(.theme-night):not(.theme-day) {
+  background: #1c1b3a;
+}
+
+body.theme-default .dashboard-layout,
+body:not(.theme-night):not(.theme-day) .dashboard-layout {
+  background:
+    radial-gradient(60% 55% at 20% 0%, rgba(124,58,237,0.25) 0%, transparent 60%),
+    radial-gradient(60% 55% at 90% 10%, rgba(37,99,235,0.20) 0%, transparent 60%),
+    linear-gradient(180deg, #1c1b3a 0%, #0f172a 100%);
+}
+
+/* Night Theme */
+body.theme-night {
+  background: #0c0c14;
+}
+
+body.theme-night .dashboard-layout {
+  background:
+    radial-gradient(60% 55% at 20% 0%, rgba(30,30,50,0.4) 0%, transparent 60%),
+    radial-gradient(60% 55% at 90% 10%, rgba(20,20,35,0.3) 0%, transparent 60%),
+    linear-gradient(180deg, #0c0c14 0%, #020204 100%);
+}
+
+body.theme-night .panel-card,
+body.theme-night .game-card {
+  background: linear-gradient(145deg, rgba(15,15,25,0.8), rgba(10,10,20,0.6));
+  border-color: rgba(255,255,255,0.08);
+}
+
+body.theme-night .main-sidebar {
+  background: linear-gradient(180deg, rgba(15,15,25,0.9) 0%, rgba(10,10,20,0.8) 100%);
+}
+
+body.theme-night nav {
+  background: rgba(10,10,20,0.8);
+}
+
+/* Day Theme */
+body.theme-day {
+  background: #f8fafc;
+}
+
+body.theme-day .dashboard-layout {
+  background:
+    radial-gradient(60% 55% at 20% 0%, rgba(59,130,246,0.15) 0%, transparent 60%),
+    radial-gradient(60% 55% at 90% 10%, rgba(139,92,246,0.12) 0%, transparent 60%),
+    linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+body.theme-day .panel-card,
+body.theme-day .game-card {
+  background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(248,250,252,0.8));
+  border-color: rgba(0,0,0,0.08);
+  color: #1e293b;
+}
+
+body.theme-day .main-sidebar {
+  background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+}
+
+body.theme-day nav {
+  background: rgba(255,255,255,0.8);
+  border-color: rgba(0,0,0,0.08);
+}
+
+body.theme-day .page-title,
+body.theme-day h1, body.theme-day h2, body.theme-day h3,
+body.theme-day .text-white {
+  color: #1e293b !important;
+}
+
+body.theme-day .text-gray-300,
+body.theme-day .text-blue-200 {
+  color: #64748b !important;
+}
+
+body.theme-day .sidebar-btn,
+body.theme-day button {
+  color: #ffffff;
+}
+
+/* ================= BUTTON BACKGROUND FIXES ================= */
+
+/* Ayarlar menüsündeki butonlar */
+#settingsMenu button,
+#languageOptions button,
+#themeOptions button,
+#btn-help,
+#btn-language,
+#btn-theme {
+  background: #9333ea !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(147, 51, 234, 0.3) !important;
+}
+
+#settingsMenu button:hover,
+#languageOptions button:hover,
+#themeOptions button:hover,
+#btn-help:hover,
+#btn-language:hover,
+#btn-theme:hover {
+  background: #7c3aed !important;
+  border-color: rgba(124, 58, 237, 0.4) !important;
+}
+
+/* Mobile menu butonu (üç çizgi) */
+#mobile-menu-btn {
+  background: #9333ea !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(147, 51, 234, 0.3) !important;
+}
+
+#mobile-menu-btn:hover {
+  background: #7c3aed !important;
+  border-color: rgba(124, 58, 237, 0.4) !important;
+}
+
+/* Liderboard toggle butonu (Daha Fazla Göster) */
+#leaderboardToggle {
+  background: #6b7280 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(107, 114, 128, 0.3) !important;
+}
+
+#leaderboardToggle:hover {
+  background: #4b5563 !important;
+  border-color: rgba(75, 85, 99, 0.4) !important;
+}
+
+/* Alt menü butonları için özel stiller */
+#languageOptions button[data-langcode],
+#themeOptions button[data-theme] {
+  font-size: 0.875rem;
+  padding: 8px 12px;
+  margin: 2px 0;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+/* Tema değişikliklerinde buton renklerini koruma */
+body.theme-night #settingsMenu button,
+body.theme-night #languageOptions button,
+body.theme-night #themeOptions button,
+body.theme-night #btn-help,
+body.theme-night #btn-language,
+body.theme-night #btn-theme,
+body.theme-night #mobile-menu-btn {
+  background: #9333ea !important;
+  color: #ffffff !important;
+}
+
+body.theme-night #leaderboardToggle {
+  background: #6b7280 !important;
+  color: #ffffff !important;
+}
+
+body.theme-day #settingsMenu button,
+body.theme-day #languageOptions button,
+body.theme-day #themeOptions button,
+body.theme-day #btn-help,
+body.theme-day #btn-language,
+body.theme-day #btn-theme,
+body.theme-day #mobile-menu-btn {
+  background: #9333ea !important;
+  color: #ffffff !important;
+}
+
+body.theme-day #leaderboardToggle {
+  background: #6b7280 !important;
+  color: #ffffff !important;
+}

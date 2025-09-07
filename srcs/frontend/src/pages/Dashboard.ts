@@ -219,7 +219,14 @@ export function DashboardPage() {
             <div class="leader-item leader-2"><div>🥈 2. ADTOP - 76% <span id="winText2">kazanma</span></div><div class="leader-score">2,156</div></div>
             <div class="leader-item leader-3"><div>🥉 3. ProGamer42 - 72% <span id="winText3">kazanma</span></div><div class="leader-score">1,983</div></div>
           </div>
-          <div class="mt-2" style="text-align:center"><button id="leaderboardToggle" class="btn" style="background:rgba(255,255,255,0.12)" data-lang="showMore">Daha Fazla Göster</button></div>
+          <div id="extendedLeaderboard" class="hidden">
+            <div class="leader-item"><div>🏅 4. GameMaster99 - 68% <span class="win-text">kazanma</span></div><div class="leader-score">1,742</div></div>
+            <div class="leader-item"><div>🏅 5. PingPongPro - 65% <span class="win-text">kazanma</span></div><div class="leader-score">1,634</div></div>
+            <div class="leader-item"><div>🏅 6. SpeedyPlayer - 62% <span class="win-text">kazanma</span></div><div class="leader-score">1,521</div></div>
+            <div class="leader-item"><div>🏅 7. TableTennis - 58% <span class="win-text">kazanma</span></div><div class="leader-score">1,398</div></div>
+            <div class="leader-item"><div>🏅 8. Champion2024 - 55% <span class="win-text">kazanma</span></div><div class="leader-score">1,275</div></div>
+          </div>
+          <div class="mt-2" style="text-align:center"><button id="leaderboardToggle" class="btn" data-lang="showMore">Daha Fazla Göster</button></div>
         </div>
         </main>
     </div>
@@ -310,22 +317,36 @@ export function DashboardPage() {
 
   // Theme change
   window.changeTheme = (theme: string) => {
+    console.log('Changing theme to:', theme);
     const body = document.body;
     body.classList.remove('theme-default', 'theme-night', 'theme-day');
-    if (theme === 'night') body.classList.add('theme-night');
-    else if (theme === 'day') body.classList.add('theme-day');
-    else body.classList.add('theme-default');
+    
+    if (theme === 'night') {
+      body.classList.add('theme-night');
+      localStorage.setItem('theme', 'night');
+    } else if (theme === 'day') {
+      body.classList.add('theme-day');
+      localStorage.setItem('theme', 'day');
+    } else {
+      body.classList.add('theme-default');
+      localStorage.setItem('theme', 'default');
+    }
+    
+    console.log('Theme applied. Body classes:', body.className);
     window.toggleThemeSelector && window.toggleThemeSelector();
-    window.showNotification && window.showNotification('🎨', window.languages![window.currentLanguage!].theme);
+    window.showNotification && window.showNotification('🎨', `Tema "${theme}" olarak değiştirildi`);
   };
-  qsa('#themeOptions button[data-theme]').forEach(btn => btn.addEventListener('click', () => window.changeTheme!(btn.getAttribute('data-theme')!)));
+  qsa('#themeOptions button[data-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const themeValue = btn.getAttribute('data-theme');
+      console.log('Theme button clicked:', themeValue);
+      window.changeTheme!(themeValue!);
+    });
+  });
 
-  // Avatar sync
+  // Avatar click - navigate to profile
   window.changeAvatar = () => {
-    const avatars = ['👤','🎮','🏓','🎯','🚀','⭐','💎','🔥','🎲','🌟'];
-    const a = avatars[Math.floor(Math.random()*avatars.length)];
-    qs('#headerAvatar').textContent = a;
-    window.showNotification && window.showNotification('✨', window.languages![window.currentLanguage!].profile);
+    navigateTo('/profile');
   };
   qs('#headerAvatar').addEventListener('click', () => window.changeAvatar && window.changeAvatar());
 
@@ -333,18 +354,39 @@ export function DashboardPage() {
   let leaderboardExpanded = false;
   window.toggleLeaderboard = () => {
     const ext = document.getElementById('extendedLeaderboard');
-    if (!ext) return;
     const btn = qs('#leaderboardToggle');
+    if (!ext || !btn) return;
+    
     leaderboardExpanded = !leaderboardExpanded;
-    if (leaderboardExpanded) { ext.classList.remove('hidden'); btn.textContent = window.languages![window.currentLanguage!].showLess; }
-    else { ext.classList.add('hidden'); btn.textContent = window.languages![window.currentLanguage!].showMore; }
+    if (leaderboardExpanded) { 
+      ext.classList.remove('hidden'); 
+      btn.textContent = window.languages![window.currentLanguage!].showLess; 
+    } else { 
+      ext.classList.add('hidden'); 
+      btn.textContent = window.languages![window.currentLanguage!].showMore; 
+    }
   };
-  qs('#leaderboardToggle').addEventListener('click', () => window.toggleLeaderboard && window.toggleLeaderboard());
+  
+  // Make sure the button exists before adding event listener
+  const leaderboardToggleBtn = qs('#leaderboardToggle');
+  if (leaderboardToggleBtn) {
+    leaderboardToggleBtn.addEventListener('click', () => window.toggleLeaderboard && window.toggleLeaderboard());
+  }
 
   // Logout
   qs('#logout-btn').addEventListener('click', () => {
     localStorage.removeItem('authToken');
     navigateTo('/login');
+  });
+
+  // Profile button
+  qs('#btn-profile').addEventListener('click', () => {
+    navigateTo('/profile');
+  });
+
+  // Help button
+  qs('#btn-help').addEventListener('click', () => {
+    navigateTo('/help');
   });
 
   // Close panels on outside click
@@ -376,4 +418,15 @@ export function DashboardPage() {
 
   // Initialize
   updateLanguageDisplay();
+  
+  // Load saved theme
+  const savedTheme = localStorage.getItem('theme') || 'default';
+  console.log('Loading saved theme:', savedTheme);
+  if (savedTheme && window.changeTheme) {
+    // Don't show notification on initial load
+    const originalShowNotification = window.showNotification;
+    window.showNotification = undefined;
+    window.changeTheme(savedTheme);
+    window.showNotification = originalShowNotification;
+  }
 }
