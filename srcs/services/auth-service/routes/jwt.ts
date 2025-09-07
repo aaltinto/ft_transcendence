@@ -1,7 +1,6 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { JWT } from "../classes/jwt";
 import fp from "fastify-plugin";
-import cookie from "@fastify/cookie";
 import Database from "better-sqlite3";
 import { randomUUID } from "crypto";
 import { userInfo } from "../classes/authClass";
@@ -29,7 +28,7 @@ function jwtAccess(
     }
   );
 
-  fastify.post(
+  fastify.get(
     "/refresh",
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {

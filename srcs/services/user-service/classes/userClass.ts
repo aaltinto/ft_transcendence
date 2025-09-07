@@ -83,7 +83,7 @@ export class userService {
     return { success: true, error: null };
   }
 
-  userSearch(db: db.Database, searchTerm: string, currentUser: any) {
+  async userSearch(db: db.Database, searchTerm: string, currentUser: any) {
     const minLength = 2;
     const limit = 5;
 
@@ -97,17 +97,17 @@ export class userService {
     }
 
     const trimmedSearchTerm = searchTerm.trim();
-    const searchResults = db
+    const searchResults = await db
       .prepare(
         `
       SELECT id, username, status, last_active, avatar_url
       FROM users 
       WHERE UPPER(username) LIKE UPPER(?) 
-      AND username != UPPER(?)
+      AND UPPER(username) != UPPER(?)
       ORDER BY 
       CASE 
-      WHEN username = UPPER(?) THEN 1
-      WHEN username LIKE UPPER(?) THEN 2
+      WHEN UPPER(username) = UPPER(?) THEN 1
+      WHEN UPPER(username) LIKE UPPER(?) THEN 2
       ELSE 3
       END,
       length(username) ASC,
@@ -122,7 +122,6 @@ export class userService {
         `${trimmedSearchTerm}%`,
         limit
       );
-
       return {
         query: trimmedSearchTerm,
         results: searchResults,

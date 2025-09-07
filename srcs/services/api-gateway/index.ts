@@ -26,7 +26,7 @@ app.addHook('preHandler', async (request, reply) => {
         const result = await gateway.verifyJWT(token);
         if (!result.success) {
             console.log("Token verification failed", result.error);
-            return reply.status(401).send({success: false, error: result.error})
+            return reply.status(result.status).send({success: false, error: result.error})
         }
         if (result.payload) {
             request.headers['x-user-data'] = JSON.stringify(result.payload);
@@ -59,7 +59,8 @@ app.register(proxy, {
 });
 app.register(proxy, {
     upstream: serviceEndpoints.get('static') as string,
-    prefix: '/uploads/',
+    prefix: '/image',
+    rewritePrefix: '/image'
 });
 app.register(proxy, {
     upstream: serviceEndpoints.get('game') as string,

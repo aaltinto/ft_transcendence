@@ -2,12 +2,13 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import Database from "better-sqlite3";
 import bcrypt from "bcrypt";
 import xss from "xss";
-import { authService } from "../classes/authClass.js";
+import { authService, userInfo } from "../classes/authClass.js";
 import fp from "fastify-plugin";
+import { JWT } from "../classes/jwt.js";
 
 async function authPlugin(
   fastify: FastifyInstance,
-  opts: { db: Database.Database }
+  opts: { db: Database.Database; jwt: JWT }
 ): Promise<void> {
   interface RegisterBody {
     username: string;
@@ -116,7 +117,7 @@ async function authPlugin(
 
         if (dbRet.user) {
           const dbUser = dbRet.user;
-          if (dbUser.method === 'google') {
+          if (dbUser.method === "google") {
             console.log("sign in via google");
             return reply
               .status(401)
@@ -129,6 +130,34 @@ async function authPlugin(
             return reply
               .status(401)
               .send({ error: "Username or password invalid" });
+          }
+
+          if (dbUser.role == "admin") {
+            const result = auth.login(
+              opts.db,
+              opts.jwt,
+              reply,
+              dbUser as userInfo
+            );
+            if (result.success && result.access && result.refresh) {
+              reply.setCookie("refreshToken", result.refresh!, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "strict",
+                maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+                path: "/auth/refresh",
+              });
+
+              return reply.status(200).send({
+                success: true,
+                accessToken: result.access!,
+                user: {
+                  id: dbUser.id,
+                  username: dbUser.username,
+                  role: dbUser.role,
+                },
+              });
+            }
           }
 
           const ret = await auth.emailVerificationSend(

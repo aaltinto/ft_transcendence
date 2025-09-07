@@ -136,26 +136,8 @@ export function HelpPage() {
   ];
 
   app.innerHTML = `
-    <div class="fixed inset-0 z-0">
-      <div class="absolute inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900"></div>
-      <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%239fa8da\" fill-opacity=\"0.1\"%3E%3Ccircle cx=\"30\" cy=\"30\" r=\"4\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] animate-pulse"></div>
-      <div class="absolute top-20 left-10 w-20 h-20 bg-blue-500/20 rounded-full animate-float"></div>
-      <div class="absolute top-40 right-20 w-16 h-16 bg-purple-500/20 rounded-lg rotate-45 animate-bounce-slow"></div>
-      <div class="absolute bottom-20 left-1/3 w-12 h-12 bg-pink-500/20 rounded-full animate-float delay-1000"></div>
-    </div>
     
     <div class="relative z-10 min-h-screen">
-      <!-- Header -->
-      <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
-        <div class="flex justify-between items-center">
-          <button id="backBtn" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl transition-all duration-200 flex items-center space-x-2 border border-white/20">
-            <span>←</span>
-            <span>Geri Dön</span>
-          </button>
-          <h1 class="text-2xl font-bold text-white">❓ Yardım & Rehber</h1>
-          <div class="w-24"></div> <!-- Spacer for centering -->
-        </div>
-      </nav>
 
       <!-- Help Content -->
       <div class="container mx-auto px-4 py-8">

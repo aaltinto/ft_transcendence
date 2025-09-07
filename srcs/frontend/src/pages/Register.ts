@@ -1,9 +1,9 @@
 import { navigateTo } from "../router";
-import '../styles/LoginRegister.css'; // <-- ORTAK STİL DOSYAMIZI BURAYA DA IMPORT EDİYORUZ
+import "../styles/LoginRegister.css"; // <-- ORTAK STİL DOSYAMIZI BURAYA DA IMPORT EDİYORUZ
 
 export function RegisterPage() {
-  const app = document.querySelector<HTMLDivElement>('#app')!;
-  
+  const app = document.querySelector<HTMLDivElement>("#app")!;
+
   app.innerHTML = `
     <div class="login-container-modern">
       <h2>Hesap Oluştur</h2>
@@ -31,54 +31,58 @@ export function RegisterPage() {
   `;
 
   // Sayfanın body'sine modern temamızın class'ını ekliyoruz
-  document.body.className = 'modern-body';
+  document.body.className = "modern-body";
 
-  const form = document.getElementById('registerForm') as HTMLFormElement;
-  const messageElement = document.getElementById('message') as HTMLParagraphElement;
+  const form = document.getElementById("registerForm") as HTMLFormElement;
+  const messageElement = document.getElementById(
+    "message"
+  ) as HTMLParagraphElement;
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const username = (document.getElementById('username') as HTMLInputElement).value;
-    const email = (document.getElementById('email') as HTMLInputElement).value;
-    const password = (document.getElementById('password') as HTMLInputElement).value;
-    messageElement.textContent = '';
-    messageElement.className = 'message-area-modern';
+    const username = (document.getElementById("username") as HTMLInputElement)
+      .value;
+    const email = (document.getElementById("email") as HTMLInputElement).value;
+    const password = (document.getElementById("password") as HTMLInputElement)
+      .value;
+    messageElement.textContent = "";
+    messageElement.className = "message-area-modern";
 
     try {
-      const response = await fetch('/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, email, password }),
       });
 
       // Response body'nin boş olup olmadığını kontrol et
       const responseText = await response.text();
       if (!responseText) {
-        throw new Error('Sunucudan boş yanıt alındı.');
+        throw new Error("Sunucudan boş yanıt alındı.");
       }
 
       let data;
       try {
         data = JSON.parse(responseText);
       } catch (parseError) {
-        console.error('JSON parse hatası:', responseText);
-        throw new Error('Sunucudan geçersiz yanıt alındı.');
+        console.error("JSON parse hatası:", responseText);
+        throw new Error("Sunucudan geçersiz yanıt alındı.");
       }
 
       if (!response.ok) {
-        throw new Error(data.error || 'Kayıt işlemi başarısız.');
+        throw new Error(data.error || "Kayıt işlemi başarısız.");
       }
 
-      messageElement.textContent = 'Kayıt başarılı! Lütfen giriş yapın.';
-      messageElement.classList.add('success-message');
-      
-      setTimeout(() => {
-          navigateTo('/login');
-      }, 3000);
+      messageElement.textContent = "Kayıt başarılı! Gelen kodu doğrulayın.";
+      messageElement.classList.add("success-message");
 
+      setTimeout(() => {
+        localStorage.setItem('usernameFor2FA', username);
+        navigateTo("/verify-2fa");
+      }, 3000);
     } catch (error: any) {
       messageElement.textContent = error.message;
-      messageElement.classList.add('error-message');
+      messageElement.classList.add("error-message");
     }
   });
 }

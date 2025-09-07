@@ -15,6 +15,7 @@ services:
       - api-gateway
       # - chat
     networks:
+      - static_network
       - auth_network
       - user_network
       - game_network

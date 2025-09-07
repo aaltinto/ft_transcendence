@@ -1,6 +1,7 @@
 import { navigateTo } from "../router";
 import '../styles/Dashboard.css';
 
+
 declare global {
   interface Window {
     languages?: any;
@@ -124,55 +125,8 @@ export function DashboardPage() {
   }
 
   app.innerHTML = `
-  <div class="fixed inset-0 z-0">
-    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%239fa8da\" fill-opacity=\"0.1\"%3E%3Ccircle cx=\"30\" cy=\"30\" r=\"4\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] animate-pulse"></div>
-    <div class="absolute top-20 left-10 w-20 h-20 bg-blue-500/20 rounded-full animate-float"></div>
-    <div class="absolute top-40 right-20 w-16 h-16 bg-purple-500/20 rounded-lg rotate-45 animate-bounce-slow"></div>
-  </div>
-  <div class="dashboard-layout relative z-10 flex h-screen">
-    <button id="mobile-menu-btn" class="fixed top-4 left-4 z-50 bg-white/10 backdrop-blur-lg text-white p-3 rounded-xl border border-white/20 transition-colors duration-200 hover:bg-white/20">☰</button>
-    <div class="main-sidebar w-80 backdrop-blur-lg border-r border-white/20 p-6 flex flex-col overflow-y-auto">
-      <div class="mb-8 mt-2">
-        <h3 class="text-lg font-bold text-white mb-4 text-center" data-lang="quickActions">Hızlı İşlemler</h3>
-        <div class="space-y-3">
-          <button id="btn-profile" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👤 <span data-lang="profile">Profil</span></button>
-          <button id="btn-friends" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👥 <span data-lang="friends">Arkadaşlar</span></button>
-          <button id="btn-settings" class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-between">
-            <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
-            <span id="settingsArrow">▼</span>
-          </button>
-          <div id="settingsMenu" class="hidden bg-white/5 rounded-xl p-3 border border-white/10 ml-4 space-y-2">
-            <button id="btn-help" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg">❓ <span data-lang="help">Yardım</span></button>
-            <button id="btn-language" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
-              <span>🌐 <span data-lang="languageOptions">Dil Seçenekleri</span></span>
-              <span id="languageArrow">▼</span>
-            </button>
-            <div id="languageOptions" class="bg-white/10 rounded-lg p-2 ml-6 space-y-1 hidden">
-              <button data-langcode="tr" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇹🇷 Türkçe</button>
-              <button data-langcode="en" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇺🇸 English</button>
-            </div>
-            <button id="btn-theme" class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
-              <span>🎨 <span data-lang="theme">Tema</span></span>
-              <span id="themeArrow">▼</span>
-            </button>
-            <div id="themeOptions" class="hidden bg-white/10 rounded-lg p-2 ml-6 space-y-1">
-              <button data-theme="default" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌈 <span data-lang="defaultTheme">Varsayılan</span></button>
-              <button data-theme="night" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌙 <span data-lang="nightTheme">Gece</span></button>
-              <button data-theme="day" class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">☀️ <span data-lang="dayTheme">Gündüz</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="mt-auto">
-        <button id="logout-btn" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-xl">🚪 <span data-lang="logout">Çıkış Yap</span></button>
-      </div>
-    </div>
-    <div class="flex-1 flex flex-col overflow-hidden" id="mainContent">
-      <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
-        <div class="flex justify-end items-center">
-          <div id="headerAvatar" class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer">👤</div>
-        </div>
-        </nav>
+  <div class="dashboard-layout relative z-10 h-screen">
+    <div class="flex flex-col overflow-hidden w-full" id="mainContent">
       <main class="flex-1 overflow-y-auto bg-white/5 backdrop-blur-lg p-4 md:p-8">
         <div class="page-hero">
           <h1 class="page-title animate-fade-in" data-lang="welcomeTitle">🎮 Oyun Merkezine Hoş Geldin!</h1>
@@ -219,13 +173,6 @@ export function DashboardPage() {
             <div class="leader-item leader-2"><div>🥈 2. ADTOP - 76% <span id="winText2">kazanma</span></div><div class="leader-score">2,156</div></div>
             <div class="leader-item leader-3"><div>🥉 3. ProGamer42 - 72% <span id="winText3">kazanma</span></div><div class="leader-score">1,983</div></div>
           </div>
-          <div id="extendedLeaderboard" class="hidden">
-            <div class="leader-item"><div>🏅 4. GameMaster99 - 68% <span class="win-text">kazanma</span></div><div class="leader-score">1,742</div></div>
-            <div class="leader-item"><div>🏅 5. PingPongPro - 65% <span class="win-text">kazanma</span></div><div class="leader-score">1,634</div></div>
-            <div class="leader-item"><div>🏅 6. SpeedyPlayer - 62% <span class="win-text">kazanma</span></div><div class="leader-score">1,521</div></div>
-            <div class="leader-item"><div>🏅 7. TableTennis - 58% <span class="win-text">kazanma</span></div><div class="leader-score">1,398</div></div>
-            <div class="leader-item"><div>🏅 8. Champion2024 - 55% <span class="win-text">kazanma</span></div><div class="leader-score">1,275</div></div>
-          </div>
           <div class="mt-2" style="text-align:center"><button id="leaderboardToggle" class="btn" data-lang="showMore">Daha Fazla Göster</button></div>
         </div>
         </main>
@@ -238,7 +185,7 @@ export function DashboardPage() {
 
   // Helpers
   const qs = (sel: string) => document.querySelector(sel) as HTMLElement;
-  const qsa = (sel: string) => Array.from(document.querySelectorAll(sel)) as HTMLElement[];
+  
 
   // Expose notification util
   window.showNotification = (icon: string, message: string) => {
@@ -249,106 +196,9 @@ export function DashboardPage() {
     setTimeout(() => box.classList.add('hidden'), 3000);
   };
 
-  // Sidebar toggle
-  let sidebarOpen = false;
-  window.toggleSidebar = () => {
-    const sidebar = qs('.main-sidebar');
-    const mainContent = qs('#mainContent');
-    sidebarOpen = !sidebarOpen;
-    if (sidebarOpen) {
-      sidebar.classList.add('sidebar-open');
-      if (window.innerWidth > 768) mainContent.classList.add('content-shifted');
-    } else {
-      sidebar.classList.remove('sidebar-open');
-      mainContent.classList.remove('content-shifted');
-    }
-  };
-  qs('#mobile-menu-btn').addEventListener('click', () => window.toggleSidebar && window.toggleSidebar());
-
-  // Settings menu
-  let settingsMenuExpanded = false;
-  window.toggleSettingsMenu = () => {
-    const menu = qs('#settingsMenu');
-    const arrow = qs('#settingsArrow');
-    settingsMenuExpanded = !settingsMenuExpanded;
-    if (settingsMenuExpanded) { menu.classList.remove('hidden'); arrow.style.transform = 'rotate(180deg)'; }
-    else { menu.classList.add('hidden'); arrow.style.transform = 'rotate(0deg)'; qs('#languageOptions').classList.add('hidden'); qs('#themeOptions').classList.add('hidden'); }
-  };
-  qs('#btn-settings').addEventListener('click', () => window.toggleSettingsMenu && window.toggleSettingsMenu());
-
-  // Language
-  let languageOptionsExpanded = false;
-  window.toggleLanguageSelector = () => {
-    const options = qs('#languageOptions');
-    const arrow = qs('#languageArrow');
-    languageOptionsExpanded = !languageOptionsExpanded;
-    if (languageOptionsExpanded) { options.classList.remove('hidden'); arrow.style.transform = 'rotate(180deg)'; }
-    else { options.classList.add('hidden'); arrow.style.transform = 'rotate(0deg)'; }
-  };
-  qs('#btn-language').addEventListener('click', () => window.toggleLanguageSelector && window.toggleLanguageSelector());
-
-  // Theme
-  let themeOptionsExpanded = false;
-  window.toggleThemeSelector = () => {
-    const options = qs('#themeOptions');
-    const arrow = qs('#themeArrow');
-    themeOptionsExpanded = !themeOptionsExpanded;
-    if (themeOptionsExpanded) { options.classList.remove('hidden'); arrow.style.transform = 'rotate(180deg)'; }
-    else { options.classList.add('hidden'); arrow.style.transform = 'rotate(0deg)'; }
-  };
-  qs('#btn-theme').addEventListener('click', () => window.toggleThemeSelector && window.toggleThemeSelector());
-
-  // Language change
-  function updateLanguageDisplay() {
-    const lang = window.languages![window.currentLanguage!];
-    document.title = lang.title;
-    qsa('[data-lang]').forEach(el => {
-      const key = el.getAttribute('data-lang')!;
-      if (lang[key]) el.textContent = lang[key];
-    });
-  }
-  window.changeLanguage = (code: string) => {
-    window.currentLanguage = code;
-    updateLanguageDisplay();
-    window.showNotification && window.showNotification('🌐', window.languages![code].languageOptions);
-    window.toggleLanguageSelector && window.toggleLanguageSelector();
-  };
-  qsa('#languageOptions button[data-langcode]').forEach(btn => btn.addEventListener('click', () => window.changeLanguage!(btn.getAttribute('data-langcode')!)));
-
-  // Theme change
-  window.changeTheme = (theme: string) => {
-    console.log('Changing theme to:', theme);
-    const body = document.body;
-    body.classList.remove('theme-default', 'theme-night', 'theme-day');
-    
-    if (theme === 'night') {
-      body.classList.add('theme-night');
-      localStorage.setItem('theme', 'night');
-    } else if (theme === 'day') {
-      body.classList.add('theme-day');
-      localStorage.setItem('theme', 'day');
-    } else {
-      body.classList.add('theme-default');
-      localStorage.setItem('theme', 'default');
-    }
-    
-    console.log('Theme applied. Body classes:', body.className);
-    window.toggleThemeSelector && window.toggleThemeSelector();
-    window.showNotification && window.showNotification('🎨', `Tema "${theme}" olarak değiştirildi`);
-  };
-  qsa('#themeOptions button[data-theme]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const themeValue = btn.getAttribute('data-theme');
-      console.log('Theme button clicked:', themeValue);
-      window.changeTheme!(themeValue!);
-    });
-  });
-
-  // Avatar click - navigate to profile
-  window.changeAvatar = () => {
-    navigateTo('/profile');
-  };
-  qs('#headerAvatar').addEventListener('click', () => window.changeAvatar && window.changeAvatar());
+  
+  // User Search Functionality
+  
 
   // Leaderboard toggle
   let leaderboardExpanded = false;
@@ -373,29 +223,7 @@ export function DashboardPage() {
     leaderboardToggleBtn.addEventListener('click', () => window.toggleLeaderboard && window.toggleLeaderboard());
   }
 
-  // Logout
-  qs('#logout-btn').addEventListener('click', () => {
-    localStorage.removeItem('authToken');
-    navigateTo('/login');
-  });
 
-  // Profile button
-  qs('#btn-profile').addEventListener('click', () => {
-    navigateTo('/profile');
-  });
-
-  // Help button
-  qs('#btn-help').addEventListener('click', () => {
-    navigateTo('/help');
-  });
-
-  // Close panels on outside click
-  document.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement;
-    const sidebar = qs('.main-sidebar');
-    const toggleBtn = qs('#mobile-menu-btn');
-    if (!sidebar.contains(t) && !toggleBtn.contains(t) && sidebarOpen) window.toggleSidebar && window.toggleSidebar();
-  });
 
   // Game card click handlers
   qs('#card-start').addEventListener('click', () => {
@@ -416,8 +244,7 @@ export function DashboardPage() {
     console.log('Start game button NOT found!');
   }
 
-  // Initialize
-  updateLanguageDisplay();
+
   
   // Load saved theme
   const savedTheme = localStorage.getItem('theme') || 'default';

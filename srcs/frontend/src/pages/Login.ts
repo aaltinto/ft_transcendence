@@ -1,5 +1,10 @@
 import { navigateTo } from "../router";
 import '../styles/LoginRegister.css';
+import user from "../utils/user";
+import token from "../utils/token";
+
+const User = new user();
+const Token = new token();
 
 export function LoginPage() {
   const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -73,13 +78,15 @@ export function LoginPage() {
       }
       
       if (data.message && data.message.includes("Verification message send")) {
-        sessionStorage.setItem('usernameFor2FA', username);
+        localStorage.setItem('usernameFor2FA', username);
         navigateTo('/verify-2fa');
         return; 
       }
 
-      if (data.token) {
-        localStorage.setItem('authToken', data.token);
+      if (data.accessToken) {
+        User.setUsername(data.user.username);
+        User.setId(data.user.id);
+        Token.setToken(data.accessToken);
         document.body.className = '';
         navigateTo('/');
       }

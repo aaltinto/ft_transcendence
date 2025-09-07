@@ -1,6 +1,7 @@
 import { navigateTo } from "../router";
 import '../styles/Game.css';
 import '../game/gameClient';
+import tokenClass from "../utils/token";
 
 declare global {
   interface Window {
@@ -8,13 +9,16 @@ declare global {
   }
 }
 
-export function GamePage() {
+export async function GamePage() {
+  const Token = new tokenClass();
   // Token kontrolü
-  const token = localStorage.getItem('authToken');
+  const token = Token.getToken();
   if (!token) {
-    // Token yoksa login sayfasına yönlendir
-    window.location.href = '/login';
-    return;
+    const result = await Token.refreshToken();
+    if (!result.success) {
+      window.location.href = '/login';
+      return;
+    }
   }
 
   const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -28,8 +32,8 @@ export function GamePage() {
       <div>Player ID: <span id="playerId">None</span></div>
     </div>
 
-    <!-- Header -->
-    <div class="absolute top-0 left-0 right-0 p-4 z-10">
+    <!-- Header
+    <div class="relative top-0 left-0 right-0 p-4 z-10">
       <div class="flex justify-between items-center max-w-6xl mx-auto">
         <div class="flex items-center space-x-2">
           <span class="text-2xl">🏓</span>
@@ -41,7 +45,7 @@ export function GamePage() {
           <button id="backToDashboard" class="bg-blue-500 hover:bg-blue-600 px-4 py-1 rounded text-sm mt-1 transition-colors">← Dashboard'a Dön</button>
         </div>
       </div>
-    </div>
+    </div>  -->
 
     <div class="container mx-auto px-4 pt-20">          
       <div class="max-w-6xl mx-auto">
