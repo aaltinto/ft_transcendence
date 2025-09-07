@@ -32,6 +32,28 @@ export class GameManager {
         type: 'game_state_update',
         gameState
       });
+
+      // Oyun bittiğinde bağlantıları temizle ve oyun kaydını sil
+      if (gameState.winner) {
+        // Önce bitiş mesajı gönder
+        this.broadcastToGame(gameId, {
+          type: 'game_finished',
+          winner: gameState.winner,
+          message: 'Oyun sona erdi'
+        });
+
+        // Bağlantıların gameId/playerId bilgilerini temizle
+        for (const [, conn] of this.connections) {
+          if (conn.gameId === gameId) {
+            conn.gameId = undefined;
+            conn.playerId = undefined;
+          }
+        }
+
+        // Oyunu sil
+        this.games.delete(gameId);
+        console.log(`Game ${gameId} finished and deleted`);
+      }
     });
     
     return gameId;
@@ -123,20 +145,24 @@ export class GameManager {
       const authResult = await this.authenticateConnection(connectionId, token || 'token');
       if (!authResult.success) {
         // Authentication başarısız, bağlantıyı kapat
-        connection.socket.send(JSON.stringify({
-          type: 'authentication_error',
-          error: authResult.error
-        }));
+        try {
+          connection.socket.send(JSON.stringify({
+            type: 'authentication_error',
+            error: authResult.error
+          }));
+        } catch {}
         connection.socket.close();
         this.connections.delete(connectionId);
         return;
       }
     } else {
       // Token yoksa authentication gerekli mesajı gönder
-      connection.socket.send(JSON.stringify({
-        type: 'authentication_required',
-        error: 'Authentication token required'
-      }));
+      try {
+        connection.socket.send(JSON.stringify({
+          type: 'authentication_required',
+          error: 'Authentication token required'
+        }));
+      } catch {}
       connection.socket.close();
       this.connections.delete(connectionId);
       return;
@@ -144,6 +170,7 @@ export class GameManager {
 
     // Bağlantı kuruldu mesajı
     try {
+      // UPDATED: use underlying ws socket for consistency
       connection.socket.send(JSON.stringify({
         type: 'connection_established',
         connectionId,
@@ -232,7 +259,7 @@ export class GameManager {
   private handleFindGame(connectionId: string) {
     const connection = this.connections.get(connectionId);
     if (!connection) return;
-    
+
     // Check if already in a game
     if (connection.gameId) {
       connection.socket.socket.send(JSON.stringify({

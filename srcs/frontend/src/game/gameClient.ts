@@ -78,8 +78,9 @@ class PongGameClient {
   private multiplayerEffectLoop: number | null;
   private inputLoop: number | null;
   private gameLoop: number | null;
+  private authToken?: string; // NEW: hold provided token
 
-  constructor() {
+  constructor(options?: { token?: string }) {
     this.ws = null;
     this.connectionId = null;
     this.gameId = null;
@@ -102,6 +103,7 @@ class PongGameClient {
     this.gameLoop = null;
     this.ballTrail = [];
     this.gameMode = "menu";
+    this.authToken = options?.token; // NEW: save provided token
 
     this.generateMagicParticles();
     this.initializeControls();
@@ -369,14 +371,32 @@ class PongGameClient {
     this.showModeSelection();
   }
 
+  // NEW: unified token retrieval
+  private getAuthToken(): string | null {
+    try {
+      const win: any = typeof window !== 'undefined' ? window : {};
+      if (this.authToken) return this.authToken;
+      if (win.__authToken) return win.__authToken;
+      const ls =
+        localStorage.getItem("authToken") ||
+        localStorage.getItem("accessToken") ||
+        localStorage.getItem("token");
+      if (ls) return ls;
+      const m = document.cookie.match(/(?:^|;\s*)authToken=([^;]+)/);
+      if (m) return decodeURIComponent(m[1]);
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
   connectWebSocket() {
     // Sadece online modda bağlan
     if (this.gameMode !== "online") {
       return;
     }
 
-    const token = localStorage.getItem("authToken");
-
+    const token = this.getAuthToken(); // unified
     if (!token) {
       console.error("No access token found. Please login first.");
       this.showConnectionStatus("Giriş yapmanız gerekiyor! 🔐", "error");
@@ -384,65 +404,88 @@ class PongGameClient {
     }
 
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const host = window.location.host; // Örn: localhost:8443
-    const wsUrl = `${protocol}//${host}/ws/?token=${encodeURIComponent(token)}`;
+    const host = window.location.host;
 
-    console.log("Connecting to WebSocket with token:", wsUrl);
-    this.updateDebugInfo({ wsStatus: "Connecting..." });
+    // Try without trailing slash first, then with trailing slash
+    const candidates = [
+      `${protocol}//${host}/ws?token=${encodeURIComponent(token)}`,
+      `${protocol}//${host}/ws/?token=${encodeURIComponent(token)}`
+    ];
 
-    this.ws = new WebSocket(wsUrl);
-
-    this.ws.onopen = () => {
-      console.log("WebSocket connected successfully");
-      this.showConnectionStatus("WebSocket bağlandı ✅", "success");
-      this.updateDebugInfo({ wsStatus: "Connected" });
-    };
-
-    this.ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        console.log("WebSocket message received:", data);
-        this.handleWebSocketMessage(data);
-      } catch (error) {
-        console.error("Error parsing WebSocket message:", error);
-      }
-    };
-
-    this.ws.onclose = (event) => {
-      console.log("WebSocket disconnected:", event.code, event.reason);
-
-      // Authentication hatası kontrolü
-      if (event.code === 1008) {
-        // Policy violation (authentication failed)
-        this.showConnectionStatus("Kimlik doğrulama başarısız! 🔐", "error");
-        // Token'ı temizle ve login sayfasına yönlendir
-        localStorage.removeItem("authToken");
-        setTimeout(() => {
-          window.location.href = "/login";
-        }, 2000);
-      } else {
-        this.showConnectionStatus(
-          `Bağlantı kesildi (${event.code}) ❌`,
-          "error"
-        );
+    const tryConnect = (urls: string[]) => {
+      if (!urls.length) {
+        this.showConnectionStatus("WebSocket bağlanamadı ❌", "error");
         this.updateDebugInfo({ wsStatus: "Disconnected" });
-
-        // Sadece online modda yeniden bağlanmayı dene
-        if (event.code !== 1000 && this.gameMode === "online") {
-          setTimeout(() => {
-            console.log("Attempting to reconnect...");
-            this.connectWebSocket();
-          }, 3000);
-        }
+        return;
       }
+
+      const url = urls[0];
+      console.log("Connecting to WebSocket with token:", url);
+      this.updateDebugInfo({ wsStatus: "Connecting..." });
+
+      const ws = new WebSocket(url);
+      let opened = false;
+
+      const attachNormalHandlers = () => {
+        this.ws = ws;
+        this.ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            console.log("WebSocket message received:", data);
+            this.handleWebSocketMessage(data);
+          } catch (error) {
+            console.error("Error parsing WebSocket message:", error);
+          }
+        };
+        this.ws.onclose = (event) => {
+          console.log("WebSocket disconnected:", event.code, event.reason);
+          if (event.code === 1008) {
+            this.showConnectionStatus("Kimlik doğrulama başarısız! 🔐", "error");
+            localStorage.removeItem("authToken");
+            setTimeout(() => (window.location.href = "/login"), 2000);
+          } else {
+            this.showConnectionStatus(`Bağlantı kesildi (${event.code}) ❌`, "error");
+            this.updateDebugInfo({ wsStatus: "Disconnected" });
+            if (event.code !== 1000 && this.gameMode === "online") {
+              setTimeout(() => {
+                console.log("Attempting to reconnect...");
+                this.connectWebSocket();
+              }, 3000);
+            }
+          }
+        };
+        this.ws.onerror = (error) => {
+          console.error("WebSocket error:", error);
+          this.showConnectionStatus("Bağlantı hatası ⚠️", "error");
+          this.updateDebugInfo({ wsStatus: "Error" });
+        };
+      };
+
+      ws.onopen = () => {
+        opened = true;
+        console.log("WebSocket connected successfully");
+        this.showConnectionStatus("WebSocket bağlandı ✅", "success");
+        this.updateDebugInfo({ wsStatus: "Connected" });
+        attachNormalHandlers();
+      };
+
+      ws.onerror = () => {
+        // Let onclose handle fallback if it happens before open
+      };
+
+      ws.onclose = (event) => {
+        if (!opened) {
+          console.warn("WebSocket failed before open, trying fallback path...", event.code, event.reason);
+          tryConnect(urls.slice(1));
+          return;
+        }
+        // after open, normal onclose will be attached
+      };
     };
 
-    this.ws.onerror = (error) => {
-      console.error("WebSocket error:", error);
-      this.showConnectionStatus("Bağlantı hatası ⚠️", "error");
-      this.updateDebugInfo({ wsStatus: "Error" });
-    };
+    tryConnect(candidates);
   }
+
   updateDebugInfo(info: object) {
     if (window.updateDebugInfo) {
       window.updateDebugInfo(info);

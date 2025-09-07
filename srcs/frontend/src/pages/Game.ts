@@ -6,6 +6,7 @@ import tokenClass from "../utils/token";
 declare global {
   interface Window {
     updateDebugInfo?: (info: any) => void;
+    __authToken?: string; // add global token for game clients
   }
 }
 
@@ -151,6 +152,12 @@ export async function GamePage() {
     });
   };
 
+  // After ensuring/refreshing token, set a global and keep a local reference
+  const finalToken = Token.getToken();
+  if (finalToken) {
+    window.__authToken = finalToken;
+  }
+
   // Game.js yüklendikten sonra PongGameClient'ı başlat
   // DOM element'leri oluşturulduktan sonra çalıştır
   let attempts = 0;
@@ -160,7 +167,8 @@ export async function GamePage() {
     
     if (typeof window !== 'undefined' && (window as any).PongGameClient) {
       console.log('PongGameClient bulundu, oyun başlatılıyor...');
-      new (window as any).PongGameClient();
+      // Pass token to client explicitly
+      new (window as any).PongGameClient({ token: window.__authToken });
     } else {
       console.log('PongGameClient henüz yüklenmedi, tekrar deneniyor...');
       // Maksimum 10 deneme yap

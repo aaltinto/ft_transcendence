@@ -1,5 +1,5 @@
 class PongGameClient {
-  constructor() {
+  constructor(opts = {}) {
     this.canvas = document.getElementById('gameCanvas');
     this.ctx = this.canvas.getContext('2d');
     this.gameState = null;
@@ -23,10 +23,15 @@ class PongGameClient {
     this.sparkles = [];
     this.castleBackground = [];
     this.time = 0;
-    
+
+    // NEW: save provided token
+    this._providedToken = opts.token;
+    this._gameEnded = false;     // NEW
+    this._myPlayerId = null;     // NEW
+
     this.generateMagicParticles();
     this.generateCastleBackground();
-    
+
     this.initializeControls();
     this.showModeSelection(); // WebSocket bağlantısı yerine mod seçimi göster
   }
@@ -102,6 +107,8 @@ class PongGameClient {
   startOnlineMode() {
     this.gameMode = 'online';
     this.isMultiplayer = true;
+    this._gameEnded = false;     // NEW
+    this._myPlayerId = null;     // NEW
     
     // Mod seçim ekranını kaldır
     const modeScreen = document.getElementById('modeSelectionScreen');
@@ -145,13 +152,17 @@ class PongGameClient {
       
       // Online modda multiplayer butonu ekle
       if (this.gameMode === 'online') {
-        const multiplayerBtn = document.createElement('button');
-        multiplayerBtn.textContent = '🔍 Rakip Ara';
-        multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
-        multiplayerBtn.addEventListener('click', () => {
-          this.findMultiplayerGame();
-        });
-        controls.appendChild(multiplayerBtn);
+        let multiplayerBtn = document.getElementById('multiplayerBtn');
+        if (!multiplayerBtn) {
+          multiplayerBtn = document.createElement('button');
+          multiplayerBtn.id = 'multiplayerBtn';
+          multiplayerBtn.textContent = '🔍 Rakip Ara';
+          multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
+          multiplayerBtn.addEventListener('click', () => {
+            this.findMultiplayerGame();
+          });
+          controls.appendChild(multiplayerBtn);
+        }
         
         // Online modda gereksiz butonları gizle
         document.getElementById('startBtn').style.display = 'none';
@@ -213,10 +224,6 @@ class PongGameClient {
     
     // WebSocket bağlantısını kes
     if (this.ws) {
-      // Server'a disconnect mesajı gönder
-      if (this.ws.readyState === WebSocket.OPEN) {
-        this.sendWebSocketMessage('disconnect_player');
-      }
       this.ws.close();
       this.ws = null;
     }
@@ -238,6 +245,14 @@ class PongGameClient {
     this.connectionId = null;
     this.gameId = null;
     this.playerId = null;
+    this._gameEnded = false;  // NEW
+    this._myPlayerId = null;  // NEW
+    
+    // Remove multiplayer button if exists
+    const multiplayerBtn = document.getElementById('multiplayerBtn');
+    if (multiplayerBtn) {
+      multiplayerBtn.remove();
+    }
     
     // Back to menu butonunu kaldır
     const backBtn = document.getElementById('backToMenuBtn');
@@ -253,77 +268,118 @@ class PongGameClient {
     this.showModeSelection();
   }
   
+  // NEW: unified token retrieval
+  _getAuthToken() {
+    try {
+      if (this._providedToken) return this._providedToken;
+      if (typeof window !== 'undefined' && window.__authToken) return window.__authToken;
+      const ls =
+        localStorage.getItem('authToken') ||
+        localStorage.getItem('accessToken') ||
+        localStorage.getItem('token');
+      if (ls) return ls;
+      const m = document.cookie.match(/(?:^|;\s*)authToken=([^;]+)/);
+      if (m) return decodeURIComponent(m[1]);
+      return null;
+    } catch {
+      return null;
+    }
+  }
+  
   connectWebSocket() {
     // Sadece online modda bağlan
     if (this.gameMode !== 'online') {
       return;
     }
-    
-    // JWT token'ı localStorage'dan al
-    const token = localStorage.getItem('authToken');
-    
+
+    // JWT token'ı al (UPDATED: use unified getter)
+    const token = this._getAuthToken();
     if (!token) {
       console.error('No access token found. Please login first.');
       this.showConnectionStatus('Giriş yapmanız gerekiyor! 🔐', 'error');
       return;
     }
-    
-    // Nginx üzerinden (HTTPS -> WSS) bağlan
+
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = window.location.host; // Örn: localhost:8443
-    const wsUrl = `${protocol}//${host}/ws/?token=${encodeURIComponent(token)}`;
-    
-    console.log('Connecting to WebSocket with token:', wsUrl);
-    this.updateDebugInfo({ wsStatus: 'Connecting...' });
-    
-    this.ws = new WebSocket(wsUrl);
-    
-    this.ws.onopen = () => {
-      console.log('WebSocket connected successfully');
-      this.showConnectionStatus('WebSocket bağlandı ✅', 'success');
-      this.updateDebugInfo({ wsStatus: 'Connected' });
-    };
-    
-    this.ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        console.log('WebSocket message received:', data);
-        this.handleWebSocketMessage(data);
-      } catch (error) {
-        console.error('Error parsing WebSocket message:', error);
-      }
-    };
-    
-    this.ws.onclose = (event) => {
-      console.log('WebSocket disconnected:', event.code, event.reason);
-      
-      // Authentication hatası kontrolü
-      if (event.code === 1008) { // Policy violation (authentication failed)
-        this.showConnectionStatus('Kimlik doğrulama başarısız! 🔐', 'error');
-        // Token'ı temizle ve login sayfasına yönlendir
-        localStorage.removeItem('authToken');
-        setTimeout(() => {
-          window.location.href = '/login';
-        }, 2000);
-      } else {
-        this.showConnectionStatus(`Bağlantı kesildi (${event.code}) ❌`, 'error');
+    const host = window.location.host;
+
+    // Try without trailing slash first, then with trailing slash
+    const candidates = [
+      `${protocol}//${host}/ws?token=${encodeURIComponent(token)}`,
+      `${protocol}//${host}/ws/?token=${encodeURIComponent(token)}`
+    ];
+
+    // Attempt connection with fallback before any successful open
+    const tryConnect = (urls) => {
+      if (!urls.length) {
+        this.showConnectionStatus('WebSocket bağlanamadı ❌', 'error');
         this.updateDebugInfo({ wsStatus: 'Disconnected' });
-        
-        // Yeniden bağlanmayı dene (sadece normal kapanma değilse)
-        if (event.code !== 1000) {
-          setTimeout(() => {
-            console.log('Attempting to reconnect...');
-            this.connectWebSocket();
-          }, 3000);
-        }
+        return;
       }
+
+      const url = urls[0];
+      console.log('Connecting to WebSocket with token:', url);
+      this.updateDebugInfo({ wsStatus: 'Connecting...' });
+
+      const ws = new WebSocket(url);
+      let opened = false;
+
+      const attachNormalHandlers = () => {
+        // After successful open, use normal handlers
+        this.ws = ws;
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            console.log('WebSocket message received:', data);
+            this.handleWebSocketMessage(data);
+          } catch (error) {
+            console.error('Error parsing WebSocket message:', error);
+          }
+        };
+        ws.onclose = (event) => {
+          console.log('WebSocket disconnected:', event.code, event.reason);
+          this.showConnectionStatus(`Bağlantı kesildi (${event.code}) ❌`, 'error');
+          this.updateDebugInfo({ wsStatus: 'Disconnected' });
+
+          // Sadece online modda yeniden bağlanmayı dene
+          if (event.code !== 1000 && this.gameMode === 'online') {
+            setTimeout(() => {
+              console.log('Attempting to reconnect...');
+              this.connectWebSocket();
+            }, 3000);
+          }
+        };
+        ws.onerror = (error) => {
+          console.error('WebSocket error:', error);
+          this.showConnectionStatus('Bağlantı hatası ⚠️', 'error');
+          this.updateDebugInfo({ wsStatus: 'Error' });
+        };
+      };
+
+      ws.onopen = () => {
+        opened = true;
+        console.log('WebSocket connected successfully');
+        this.showConnectionStatus('WebSocket bağlandı ✅', 'success');
+        this.updateDebugInfo({ wsStatus: 'Connected' });
+        attachNormalHandlers();
+      };
+
+      ws.onerror = () => {
+        // Let onclose handle fallback if it happens before open
+      };
+
+      ws.onclose = (event) => {
+        // If we didn't open yet, try next URL candidate
+        if (!opened) {
+          console.warn('WebSocket failed before open, trying fallback path...', event.code, event.reason);
+          tryConnect(urls.slice(1));
+          return;
+        }
+        // If it was opened and then closed, normal handler will be attached already
+      };
     };
-    
-    this.ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
-      this.showConnectionStatus('Bağlantı hatası ⚠️', 'error');
-      this.updateDebugInfo({ wsStatus: 'Error' });
-    };
+
+    tryConnect(candidates);
   }
   
   updateDebugInfo(info) {
@@ -369,6 +425,8 @@ class PongGameClient {
         this.gameId = data.gameId;
         this.playerId = data.playerId;
         this.isMultiplayer = true;
+        this._gameEnded = false;           // NEW
+        this._myPlayerId = data.playerId;  // NEW snapshot
         this.updateDebugInfo({ 
           gameId: this.gameId, 
           playerId: this.playerId 
@@ -398,7 +456,32 @@ class PongGameClient {
       case 'game_state_update':
         this.updateGameFromServer(data.gameState);
         break;
-        
+
+      case 'game_finished': { // NEW
+        if (this._gameEnded) break; // prevent double handling
+        const myId = this._myPlayerId || this.playerId;
+        const youWon = data.winner === myId;
+        this.showConnectionStatus(
+          youWon ? 'Oyun bitti: Kazandın! 🎉' : 'Oyun bitti: Kaybettin 😢',
+          youWon ? 'success' : 'error'
+        );
+        this._gameEnded = true;
+        // Temizle
+        this.isMultiplayer = false;
+        this.gameId = null;
+        this.playerId = null;
+        if (this.inputLoop) {
+          clearInterval(this.inputLoop);
+          this.inputLoop = null;
+        }
+        if (this.multiplayerEffectLoop) {
+          clearInterval(this.multiplayerEffectLoop);
+          this.multiplayerEffectLoop = null;
+        }
+        this.updateDebugInfo({ gameId: 'None', playerId: 'None' });
+        break;
+      }
+
       case 'player_disconnected':
         this.showConnectionStatus(data.message + ' 😞', 'warning');
         this.isMultiplayer = false;
@@ -418,10 +501,6 @@ class PongGameClient {
         
       case 'join_error':
         this.showConnectionStatus('Oyuna katılamadı: ' + data.error + ' ❌', 'error');
-        break;
-        
-      case 'already_in_game':
-        this.showConnectionStatus(data.message + ' ⚠️', 'warning');
         break;
         
       default:
@@ -472,12 +551,30 @@ class PongGameClient {
       document.getElementById('player2Score').textContent = serverGameState.players[1].score;
     }
     
-    // Kazanan kontrolü
-    if (serverGameState.winner) {
-      const winnerText = serverGameState.winner === this.playerId ? 'Kazandın! 🎉' : 'Kaybettin! 😢';
-      this.showConnectionStatus(winnerText, serverGameState.winner === this.playerId ? 'success' : 'error');
+    // Kazanan kontrolü - handle only once
+    if (serverGameState.winner && !this._gameEnded) { // NEW guard
+      const myId = this._myPlayerId || this.playerId; // NEW snapshot
+      const youWon = serverGameState.winner === myId;
+      this.showConnectionStatus(
+        youWon ? 'Kazandın! 🎉' : 'Kaybettin! 😢',
+        youWon ? 'success' : 'error'
+      );
+      this._gameEnded = true; // NEW
+      // Temizle
+      this.isMultiplayer = false;
+      this.gameId = null;
+      this.playerId = null;
+      if (this.inputLoop) {
+        clearInterval(this.inputLoop);
+        this.inputLoop = null;
+      }
+      if (this.multiplayerEffectLoop) {
+        clearInterval(this.multiplayerEffectLoop);
+        this.multiplayerEffectLoop = null;
+      }
+      this.updateDebugInfo({ gameId: 'None', playerId: 'None' });
     }
-    
+
     // Render et
     this.render();
   }
@@ -627,17 +724,6 @@ class PongGameClient {
   }
   
   findMultiplayerGame() {
-    // Disable button temporarily to prevent multiple clicks
-    const findBtn = document.querySelector('button:contains("Rakip Ara")') || document.getElementById('findGameBtn');
-    if (findBtn) {
-      findBtn.disabled = true;
-      findBtn.textContent = 'Aranıyor...';
-      setTimeout(() => {
-        findBtn.disabled = false;
-        findBtn.textContent = '🔍 Rakip Ara';
-      }, 3000); // Re-enable after 3 seconds
-    }
-    
     console.log('Finding multiplayer game...');
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.sendWebSocketMessage('find_game');
@@ -682,7 +768,7 @@ class PongGameClient {
     if (this.gameMode === 'online') return;
     
     if (!this.gameState.isRunning) return;
-  
+
     // Local game input handling
     if (this.keys['w'] && this.gameState.players[0].paddle.y > 0) {
       this.gameState.players[0].paddle.y -= this.paddleSpeed;
@@ -696,7 +782,7 @@ class PongGameClient {
         this.gameState.players[0].paddle.y = 320;
       }
     }
-  
+
     if (this.keys['arrowup'] && this.gameState.players[1].paddle.y > 0) {
       this.gameState.players[1].paddle.y -= this.paddleSpeed;
       if (this.gameState.players[1].paddle.y < 0) {
