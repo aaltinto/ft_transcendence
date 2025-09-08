@@ -1,6 +1,7 @@
 import { SocketStream } from '@fastify/websocket';
 import { PongGame } from './PongGame.js';
 import { JWTValidator } from '../utils/JWTValidator.js';
+import { TournamentManager, TournamentSize } from './TournamentManager.js';
 
 interface GameConnection {
   socket: SocketStream;
@@ -16,9 +17,39 @@ export class GameManager {
   private connections: Map<string, GameConnection> = new Map();
   private waitingQueue: string[] = [];
   private jwtValidator: JWTValidator;
+  private tournamentManager: TournamentManager; // NEW
 
   constructor() {
     this.jwtValidator = new JWTValidator();
+    // Initialize tournament manager with hooks
+    this.tournamentManager = new TournamentManager({
+      startMatch: async (tournamentId, matchId, a, b) => {
+        // Create a new PongGame and attach mapping for result reporting
+        const gameId = this.createGame();
+        const game = this.games.get(gameId)!;
+        const p1 = game.addPlayer();
+        const p2 = game.addPlayer();
+        // Map involved players to this game via connection records
+        const aConn = this.connections.get(a.connectionId);
+        const bConn = this.connections.get(b.connectionId);
+        if (aConn) { aConn.gameId = gameId; aConn.playerId = p1 ?? undefined; }
+        if (bConn) { bConn.gameId = gameId; bConn.playerId = p2 ?? undefined; }
+        // Inform clients they joined a game
+        aConn?.socket.socket.send(JSON.stringify({ type: 'game_joined', gameId, playerId: p1 }));
+        bConn?.socket.socket.send(JSON.stringify({ type: 'game_joined', gameId, playerId: p2 }));
+        // Start after small delay so clients can be ready
+        setTimeout(() => game.start(), 1000);
+        return { gameId };
+      },
+      broadcastTo: (connectionIds, message) => {
+        for (const id of connectionIds) {
+          const c = this.connections.get(id);
+          if (c && c.socket?.socket?.readyState === 1) {
+            try { c.socket.socket.send(JSON.stringify(message)); } catch {}
+          }
+        }
+      }
+    });
   }
 
   createGame(): string {
@@ -41,6 +72,23 @@ export class GameManager {
           winner: gameState.winner,
           message: 'Oyun sona erdi'
         });
+
+        // NEW: report result to tournament manager BEFORE cleanup
+        try {
+          const winnerPlayerId = gameState.winner;
+          let winnerConnId: string | undefined;
+          for (const [cid, conn] of this.connections) {
+            if (conn.gameId === gameId && conn.playerId === winnerPlayerId) {
+              winnerConnId = cid;
+              break;
+            }
+          }
+          if (winnerConnId) {
+            this.tournamentManager.reportMatchResultByGame(gameId, winnerConnId);
+          }
+        } catch (e) {
+          console.error('Tournament reporting error:', e);
+        }
 
         // Bağlantıların gameId/playerId bilgilerini temizle
         for (const [, conn] of this.connections) {
@@ -126,94 +174,140 @@ export class GameManager {
     return { gameId, playerId };
   }
 
+  // NEW: tournament message handlers
+  private handleTournamentCreate(connectionId: string, size: TournamentSize) {
+    const t = this.tournamentManager.createTournament(size);
+    const conn = this.connections.get(connectionId);
+    conn?.socket.socket.send(JSON.stringify({ type: 'tournament_created', tournamentId: t.id, size: t.size }));
+  }
+
+  private handleTournamentJoin(connectionId: string, payload: any) {
+    const conn = this.connections.get(connectionId);
+    if (!conn) return;
+    const res = this.tournamentManager.joinTournament(payload.tournamentId, { connectionId, userId: conn.userId, username: conn.username });
+    if (!res.ok) {
+      conn.socket.socket.send(JSON.stringify({ type: 'tournament_join_error', error: res.error }));
+      return;
+    }
+    // Send joined + current bracket to player
+    conn.socket.socket.send(JSON.stringify({ type: 'tournament_joined', tournamentId: payload.tournamentId }));
+    const state = this.tournamentManager.getPublicState(payload.tournamentId);
+    if (state) {
+      conn.socket.socket.send(JSON.stringify({ type: 'tournament_state_update', tournamentId: payload.tournamentId, bracket: state }));
+    }
+  }
+
+  private handleTournamentFind(connectionId: string, size: TournamentSize) {
+    const conn = this.connections.get(connectionId);
+    if (!conn) return;
+    try {
+      const t = this.tournamentManager.joinAvailableOrCreate(size, { connectionId, userId: conn.userId, username: conn.username });
+      // Tell requester he joined
+      conn.socket.socket.send(JSON.stringify({ type: 'tournament_joined', tournamentId: t.id }));
+      const state = this.tournamentManager.getPublicState(t.id);
+      if (state) {
+        conn.socket.socket.send(JSON.stringify({ type: 'tournament_state_update', tournamentId: t.id, bracket: state }));
+      }
+    } catch (e: any) {
+      conn.socket.socket.send(JSON.stringify({ type: 'tournament_join_error', error: e?.message || 'Failed to find tournament' }));
+    }
+  }
+
+  private handleTournamentLeave(connectionId: string, payload: any) {
+    const conn = this.connections.get(connectionId);
+    if (!conn) return;
+    const tId = payload?.tournamentId;
+    if (!tId) {
+      conn.socket.socket.send(JSON.stringify({ type: 'tournament_leave_error', error: 'tournamentId required' }));
+      return;
+    }
+    const res = this.tournamentManager.leaveTournament(tId, connectionId);
+    if (!res.ok) {
+      conn.socket.socket.send(JSON.stringify({ type: 'tournament_leave_error', error: res.error }));
+    } else {
+      conn.socket.socket.send(JSON.stringify({ type: 'tournament_left', tournamentId: tId }));
+    }
+  }
+
   getGameState(gameId: string) {
     const game = this.games.get(gameId);
     return game ? game.getGameState() : null;
   }
 
-  async handleConnection(connection: SocketStream, token?: string) {
-    const connectionId = this.generateConnectionId();
-    
-    // Başlangıçta authentication yapılmamış
-    this.connections.set(connectionId, { 
-      socket: connection, 
-      isAuthenticated: false 
-    });
-
-    //Token varsa doğrula
-    if (token || true) {
-      const authResult = await this.authenticateConnection(connectionId, token || 'token');
-      if (!authResult.success) {
-        // Authentication başarısız, bağlantıyı kapat
-        try {
-          connection.socket.send(JSON.stringify({
-            type: 'authentication_error',
-            error: authResult.error
-          }));
-        } catch {}
-        connection.socket.close();
-        this.connections.delete(connectionId);
-        return;
+  private extractTokenFromReq(req: any): string | undefined {
+    try {
+      // Prefer query token
+      const q = req?.query;
+      if (q && (q.token || q.access_token)) return String(q.token || q.access_token);
+      // Try cookies
+      const cookieHeader: string | undefined = req?.headers?.cookie;
+      if (cookieHeader) {
+        const m = cookieHeader.match(/(?:^|;\s*)(authToken|accessToken|token)=([^;]+)/i);
+        if (m) return decodeURIComponent(m[2]);
       }
-    } else {
-      // Token yoksa authentication gerekli mesajı gönder
-      try {
-        connection.socket.send(JSON.stringify({
-          type: 'authentication_required',
-          error: 'Authentication token required'
-        }));
-      } catch {}
+      return undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async handleConnection(connection: SocketStream, reqOrToken?: any) {
+    const connectionId = this.generateConnectionId();
+    this.connections.set(connectionId, { socket: connection, isAuthenticated: false });
+
+    // Resolve token from second arg (string token or FastifyRequest)
+    let token: string | undefined;
+    if (typeof reqOrToken === 'string') {
+      token = reqOrToken;
+    } else if (reqOrToken) {
+      token = this.extractTokenFromReq(reqOrToken);
+    }
+
+    if (!token) {
+      try { connection.socket.send(JSON.stringify({ type: 'authentication_required', error: 'Authentication token required' })); } catch {}
       connection.socket.close();
       this.connections.delete(connectionId);
       return;
     }
 
-    // Bağlantı kuruldu mesajı
+    const authResult = await this.authenticateConnection(connectionId, token);
+    if (!authResult.success) {
+      try { connection.socket.send(JSON.stringify({ type: 'authentication_error', error: authResult.error })); } catch {}
+      connection.socket.close();
+      this.connections.delete(connectionId);
+      return;
+    }
+
     try {
-      // UPDATED: use underlying ws socket for consistency
-      connection.socket.send(JSON.stringify({
-        type: 'connection_established',
-        connectionId,
-        authenticated: true
-      }));
+      connection.socket.send(JSON.stringify({ type: 'connection_established', connectionId, authenticated: true }));
     } catch (error) {
       console.error('Error sending connection established message:', error);
     }
 
-    connection.socket.on('message', (message: Buffer) => {
-      try {
-        const data = JSON.parse(message.toString());
-        this.handleMessage(connectionId, data);
-      } catch (error) {
-        console.error('Invalid message format:', error);
-      }
+    connection.socket.on('message', (message: any) => {
+      try { const data = JSON.parse(message.toString()); this.handleMessage(connectionId, data); } catch (error) { console.error('Invalid message format:', error); }
     });
-
-    connection.socket.on('close', () => {
-      this.handleDisconnection(connectionId);
-    });
-
-    connection.socket.on('error', (error: Error) => {
-      console.error('WebSocket error for connection:', connectionId, error);
-      this.handleDisconnection(connectionId);
-    });
+    connection.socket.on('close', () => { this.handleDisconnection(connectionId); });
+    connection.socket.on('error', (error: Error) => { console.error('WebSocket error for connection:', connectionId, error); this.handleDisconnection(connectionId); });
   }
 
   private async authenticateConnection(connectionId: string, token: string): Promise<{ success: boolean; error?: string }> {
     try {
-      // const validationResult = await this.jwtValidator.validateToken(token);
-      
-      // if (!validationResult.valid || !validationResult.decoded) {
-      //   return { success: false, error: validationResult.error || 'Invalid token' };
-      // }
+      const validationResult: any = await this.jwtValidator.validateToken(token);
+      if (!validationResult?.valid || !validationResult?.decoded) {
+        return { success: false, error: validationResult?.error || 'Invalid token' };
+      }
+      const decoded = validationResult.decoded || {};
+      // Try common claim names
+      const userId = decoded.user?.id || decoded.id || decoded.sub || undefined;
+      const username = decoded.user?.username || decoded.username || decoded.login || decoded.name || (decoded.email ? String(decoded.email).split('@')[0] : undefined) || `user-${connectionId.slice(0,5)}`;
 
       const connection = this.connections.get(connectionId);
       if (connection) {
         connection.isAuthenticated = true;
-        connection.userId = 1;
-        connection.username = 'ali';
+        connection.userId = typeof userId === 'string' ? parseInt(userId, 10) || undefined : userId;
+        connection.username = String(username);
       }
-
       return { success: true };
     } catch (error) {
       console.error('Authentication error:', error);
@@ -250,6 +344,19 @@ export class GameManager {
         break;
       case 'disconnect_player':
         this.handlePlayerDisconnect(connectionId);
+        break;
+      // NEW tournament routes
+      case 'tournament_create':
+        this.handleTournamentCreate(connectionId, (payload.size as TournamentSize) || 4);
+        break;
+      case 'tournament_join':
+        this.handleTournamentJoin(connectionId, payload);
+        break;
+      case 'tournament_find':
+        this.handleTournamentFind(connectionId, (payload.size as TournamentSize) || 4);
+        break;
+      case 'tournament_leave':
+        this.handleTournamentLeave(connectionId, payload);
         break;
       default:
         console.warn('Unknown message type:', type);

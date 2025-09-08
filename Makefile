@@ -8,7 +8,7 @@ up: build-frontend
 
 build-frontend:
 	@echo "Building frontend..."
-	cd srcs/frontend && yarn install && yarn run build && cp game.js dist/
+	cd srcs/frontend && yarn install && yarn run build
 	@echo "Frontend build completed!"
 down:
 	docker compose -f $(COMPOSE_LOCATION) down --remove-orphans

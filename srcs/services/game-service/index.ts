@@ -20,40 +20,26 @@ const gameManager = new GameManager();
 app.register(gameRoutes, { gameManager });
 
 // WebSocket endpoint for real-time game updates with authentication
-app.register(async function (fastify) {
-  fastify.get('/ws/', { websocket: true }, (connection, req) => {
+app.register(async function (fastify: any) {
+  fastify.get('/ws/', { websocket: true }, (connection: any, req: any) => {
     console.log('New WebSocket connection attempt');
-    
-    // Query parameter'dan token'ı al
-    const token = (req.query as any)?.token as string;
-    
-    if (!token) {
-      console.log('No token provided, closing connection');
-      connection.socket.send(JSON.stringify({
-        type: 'authentication_error',
-        error: 'No authentication token provided'
-      }));
-      connection.socket.close();
-      return;
-    }
 
     try {
-      // Token ile bağlantıyı handle et
-      gameManager.handleConnection(connection, token);
+      // Pass the Fastify request; GameManager will extract and validate token
+      gameManager.handleConnection(connection, req);
     } catch (error) {
       console.error('Error handling WebSocket connection:', error);
-      connection.socket.send(JSON.stringify({
-        type: 'connection_error',
-        error: 'Failed to establish connection'
-      }));
+      try {
+        connection.socket.send(JSON.stringify({ type: 'connection_error', error: 'Failed to establish connection' }));
+      } catch {}
       connection.socket.close();
     }
   });
 });
 
 // CORS support for development
-app.register(async function (fastify) {
-  fastify.addHook('onRequest', async (request, reply) => {
+app.register(async function (fastify: any) {
+  fastify.addHook('onRequest', async (request: any, reply: any) => {
     reply.header('Access-Control-Allow-Origin', '*');
     reply.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     reply.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
@@ -66,7 +52,7 @@ const start = async () => {
     console.log('Game service running on port 3004');
   } catch (err) {
     app.log.error(err);
-    process.exit(1);
+    (globalThis as any).process?.exit(1);
   }
 };
 

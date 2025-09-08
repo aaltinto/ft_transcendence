@@ -1,6 +1,6 @@
 import { navigateTo } from "../router";
 import '../styles/Game.css';
-import '../game/gameClient';
+import PongGameClient from "../game/gameClient";
 import tokenClass from "../utils/token";
 
 declare global {
@@ -158,45 +158,15 @@ export async function GamePage() {
     window.__authToken = finalToken;
   }
 
-  // Game.js yüklendikten sonra PongGameClient'ı başlat
-  // DOM element'leri oluşturulduktan sonra çalıştır
-  let attempts = 0;
-  const initGame = () => {
-    console.log('initGame çağrıldı, window.PongGameClient:', (window as any).PongGameClient);
-    console.log('window objesi:', Object.keys(window).filter(key => key.includes('Pong')));
-    
-    if (typeof window !== 'undefined' && (window as any).PongGameClient) {
-      console.log('PongGameClient bulundu, oyun başlatılıyor...');
-      // Pass token to client explicitly
-      new (window as any).PongGameClient({ token: window.__authToken });
-    } else {
-      console.log('PongGameClient henüz yüklenmedi, tekrar deneniyor...');
-      // Maksimum 10 deneme yap
-      if (attempts > 10) {
-        console.error('PongGameClient 10 deneme sonra bulunamadı!');
-        return;
-      }
-      attempts++;
-      setTimeout(initGame, 200);
+  // Instantiate TS client directly
+  try {
+    // Ensure canvas exists before instantiation
+    const canvas = document.getElementById('gameCanvas');
+    if (!canvas) {
+      console.error('gameCanvas not found');
     }
-  };
-  
-  // Game.js dosyasını manuel olarak yükle
-  const loadGameJS = () => {
-    console.log('Game.js manuel olarak yükleniyor...');
-    const script = document.createElement('script');
-    // Cache busting: immutable cache'i delmek için versiyon parametresi ekle
-    script.src = `/game.js?v=${Date.now()}`;
-    script.onload = () => {
-      console.log('Game.js yüklendi, PongGameClient başlatılıyor...');
-      setTimeout(initGame, 100);
-    };
-    script.onerror = () => {
-      console.error('Game.js yüklenemedi!');
-    };
-    document.head.appendChild(script);
-  };
-  
-  // Manuel yükleme
-  loadGameJS();
+    new PongGameClient({ token: window.__authToken });
+  } catch (e) {
+    console.error('PongGameClient init error:', e);
+  }
 }
