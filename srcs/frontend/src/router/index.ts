@@ -7,6 +7,7 @@ import { DashboardPage } from "../pages/Dashboard";
 import { GamePage } from "../pages/Game";
 import { ProfilePage } from "../pages/Profile";
 import { HelpPage } from "../pages/Help";
+import { FriendsPage } from "../pages/Friends";
 import token from "../utils/token";
 import fetchWithAuth from "../utils/fetch";
 import { Navbar } from '../components/Navbar';
@@ -18,6 +19,7 @@ const routes = [
   { path: "/", component: DashboardPage, requiresAuth: true },
   { path: "/game", component: GamePage, requiresAuth: true },
   { path: "/profile", component: ProfilePage, requiresAuth: true },
+  { path: "/friends", component: FriendsPage, requiresAuth: true },
   { path: "/help", component: HelpPage, requiresAuth: true },
   { path: "/login", component: LoginPage, requiresAuth: false },
   { path: "/register", component: RegisterPage, requiresAuth: false },
