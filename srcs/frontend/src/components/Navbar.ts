@@ -1,6 +1,108 @@
 import { navigateTo } from "../router";
 import fetchWithAuth from "../utils/fetch";
 
+export function getNavbar() {
+  return `<nav class="bg-black/20 border-b border-white/10 px-8 py-4">
+  <div class="flex justify-between items-center">
+  <!-- Transcendence Logo - Home Button -->
+  <div id="homeLogoBtn" class="cursor-pointer group">
+  <h1
+  class="text-2xl font-black tracking-wider bg-gradient-to-r from-purple-500 to-blue-600 bg-clip-text text-transparent hover:from-purple-400 hover:to-blue-500 transition-all duration-300 transform hover:scale-105">
+  TRANSCENDENCE
+  </h1>
+  <div
+  class="h-0.5 w-0 group-hover:w-full bg-gradient-to-r from-purple-500 to-blue-600 transition-all duration-300">
+  </div>
+  </div>
+  <div class="flex justify-end items-center">
+  <!-- User Search Component -->
+  <div class="user-search-container relative flex-1 max-w-md right-5">
+  <div class="relative">
+  <input type="text" id="userSearchInput" placeholder="Kullanıcı ara..."
+  class="user-search-input w-full bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl px-4 py-2 pr-10 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+  autocomplete="off">
+  <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+  <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+  </svg>
+  </div>
+  </div>
+  <!-- Search Results Dropdown -->
+  <div id="searchResults"
+  class="search-results-dropdown absolute top-full left-0 right-0 mt-2 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg hidden overflow-hidden">
+  <div id="searchResultsList" class="max-h-64 overflow-y-auto">
+  <!-- Search results will be populated here -->
+  </div>
+  </div>
+  </div>
+  <div class="relative">
+  <div id="headerAvatar"
+  class="avatar-placeholder w-10 h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer transition-all duration-200 hover:border-purple-400">
+  👤</div>
+  <!-- Quick Actions Menu -->
+  <div id="quickActionsMenu"
+  class="absolute top-12 right-0 w-64 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg hidden z-50">
+  <div class="p-4">
+  <h3 class="text-lg font-bold text-white mb-4 text-center" data-lang="quickActions">Hızlı İşlemler</h3>
+  <div class="space-y-3">
+  <button id="btn-profile-header"
+  class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👤
+  <span data-lang="profile">Profil</span></button>
+  <button id="btn-friends-header"
+  class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👥
+  <span data-lang="friends">Arkadaşlar</span></button>
+  <button id="btn-settings-header"
+  class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-between">
+  <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
+  <span id="settingsArrowHeader">▼</span>
+  </button>
+  <div id="settingsMenuHeader"
+  class="hidden bg-white/5 rounded-xl p-3 border border-white/10 ml-4 space-y-2">
+  <button id="btn-help-header"
+  class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg">❓ <span
+  data-lang="help">Yardım</span></button>
+  <button id="btn-language-header"
+  class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
+  <span>🌐 <span data-lang="languageOptions">Dil Seçenekleri</span></span>
+  <span id="languageArrowHeader">▼</span>
+  </button>
+  <div id="languageOptionsHeader" class="bg-white/10 rounded-lg p-2 ml-6 space-y-1 hidden">
+  <button data-langcode="tr"
+  class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇹🇷
+  Türkçe</button>
+  <button data-langcode="en"
+  class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇺🇸
+  English</button>
+  </div>
+  <button id="btn-theme-header"
+  class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
+  <span>🎨 <span data-lang="theme">Tema</span></span>
+  <span id="themeArrowHeader">▼</span>
+  </button>
+  <div id="themeOptionsHeader" class="hidden bg-white/10 rounded-lg p-2 ml-6 space-y-1">
+  <button data-theme="default"
+  class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌈 <span
+  data-lang="defaultTheme">Varsayılan</span></button>
+  <button data-theme="night"
+  class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🌙 <span
+  data-lang="nightTheme">Gece</span></button>
+  <button data-theme="day"
+  class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">☀️ <span
+  data-lang="dayTheme">Gündüz</span></button>
+  </div>
+  </div>
+  <button id="logout-btn-header"
+  class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-xl">🚪 <span
+  data-lang="logout">Çıkış Yap</span></button>
+  </div>
+  </div>
+  </div>
+  </div>
+  </div>
+  </nav>`;
+}
+
 export function Navbar() {
   const qs = (sel: string) => document.querySelector(sel) as HTMLElement;
   const qsa = (sel: string) =>

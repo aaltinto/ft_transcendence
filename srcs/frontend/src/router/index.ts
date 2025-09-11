@@ -10,7 +10,7 @@ import { HelpPage } from "../pages/Help";
 import { FriendsPage } from "../pages/Friends";
 import token from "../utils/token";
 import fetchWithAuth from "../utils/fetch";
-import { Navbar } from '../components/Navbar';
+import { Navbar, getNavbar } from '../components/Navbar';
 
 let isAuthenticated = false;
 
@@ -27,6 +27,7 @@ const routes = [
 ];
 
 const Token = new token();
+const navbar = document.querySelector<HTMLDivElement>("#navbar")!;
 
 export function navigateTo(path: string) {
   if (window.location.pathname === path) {
@@ -39,6 +40,11 @@ export function navigateTo(path: string) {
 async function router() {
   const path = window.location.pathname;
   isAuthenticated = Token.getToken() !== null;
+  if (isAuthenticated) {
+    navbar.innerHTML = getNavbar();
+  } else {
+    navbar.innerHTML = "";
+  }
 
   // Dashboard'un alt yollarını (örn: /chat, /settings) ana rota olarak kabul et
   const basePath = "/" + (path.split("/")[1] || "");
