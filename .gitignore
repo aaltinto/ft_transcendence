@@ -7,3 +7,4 @@ node_modules
 OAuth2.json
 package-lock.json
 dist
+yarn.lock

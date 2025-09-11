@@ -1,6 +1,10 @@
 import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
+  plugins: [
+    tailwindcss(),
+  ],
   server: {
     port: 8443, // Vite'ın kendi çalışma portu
     proxy: {
