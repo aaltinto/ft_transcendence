@@ -46,6 +46,15 @@
   z-index: 1000;
 }
 
+.match-card {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.match-card.my-path {
+  border-color: #7c3aed; /* indigo-600 */
+  box-shadow: 0 0 0 1px rgba(124,58,237,0.6), 0 0 12px rgba(124,58,237,0.5);
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .container {

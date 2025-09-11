@@ -1,0 +1,233 @@
+export type TournamentSize = 4 | 8;
+
+interface TournamentPlayer {
+  connectionId: string;
+  userId?: number;
+  username?: string;
+}
+
+interface MatchNode {
+  id: string;
+  round: number; // 1=QF (for 8), 2=SF, 3=Final (8); for 4: 1=SF, 2=Final
+  players: (TournamentPlayer | null)[]; // [A,B]
+  gameId?: string;
+  winner?: TournamentPlayer | null;
+  nextMatchId?: string; // winner advances to next match (fills nextMatch.players[slot])
+  nextSlot?: 0 | 1;
+}
+
+interface Tournament {
+  id: string;
+  size: TournamentSize;
+  state: 'waiting' | 'running' | 'finished';
+  players: TournamentPlayer[];
+  matches: Record<string, MatchNode>;
+  firstRoundIds: string[];
+  finalMatchId: string;
+}
+
+interface TournamentHooks {
+  startMatch: (tournamentId: string, matchId: string, a: TournamentPlayer, b: TournamentPlayer) => Promise<{ gameId: string }>;
+  broadcastTo: (connectionIds: string[], message: any) => void;
+}
+
+export class TournamentManager {
+  private tournaments: Map<string, Tournament> = new Map();
+  private hooks: TournamentHooks;
+
+  constructor(hooks: TournamentHooks) {
+    this.hooks = hooks;
+  }
+
+  createTournament(size: TournamentSize): Tournament {
+    const id = this.generateId();
+    const t: Tournament = {
+      id,
+      size,
+      state: 'waiting',
+      players: [],
+      ...this.buildBracket(id, size)
+    };
+    this.tournaments.set(id, t);
+    return t;
+  }
+
+  joinTournament(tournamentId: string, player: TournamentPlayer): { ok: boolean; error?: string; tournament?: Tournament } {
+    const t = this.tournaments.get(tournamentId);
+    if (!t) return { ok: false, error: 'Tournament not found' };
+    if (t.state !== 'waiting') return { ok: false, error: 'Tournament already started' };
+    if (t.players.find(p => p.connectionId === player.connectionId)) return { ok: true, tournament: t };
+    if (t.players.length >= t.size) return { ok: false, error: 'Tournament is full' };
+    t.players.push(player);
+    if (t.players.length === t.size) {
+      // seed players and start
+      this.seedAndStart(t);
+    }
+    return { ok: true, tournament: t };
+  }
+
+  leaveTournament(tournamentId: string, connectionId: string) {
+    const t = this.tournaments.get(tournamentId);
+    if (!t || t.state !== 'waiting') return { ok: false, error: 'Cannot leave now' };
+    t.players = t.players.filter(p => p.connectionId !== connectionId);
+    const state = this.getPublicState(tournamentId);
+    if (state) this.hooks.broadcastTo(this.collectAllConnections(t), { type: 'tournament_state_update', tournamentId, bracket: state });
+    return { ok: true };
+  }
+
+  getTournament(tournamentId: string): Tournament | undefined {
+    return this.tournaments.get(tournamentId);
+  }
+
+  getPublicState(tournamentId: string) {
+    const t = this.tournaments.get(tournamentId);
+    if (!t) return null;
+    return {
+      id: t.id,
+      size: t.size,
+      state: t.state,
+      players: t.players.map(p => ({ connectionId: p.connectionId, username: p.username })),
+      matches: Object.values(t.matches).map(m => ({
+        id: m.id,
+        round: m.round,
+        players: m.players.map(p => p ? { connectionId: p.connectionId, username: p.username } : null),
+        winner: m.winner ? { connectionId: m.winner.connectionId, username: m.winner.username } : null,
+        nextMatchId: m.nextMatchId ?? null,
+        nextSlot: typeof m.nextSlot === 'number' ? m.nextSlot : null
+      })),
+      finalMatchId: t.finalMatchId
+    };
+  }
+
+  async reportMatchResultByGame(gameId: string, winnerConnectionId: string) {
+    // find tournament/match containing this gameId
+    for (const t of this.tournaments.values()) {
+      const match = Object.values(t.matches).find(m => m.gameId === gameId);
+      if (match) {
+        const winner = match.players.find(p => p && p.connectionId === winnerConnectionId) || null;
+        match.winner = winner || null;
+        match.gameId = undefined; // game finished
+        // advance winner
+        if (winner && match.nextMatchId != null) {
+          const next = t.matches[match.nextMatchId];
+          if (next) {
+            next.players[match.nextSlot ?? 0] = winner;
+            // if next match now has 2 players and no game yet, start it
+            if (next.players[0] && next.players[1] && !next.gameId) {
+              await this.startMatchInternal(t, next);
+            }
+          }
+        }
+        // if final decided
+        if (match.id === t.finalMatchId && winner) {
+          t.state = 'finished';
+          const allConnIds = this.collectAllConnections(t);
+          this.hooks.broadcastTo(allConnIds, { type: 'tournament_finished', tournamentId: t.id, winner: { connectionId: winner.connectionId, username: winner.username }, bracket: this.getPublicState(t.id) });
+        } else {
+          // broadcast bracket update
+          this.hooks.broadcastTo(this.collectAllConnections(t), { type: 'tournament_state_update', tournamentId: t.id, bracket: this.getPublicState(t.id) });
+        }
+        return;
+      }
+    }
+  }
+
+  private async seedAndStart(t: Tournament) {
+    t.state = 'running';
+    // Fill first round matches sequentially
+    let i = 0;
+    for (const matchId of t.firstRoundIds) {
+      const m = t.matches[matchId];
+      m.players[0] = t.players[i++] || null;
+      m.players[1] = t.players[i++] || null;
+    }
+    // Broadcast started
+    this.hooks.broadcastTo(this.collectAllConnections(t), { type: 'tournament_started', tournamentId: t.id, bracket: this.getPublicState(t.id) });
+    // Start all first round matches that have two players
+    for (const matchId of t.firstRoundIds) {
+      const m = t.matches[matchId];
+      if (m.players[0] && m.players[1]) {
+        await this.startMatchInternal(t, m);
+      }
+    }
+  }
+
+  private async startMatchInternal(t: Tournament, m: MatchNode) {
+    const a = m.players[0]!;
+    const b = m.players[1]!;
+    const { gameId } = await this.hooks.startMatch(t.id, m.id, a, b);
+    m.gameId = gameId;
+    // Notify involved players and update spectators
+    this.hooks.broadcastTo([a.connectionId, b.connectionId], { type: 'tournament_match_assigned', tournamentId: t.id, matchId: m.id, gameId });
+    this.hooks.broadcastTo(this.collectAllConnections(t), { type: 'tournament_state_update', tournamentId: t.id, bracket: this.getPublicState(t.id) });
+  }
+
+  private buildBracket(id: string, size: TournamentSize): { matches: Record<string, MatchNode>; firstRoundIds: string[]; finalMatchId: string } {
+    const matches: Record<string, MatchNode> = {};
+    let firstRoundIds: string[] = [];
+    let finalMatchId = '';
+
+    if (size === 4) {
+      // SF1, SF2, Final
+      const sf1: MatchNode = { id: this.nodeId(id, 'SF1'), round: 1, players: [null, null], nextMatchId: this.nodeId(id, 'F'), nextSlot: 0 };
+      const sf2: MatchNode = { id: this.nodeId(id, 'SF2'), round: 1, players: [null, null], nextMatchId: this.nodeId(id, 'F'), nextSlot: 1 };
+      const f: MatchNode = { id: this.nodeId(id, 'F'), round: 2, players: [null, null] };
+      matches[sf1.id] = sf1; matches[sf2.id] = sf2; matches[f.id] = f;
+      firstRoundIds = [sf1.id, sf2.id];
+      finalMatchId = f.id;
+    } else {
+      // 8: QF1-4, SF1-2, F
+      const qfIds = ['QF1','QF2','QF3','QF4'].map(tag => this.nodeId(id, tag));
+      const sfIds = ['SF1','SF2'].map(tag => this.nodeId(id, tag));
+      const fId = this.nodeId(id, 'F');
+      // create nodes
+      qfIds.forEach(q => matches[q] = { id: q, round: 1, players: [null, null] });
+      matches[sfIds[0]] = { id: sfIds[0], round: 2, players: [null, null] };
+      matches[sfIds[1]] = { id: sfIds[1], round: 2, players: [null, null] };
+      matches[fId] = { id: fId, round: 3, players: [null, null] };
+      // link nexts
+      matches[qfIds[0]].nextMatchId = sfIds[0]; matches[qfIds[0]].nextSlot = 0;
+      matches[qfIds[1]].nextMatchId = sfIds[0]; matches[qfIds[1]].nextSlot = 1;
+      matches[qfIds[2]].nextMatchId = sfIds[1]; matches[qfIds[2]].nextSlot = 0;
+      matches[qfIds[3]].nextMatchId = sfIds[1]; matches[qfIds[3]].nextSlot = 1;
+      matches[sfIds[0]].nextMatchId = fId; matches[sfIds[0]].nextSlot = 0;
+      matches[sfIds[1]].nextMatchId = fId; matches[sfIds[1]].nextSlot = 1;
+      firstRoundIds = qfIds;
+      finalMatchId = fId;
+    }
+    return { matches, firstRoundIds, finalMatchId };
+  }
+
+  private collectAllConnections(t: Tournament): string[] {
+    return Array.from(new Set(t.players.map(p => p.connectionId)));
+  }
+
+  private generateId(): string {
+    return Math.random().toString(36).slice(2, 10);
+  }
+
+  private nodeId(tId: string, tag: string) {
+    return `${tId}-${tag}`;
+  }
+
+  joinAvailableOrCreate(size: TournamentSize, player: TournamentPlayer): Tournament {
+    // find waiting tournament for size
+    let target: Tournament | undefined;
+    for (const t of this.tournaments.values()) {
+      if (t.size === size && t.state === 'waiting' && t.players.length < t.size) { target = t; break; }
+    }
+    if (!target) {
+      target = this.createTournament(size);
+    }
+    const res = this.joinTournament(target.id, player);
+    if (!res.ok || !res.tournament) {
+      throw new Error(res.error || 'Failed to join tournament');
+    }
+    // Broadcast current bracket after join
+    const state = this.getPublicState(target.id);
+    if (state) {
+      this.hooks.broadcastTo(this.collectAllConnections(target), { type: 'tournament_state_update', tournamentId: target.id, bracket: state });
+    }
+    return target;
+  }
+}
