@@ -99,9 +99,19 @@ export async function ProfilePage(
                   <p class="text-sm">${userProfile.id}</p>
                   <p class="text-sm">Katılım: ${formattedCreatedDate}</p>
                 </div>
-                 <button id="editProfileBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
-                  ✏️ Düzenle
-                </button>
+                
+                <!-- Buton Alanı -->
+                <div class="mt-4">
+                  ${User.getUsername() === userProfile.username ? `
+                    <button id="editProfileBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
+                      ✏️ Düzenle
+                    </button>
+                  ` : `
+                    <button id="addFriendBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30">
+                      ➕ Arkadaş Ekle
+                    </button>
+                  `}
+                </div>
               </div>
 
               <div class="space-y-4">
@@ -224,14 +234,15 @@ export async function ProfilePage(
             }" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
           </div>
           <div>
-            <label class="block text-gray-300 text-sm mb-2">E-posta</label>
-            <input id="editEmail" type="email" value="${
-              userProfile.id
-            }" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
+            <label class="block text-gray-300 text-sm mb-2">Şifre</label>
+            <input id="editPassword" type="password" placeholder="Yeni şifre girin" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
           </div>
           <div class="flex space-x-3 pt-4">
             <button id="saveProfileBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl transition-colors duration-200">
               Kaydet
+            </button>
+            <button id="deleteAccountBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200">
+              Hesabı Sil
             </button>
             <button id="cancelEditBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200">
               İptal
@@ -253,20 +264,30 @@ export async function ProfilePage(
     modal.classList.remove("hidden");
   };
 
-  qs("#editProfileBtn").addEventListener("click", () => {
+  qs("#editProfileBtn")?.addEventListener("click", () => {
     window.editProfile && window.editProfile();
+  });
+
+  // Add friend button
+  qs("#addFriendBtn")?.addEventListener("click", () => {
+    // Sadece tasarım - backend bağlantısı yok
+    console.log("Arkadaş ekleme butonuna tıklandı:", userProfile.username);
+    
+    if (window.showNotification) {
+      window.showNotification("✅", `${userProfile.username} arkadaş olarak eklendi!`);
+    }
   });
 
   // Save profile
   window.saveProfile = () => {
     const modal = qs("#editProfileModal");
     const newUsername = (qs("#editUsername") as HTMLInputElement).value;
-    const newEmail = (qs("#editEmail") as HTMLInputElement).value;
+    const newPassword = (qs("#editPassword") as HTMLInputElement).value;
 
     // Burada gerçek uygulamada API çağrısı yapılacak
     console.log("Profil güncellendi:", {
       username: newUsername,
-      email: newEmail,
+      password: newPassword ? "***" : "değiştirilmedi",
     });
 
     modal.classList.add("hidden");
@@ -279,6 +300,19 @@ export async function ProfilePage(
 
   qs("#saveProfileBtn").addEventListener("click", () => {
     window.saveProfile && window.saveProfile();
+  });
+
+  // Delete account button
+  qs("#deleteAccountBtn")?.addEventListener("click", () => {
+    // Sadece tasarım - backend bağlantısı yok
+    const confirmDelete = confirm("Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!");
+    
+    if (confirmDelete) {
+      console.log("Hesap silme onaylandı - sadece frontend demo");
+      if (window.showNotification) {
+        window.showNotification("⚠️", "Hesap silme işlemi (demo) - Backend bağlantısı yok!");
+      }
+    }
   });
 
   // Cancel edit
