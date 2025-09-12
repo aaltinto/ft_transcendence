@@ -232,7 +232,12 @@ export default async function friendRoutes(fastify: FastifyInstance) {
       }
 
       const result = FriendsService.blockUser(userIdNum, friendIdNum);
-      
+      if (result.changes != 1) {
+        return reply.send({
+        success: false,
+        message: "Failed to block user"
+      });
+      } 
       return reply.send({
         success: true,
         message: 'User blocked successfully'
