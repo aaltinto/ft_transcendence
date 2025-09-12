@@ -101,10 +101,13 @@ export async function ProfilePage(
                 </div>
                 
                 <!-- Buton Alanı -->
-                <div class="mt-4">
+                <div class="mt-4 space-y-2">
                   ${User.getUsername() === userProfile.username ? `
                     <button id="editProfileBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
                       ✏️ Düzenle
+                    </button>
+                    <button id="friendsBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-blue-500/30">
+                      👥 Arkadaşlar
                     </button>
                   ` : `
                     <button id="addFriendBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30">
@@ -223,7 +226,7 @@ export async function ProfilePage(
     </div>
 
     <!-- Edit Profile Modal -->
-    <div id="editProfileModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div id="editProfileModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
       <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-md w-full">
         <h3 class="text-xl font-bold text-white mb-6">Profili Düzenle</h3>
         <div class="space-y-4">
@@ -251,6 +254,39 @@ export async function ProfilePage(
         </div>
       </div>
     </div>
+
+    <!-- Friends Modal -->
+    <div id="friendsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+      <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-lg w-full max-h-[80vh] overflow-hidden">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-xl font-bold text-white flex items-center">
+            <span class="text-2xl mr-3">👥</span>
+            Arkadaşlar
+          </h3>
+          <button id="closeFriendsBtn" class="text-gray-400 hover:text-white transition-colors duration-200 text-2xl">
+            ×
+          </button>
+        </div>
+        
+        <div class="overflow-y-auto max-h-[60vh]">
+          <!-- Arkadaş listesi - backend'den gelecek -->
+          <div class="space-y-3 hidden" id="friendsList">
+            <!-- Gerçek arkadaşlar buraya yüklenecek -->
+          </div>
+          
+          <!-- Arkadaş yoksa gösterilecek mesaj -->
+          <div id="noFriendsMessage" class="text-center py-12 text-gray-400">
+            <div class="text-6xl mb-4">👥</div>
+            <p class="text-xl font-medium mb-3 text-white">Henüz arkadaşınız yok</p>
+            <p class="text-sm text-gray-300 mb-4">Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!</p>
+            <div class="flex items-center justify-center space-x-2 text-purple-400">
+              <span class="text-sm">💡</span>
+              <span class="text-sm">İpucu: Profil sayfalarından arkadaş ekleyebilirsiniz</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   `;
 
   // Helper function
@@ -262,6 +298,7 @@ export async function ProfilePage(
   window.editProfile = () => {
     const modal = qs("#editProfileModal");
     modal.classList.remove("hidden");
+    modal.classList.add("flex");
   };
 
   qs("#editProfileBtn")?.addEventListener("click", () => {
@@ -299,6 +336,13 @@ export async function ProfilePage(
       }
     }
   });
+
+  // Friends button
+  qs("#friendsBtn")?.addEventListener("click", () => {
+    const modal = qs("#friendsModal");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  });
   // Save profile
   window.saveProfile = () => {
     const modal = qs("#editProfileModal");
@@ -312,6 +356,7 @@ export async function ProfilePage(
     });
 
     modal.classList.add("hidden");
+    modal.classList.remove("flex");
 
     // Show notification (Dashboard'dan gelen global function)
     if (window.showNotification) {
@@ -338,7 +383,9 @@ export async function ProfilePage(
 
   // Cancel edit
   qs("#cancelEditBtn").addEventListener("click", () => {
-    qs("#editProfileModal").classList.add("hidden");
+    const modal = qs("#editProfileModal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
   });
 
   // Change avatar
@@ -452,14 +499,40 @@ export async function ProfilePage(
   // Modal close on outside click
   qs("#editProfileModal").addEventListener("click", (e) => {
     if (e.target === qs("#editProfileModal")) {
-      qs("#editProfileModal").classList.add("hidden");
+      const modal = qs("#editProfileModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+  });
+
+  // Friends modal close events
+  qs("#closeFriendsBtn")?.addEventListener("click", () => {
+    const modal = qs("#friendsModal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  });
+
+  qs("#friendsModal")?.addEventListener("click", (e) => {
+    if (e.target === qs("#friendsModal")) {
+      const modal = qs("#friendsModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
   });
 
   // ESC key to close modal
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      qs("#editProfileModal").classList.add("hidden");
+      const editModal = qs("#editProfileModal");
+      if (editModal && !editModal.classList.contains("hidden")) {
+        editModal.classList.add("hidden");
+        editModal.classList.remove("flex");
+      }
+      const friendsModal = qs("#friendsModal");
+      if (friendsModal && !friendsModal.classList.contains("hidden")) {
+        friendsModal.classList.add("hidden");
+        friendsModal.classList.remove("flex");
+      }
     }
   });
 }
