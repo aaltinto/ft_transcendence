@@ -2,7 +2,7 @@
 import user from "../utils/user";
 import fetchWithAuth from "../utils/fetch";
 import "../styles/Dashboard.css"; // Mevcut stil dosyasını kullanıyoruz
-
+import  { chatAPI } from '../utils/chatApi.js';
 declare global {
   interface Window {
     editProfile?: () => void;
@@ -269,15 +269,36 @@ export async function ProfilePage(
   });
 
   // Add friend button
-  qs("#addFriendBtn")?.addEventListener("click", () => {
-    // Sadece tasarım - backend bağlantısı yok
+  qs("#addFriendBtn")?.addEventListener("click", async () => {
     console.log("Arkadaş ekleme butonuna tıklandı:", userProfile.username);
     
-    if (window.showNotification) {
-      window.showNotification("✅", `${userProfile.username} arkadaş olarak eklendi!`);
+    try {
+      const result = await chatAPI.sendFriendRequest(userProfile.id);
+      
+      if (result.success) {
+        if (window.showNotification) {
+          window.showNotification("✅", `${userProfile.username} kullanıcısına arkadaşlık isteği gönderildi!`);
+        }
+        
+        const addFriendBtn = qs("#addFriendBtn");
+        if (addFriendBtn) {
+          addFriendBtn.textContent = "📤 İstek Gönderildi";
+          addFriendBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+          addFriendBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+          (addFriendBtn as HTMLButtonElement).disabled = true;
+        }
+      } else {
+        if (window.showNotification) {
+          window.showNotification("❌", result.error || "Arkadaşlık isteği gönderilemedi");
+        }
+      }
+    } catch (error) {
+      console.error("Arkadaş ekleme hatası:", error);
+      if (window.showNotification) {
+        window.showNotification("❌", "Bir hata oluştu");
+      }
     }
   });
-
   // Save profile
   window.saveProfile = () => {
     const modal = qs("#editProfileModal");

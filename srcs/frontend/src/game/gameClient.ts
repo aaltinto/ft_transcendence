@@ -75,9 +75,9 @@ export default class PongGameClient {
   }[] = [];
   private time = 0;
 
-  private multiplayerEffectLoop: number | null;
-  private inputLoop: number | null;
-  private gameLoop: number | null;
+  private multiplayerEffectLoop: NodeJS.Timeout | null;
+  private inputLoop: NodeJS.Timeout | null;
+  private gameLoop: NodeJS.Timeout | null;
   private authToken?: string; // NEW: hold provided token
   private gameEnded: boolean = false;              // NEW: prevent double result
   private myPlayerIdAtMatch: string | null = null; // NEW: snapshot my id for this match

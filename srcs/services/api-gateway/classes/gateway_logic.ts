@@ -14,9 +14,12 @@ export function requiresJWT(url: string) {
   const parts = url.split("/");
   if (parts[1] === "auth" && url !== "/auth/refresh") {
     return false;
-  } else {
+  }
+  // WebSocket connections also need JWT
+  if (url.includes('/chat-ws') || url.includes('/ws/')) {
     return true;
   }
+  return true;
 }
 
 interface JWK {
@@ -123,7 +126,8 @@ export class gatewayClass {
       return token;
     }
 
-    if (request.url.includes('/ws') && request.query) {
+    // WebSocket token from query params (for /ws/ and /chat-ws)
+    if ((request.url.includes('/ws') || request.url.includes('/chat-ws')) && request.query) {
       const rawToken = (request.query as Record<string, any>).token;
       if (rawToken) {
         token = decodeURIComponent(rawToken);

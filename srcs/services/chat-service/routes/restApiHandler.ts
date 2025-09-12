@@ -5,6 +5,20 @@ import { ChatController } from '../classes/ChatController.js';
 
 export function registerRestApiRoutes(app: FastifyInstance, controller: ChatController) {
 
+    // Get user's conversations list
+    app.get('/conversations', async (request: FastifyRequest, reply: FastifyReply) => {
+        const user = request.user as { id: number };
+        
+        try {
+            // This would need to be implemented in chatRepository
+            // For now, return empty array
+            const conversations = await controller.getUserConversations(user.id);
+            reply.send({ success: true, data: conversations });
+        } catch (error) {
+            reply.code(500).send({ error: 'Failed to fetch conversations' });
+        }
+    });
+
     app.get('/messages/:otherUserId', async (request: FastifyRequest, reply: FastifyReply) => {
         const user = request.user as { id: number };
         const { otherUserId } = request.params as { otherUserId: string };

@@ -1,10 +1,10 @@
-import { SocketStream } from '@fastify/websocket';
+import { WebSocket } from 'ws';
 
-const onlineUsers = new Map<number, Set<SocketStream['socket']>>();
+const onlineUsers = new Map<number, Set<WebSocket>>();
 
 export class ConnectionManager {
 
-    public addUserConnection(userId: number, connection: SocketStream['socket']): number {
+    public addUserConnection(userId: number, connection: WebSocket): number {
         let userConnections = onlineUsers.get(userId);
         const previousConnectionCount = userConnections?.size || 0;
 
@@ -17,7 +17,7 @@ export class ConnectionManager {
         return previousConnectionCount;
     }
 
-    public removeUserConnection(userId: number, connection: SocketStream['socket']): number {
+    public removeUserConnection(userId: number, connection: WebSocket): number {
         const userConnections = onlineUsers.get(userId);
         if (userConnections) {
             userConnections.delete(connection);
@@ -32,7 +32,7 @@ export class ConnectionManager {
         return 0;
     }
 
-    public getUserConnections(userId: number): Set<SocketStream['socket']> | undefined {
+    public getUserConnections(userId: number): Set<WebSocket> | undefined {
         return onlineUsers.get(userId);
     }
 

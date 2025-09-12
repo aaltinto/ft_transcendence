@@ -1,5 +1,6 @@
 import { FriendsService } from '../data/db.js';
 import { FastifyReply, FastifyInstance, FastifyRequest } from 'fastify';
+import { publishQueue } from './message.js';
 
 interface UserIdParam {
   userId: string;
@@ -118,6 +119,20 @@ export default async function friendRoutes(fastify: FastifyInstance) {
       const result = FriendsService.sendFriendRequest(userIdNum, friendId);
       
       if (result.changes > 0) {
+        // Publish friend request notification
+        try {
+          await publishQueue('friend_request_sent', {
+            senderId: userIdNum,
+            receiverId: friendId,
+            type: 'friend_request',
+            message: 'You have a new friend request',
+            timestamp: new Date().toISOString()
+          });
+        } catch (error) {
+          console.error('Failed to publish friend request notification:', error);
+          // Don't fail the request if notification fails
+        }
+
         return reply.code(201).send({
           success: true,
           message: 'Friend request sent successfully'
@@ -148,6 +163,19 @@ export default async function friendRoutes(fastify: FastifyInstance) {
       const result = FriendsService.acceptFriendRequest(userIdNum, friendIdNum);
       
       if (result.changes > 0) {
+        // Publish friend request accepted notification
+        try {
+          await publishQueue('friend_request_accepted', {
+            accepterId: userIdNum,
+            requesterId: friendIdNum,
+            type: 'friend_accepted',
+            message: 'Your friend request was accepted',
+            timestamp: new Date().toISOString()
+          });
+        } catch (error) {
+          console.error('Failed to publish friend request accepted notification:', error);
+        }
+
         return reply.send({
           success: true,
           message: 'Friend request accepted'

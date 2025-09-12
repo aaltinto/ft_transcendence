@@ -1,5 +1,6 @@
 import { navigateTo } from "../router";
 import fetchWithAuth from "../utils/fetch";
+import { friendNotifications } from "../utils/friendNotifications.js";
 
 export function getNavbar() {
   return `<nav class="bg-black/20 border-b border-white/10 px-8 py-4">
@@ -50,8 +51,10 @@ export function getNavbar() {
   class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👤
   <span data-lang="profile">Profil</span></button>
   <button id="btn-friends-header"
-  class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👥
-  <span data-lang="friends">Arkadaşlar</span></button>
+  class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 relative">👥
+  <span data-lang="friends">Arkadaşlar</span>
+  <span id="friendRequestsBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
+  </button>
   <button id="btn-settings-header"
   class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-between">
   <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
@@ -108,7 +111,7 @@ export function Navbar() {
   const qsa = (sel: string) =>
     Array.from(document.querySelectorAll(sel)) as HTMLElement[];
   
-  let searchTimeout: number;
+  let searchTimeout: NodeJS.Timeout | undefined;
 
   interface SearchResult {
     id: number;
@@ -519,4 +522,7 @@ export function Navbar() {
 
   // Initialize
   updateLanguageDisplay();
+  
+  // Initialize friend notifications
+  friendNotifications.initialize();
 }

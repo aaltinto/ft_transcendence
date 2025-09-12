@@ -92,22 +92,22 @@ services:
       - auth_network
     restart: unless-stopped
 
-  # # YENİ: Chat servisi tanımı
-  # chat:
-  #   build: services/chat-service/.
-  #   container_name: chat
-  #   env_file:
-  #     - ../.env
-  #   ports:
-  #     - "3005:3005"
-  #   volumes:
-  #     - chat_data:/app/data
-  #   networks:
-  #     - chat_network # Kendi ağı
-  #     - user_network # Diğer servislerle iletişim için
-  #   depends_on:
-  #     - rabbitMQ
-  #   restart: unless-stopped
+  # Chat servisi aktif
+  chat:
+    build: services/chat-service/.
+    container_name: chat
+    env_file:
+      - ../.env
+    ports:
+      - "3005:3005"
+    volumes:
+      - chat_data:/app/data
+    networks:
+      - chat_network # Kendi ağı
+      - user_network # Diğer servislerle iletişim için
+    depends_on:
+      - rabbitMQ
+    restart: unless-stopped
   
   rabbitMQ:
     image: rabbitmq:3-management

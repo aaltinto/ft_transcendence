@@ -1,10 +1,11 @@
-import { SocketStream } from '@fastify/websocket';
+import { WebSocket } from 'ws';
 import {
     IncomingMessage,
     PrivateMessagePayload,
     TypingPayload,
     MessagesReadPayload,
-    GameInvitePayload
+    GameInvitePayload,
+    FileMessagePayload
 } from '../types/index.js';
 import { ChatController } from '../classes/ChatController.js';
 
@@ -12,7 +13,7 @@ import { ChatController } from '../classes/ChatController.js';
 export function handleWebSocketMessage(
     message: string,
     user: { id: number, username: string },
-    connection: SocketStream,
+    socket: any,
     chatController: ChatController
 ) {
     try {
@@ -22,6 +23,9 @@ export function handleWebSocketMessage(
         switch (type) {
             case 'PRIVATE_MESSAGE':
                 chatController.handlePrivateMessage(user.id, payload as PrivateMessagePayload);
+                break;
+            case 'FILE_MESSAGE':
+                chatController.handleFileMessage(user.id, payload as FileMessagePayload);
                 break;
             case 'TYPING_STARTED':
                 chatController.handleTypingEvent(user.id, payload as TypingPayload, true);
@@ -36,10 +40,10 @@ export function handleWebSocketMessage(
                 chatController.handleGameInvite(user.id, payload as GameInvitePayload);
                 break;
             default:
-                connection.socket.send(JSON.stringify({ type: 'ERROR', message: `Unknown command: ${type}` }));
+                socket.send(JSON.stringify({ type: 'ERROR', message: `Unknown command: ${type}` }));
         }
     } catch (error) {
         console.error("Failed to handle WebSocket message:", message, error);
-        connection.socket.send(JSON.stringify({ type: 'ERROR', message: 'Invalid message format' }));
+        socket.send(JSON.stringify({ type: 'ERROR', message: 'Invalid message format' }));
     }
 }

@@ -244,6 +244,25 @@ export function DashboardPage() {
     console.log('Start game button NOT found!');
   }
 
+  // Chat card click handlers
+  qs('#card-chat').addEventListener('click', () => {
+    console.log('Chat card clicked - navigating to /chat');
+    navigateTo('/chat');
+  });
+  
+  // Sohbeti Aç butonuna tıklandığında da chat sayfasına git
+  const openChatBtn = qs('#card-chat').querySelector('.btn-pink');
+  if (openChatBtn) {
+    console.log('Open chat button found and event listener added');
+    openChatBtn.addEventListener('click', (e) => {
+      console.log('Open chat button clicked - navigating to /chat');
+      e.stopPropagation(); // Kart'a tıklama event'ini engelle
+      navigateTo('/chat');
+    });
+  } else {
+    console.log('Open chat button NOT found!');
+  }
+
 
   
   // Load saved theme

@@ -7,19 +7,26 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
 import uploadRoute from './routes/uploads.js';
+import chatUploadRoute from './routes/chatUploads.js';
 
 const app = Fastify();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-app.register(fastifyMultipart);
+app.register(fastifyMultipart, {
+  limits: {
+    fileSize: 3 * 1024 * 1024, // 3MB limit
+    files: 1 // Only one file at a time
+  }
+});
 app.register(fastifyStatic, {
   root: path.join(__dirname, '../uploads'),
   prefix: '/uploads/',
 });
 
 app.register(uploadRoute);
+app.register(chatUploadRoute);
 
 
 const uploadPath = path.join(__dirname, '../uploads');

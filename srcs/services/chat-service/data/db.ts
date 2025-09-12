@@ -39,7 +39,11 @@ function initializeDatabase() {
             conversation_id INTEGER NOT NULL,
             sender_id INTEGER NOT NULL,
             content TEXT NOT NULL,
-            message_type TEXT CHECK(message_type IN ('text', 'file', 'game_invite', 'tournament_notification')) NOT NULL DEFAULT 'text',
+            message_type TEXT CHECK(message_type IN ('text', 'file', 'image', 'document', 'game_invite', 'tournament_notification')) NOT NULL DEFAULT 'text',
+            file_url TEXT DEFAULT NULL,
+            file_name TEXT DEFAULT NULL,
+            file_size INTEGER DEFAULT NULL,
+            file_type TEXT DEFAULT NULL,
             is_read BOOLEAN NOT NULL DEFAULT FALSE,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
