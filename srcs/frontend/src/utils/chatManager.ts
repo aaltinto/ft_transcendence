@@ -4,13 +4,15 @@ import { chatNotifications } from './chatNotifications.js';
 
 export class ChatManager {
   private currentUserId: number | null = null;
-  private currentConversationId: number | null = null;
   private currentRecipientId: number | null = null;
   private conversations: Map<number, Conversation> = new Map();
   private messages: Map<number, ChatMessage[]> = new Map();
   private users: Map<number, User> = new Map();
   private typingTimeout: NodeJS.Timeout | null = null;
+  private eventListeners: Map<string, Function[]> = new Map();
   private isTyping: boolean = false;
+  private unreadCounts: Map<number, number> = new Map();
+  private loadedConversations: Set<number> = new Set(); // Yüklenen konuşmaları takip et
 
   constructor() {
     this.setupEventListeners();
@@ -74,12 +76,31 @@ export class ChatManager {
     }
   }
 
-  // Load message history for a conversation
+  // Load message history for a conversation (only once per conversation)
   async loadMessageHistory(otherUserId: number) {
-    const result = await chatAPI.getMessageHistory(otherUserId);
-    if (result.success && result.data) {
-      this.messages.set(otherUserId, result.data.reverse()); // Reverse to show oldest first
+    // Eğer bu konuşma daha önce yüklendiyse, tekrar yükleme
+    if (this.loadedConversations.has(otherUserId)) {
+      console.log('🔄 ChatManager: Messages already loaded for user:', otherUserId);
       this.notifyMessagesUpdated(otherUserId);
+      return;
+    }
+
+    console.log('🔄 ChatManager: Loading message history for user:', otherUserId);
+    const result = await chatAPI.getMessageHistory(otherUserId);
+    console.log('🔄 ChatManager: API result:', result);
+    
+    if (result.success && result.data) {
+      // Mesajları tarihe göre sırala (en eski önce)
+      const sortedMessages = result.data.sort((a: any, b: any) => 
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      );
+      console.log('🔄 ChatManager: Sorted messages:', sortedMessages.length, 'messages');
+      this.messages.set(otherUserId, sortedMessages);
+      this.loadedConversations.add(otherUserId); // Konuşmayı yüklendi olarak işaretle
+      this.updateUnreadCount(otherUserId);
+      this.notifyMessagesUpdated(otherUserId);
+    } else {
+      console.log('❌ ChatManager: Failed to load messages:', result.error);
     }
   }
 
@@ -102,12 +123,6 @@ export class ChatManager {
     // Load message history
     await this.loadMessageHistory(user.id);
     
-    // Update current conversation
-    const conversation = this.conversations.get(user.id);
-    if (conversation) {
-      this.currentConversationId = conversation.conversation_id;
-    }
-
     this.notifyConversationChanged(user);
   }
 
@@ -124,19 +139,8 @@ export class ChatManager {
     const success = chatClient.sendMessage(this.currentRecipientId, content.trim());
     console.log('ChatClient.sendMessage result:', success);
     
-    if (success) {
-      // Add message to local cache (will be updated when we receive confirmation)
-      const localMessage: ChatMessage = {
-        id: Date.now(), // Temporary ID
-        sender_id: this.currentUserId!,
-        content: content.trim(),
-        message_type: 'text',
-        is_read: false,
-        created_at: new Date().toISOString()
-      };
-      
-      this.addMessageToCache(this.currentRecipientId, localMessage);
-    }
+    // Mesaj WebSocket üzerinden geri gelecek ve veritabanına kaydedilecek
+    // Bu sayede gerçek mesaj zamanı ve ID'si ile eklenir
     
     return success;
   }
@@ -215,12 +219,6 @@ export class ChatManager {
     }
   }
 
-  // Mark messages as read
-  markMessagesAsRead() {
-    if (!this.currentConversationId || !this.currentUserId) return;
-    
-    chatClient.markMessagesAsRead(this.currentConversationId, this.currentUserId);
-  }
 
   // Event handlers
   private handleNewMessage(data: any) {
@@ -233,13 +231,20 @@ export class ChatManager {
       created_at: data.created_at
     };
 
+    // Mesajı conversation'a ekle
     this.addMessageToCache(data.senderId, message);
+    
+    // Emit newMessage event for UI
+    this.emit('newMessage', message);
     
     // Show notification if message is from someone else
     if (data.senderId !== this.currentUserId) {
       const sender = this.users.get(data.senderId);
       const senderName = sender?.username || `User ${data.senderId}`;
       chatNotifications.notifyNewMessage(senderName, data.content);
+      
+      // Okunmamış mesaj sayısını güncelle
+      this.updateUnreadCount(data.senderId);
     }
   }
 
@@ -257,6 +262,7 @@ export class ChatManager {
       created_at: data.created_at
     };
 
+    // Mesajı conversation'a ekle
     this.addMessageToCache(data.senderId, message);
     
     // Show notification
@@ -268,48 +274,136 @@ export class ChatManager {
   }
 
   private handleTypingStarted(data: any) {
+    this.emit('typingStarted', data);
     if (data.senderId === this.currentRecipientId) {
       this.notifyTypingChanged(data.senderId, true);
     }
   }
 
   private handleTypingStopped(data: any) {
+    this.emit('typingStopped', data);
     if (data.senderId === this.currentRecipientId) {
       this.notifyTypingChanged(data.senderId, false);
     }
   }
 
   // Helper methods
-  private addMessageToCache(userId: number, message: ChatMessage) {
-    const messages = this.messages.get(userId) || [];
+  private addMessageToCache(_userId: number, message: ChatMessage) {
+    // Mesajın conversation partner'ını bul
+    // Eğer mesaj kendimizden geliyorsa, currentRecipientId kullan
+    // Eğer mesaj başkasından geliyorsa, sender_id kullan
+    const conversationPartnerId = message.sender_id === this.currentUserId ? this.currentRecipientId : message.sender_id;
+    
+    if (!conversationPartnerId) {
+      console.error('No conversation partner ID found for message:', message);
+      return;
+    }
+    
+    const messages = this.messages.get(conversationPartnerId) || [];
+    
+    // Mesajı ekle
     messages.push(message);
-    this.messages.set(userId, messages);
-    this.notifyMessagesUpdated(userId);
+    
+    // Tüm mesajları tarihe göre sırala (en eski önce)
+    messages.sort((a, b) => 
+      new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+    );
+    
+    this.messages.set(conversationPartnerId, messages);
+    this.notifyMessagesUpdated(conversationPartnerId);
+  }
+
+  // Yeni mesajı veritabanına kaydet
+  async saveMessageToDatabase(message: ChatMessage): Promise<boolean> {
+    try {
+      console.log('💾 Saving message to database:', message);
+      // Bu metod chat-service'te zaten mevcut
+      // WebSocket üzerinden gelen mesajlar otomatik olarak kaydediliyor
+      return true;
+    } catch (error) {
+      console.error('Failed to save message to database:', error);
+      return false;
+    }
+  }
+
+  // Event emitter methods
+  on(event: string, callback: Function) {
+    if (!this.eventListeners.has(event)) {
+      this.eventListeners.set(event, []);
+    }
+    this.eventListeners.get(event)!.push(callback);
+  }
+
+  off(event: string, callback: Function) {
+    const listeners = this.eventListeners.get(event);
+    if (listeners) {
+      const index = listeners.indexOf(callback);
+      if (index > -1) {
+        listeners.splice(index, 1);
+      }
+    }
+  }
+
+  private emit(event: string, data?: any) {
+    const listeners = this.eventListeners.get(event);
+    if (listeners) {
+      listeners.forEach(callback => callback(data));
+    }
   }
 
   // Notification methods for UI updates
   private notifyConversationsUpdated() {
+    this.emit('conversationsUpdated');
     window.dispatchEvent(new CustomEvent('chat:conversationsUpdated', {
       detail: Array.from(this.conversations.values())
     }));
   }
 
   private notifyMessagesUpdated(userId: number) {
+    this.emit('messagesUpdated', { userId, messages: this.messages.get(userId) || [] });
     window.dispatchEvent(new CustomEvent('chat:messagesUpdated', {
       detail: { userId, messages: this.messages.get(userId) || [] }
     }));
   }
 
   private notifyConversationChanged(user: User) {
+    this.emit('conversationChanged', { user, messages: this.messages.get(user.id) || [] });
     window.dispatchEvent(new CustomEvent('chat:conversationChanged', {
       detail: { user, messages: this.messages.get(user.id) || [] }
     }));
   }
 
   private notifyTypingChanged(userId: number, isTyping: boolean) {
+    this.emit('typingChanged', { userId, isTyping });
     window.dispatchEvent(new CustomEvent('chat:typingChanged', {
       detail: { userId, isTyping }
     }));
+  }
+
+  // Unread count methods
+  private updateUnreadCount(userId: number) {
+    const messages = this.messages.get(userId) || [];
+    const unreadCount = messages.filter(msg => 
+      msg.sender_id !== this.currentUserId && !msg.is_read
+    ).length;
+    
+    this.unreadCounts.set(userId, unreadCount);
+    this.emit('unreadCountUpdated', { userId, count: unreadCount });
+  }
+
+  getUnreadCount(userId: number): number {
+    return this.unreadCounts.get(userId) || 0;
+  }
+
+  markMessagesAsRead(userId: number) {
+    const messages = this.messages.get(userId) || [];
+    messages.forEach(msg => {
+      if (msg.sender_id !== this.currentUserId) {
+        msg.is_read = true;
+      }
+    });
+    this.messages.set(userId, messages);
+    this.updateUnreadCount(userId);
   }
 
   // Getters

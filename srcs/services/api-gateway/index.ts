@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import dotenv from 'dotenv';
 import proxy from '@fastify/http-proxy';
 import cookie from '@fastify/cookie'
+import cors from '@fastify/cors';
 import { serviceEndpoints, gatewayClass, requiresJWT } from './classes/gateway_logic.js';
 import rate_limit from '@fastify/rate-limit';
 
@@ -12,6 +13,11 @@ const gateway = new gatewayClass()
 
 app.register(cookie, {
     secret: process.env.COOKIE_SECRET
+})
+
+app.register(cors, {
+    origin: true,
+    credentials: true
 })
 
 app.addHook('preHandler', async (request, reply) => {
@@ -77,7 +83,7 @@ app.register(proxy, {
 app.register(proxy, {
     upstream: serviceEndpoints.get('chat') as string,
     prefix: '/chat-api',
-    rewritePrefix: '',
+    rewritePrefix: '/',
 });
 
 app.register(proxy, {

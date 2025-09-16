@@ -57,7 +57,7 @@ export function saveMessage(
     return { id: messageId, created_at: savedMessage.created_at };
 }
 
-export function getMessagesForConversation(conversationId: number, limit: number = 50, offset: number = 0) {
+export function getMessagesForConversation(conversationId: number, limit: number = 10000, offset: number = 0) {
     const query = `
         SELECT id, sender_id, content, message_type, is_read, created_at,
                file_url, file_name, file_size, file_type
@@ -110,4 +110,108 @@ export function getUserConversations(userId: number) {
         ORDER BY last_message_time DESC
     `;
     return db.prepare(query).all(userId, userId, userId);
+}
+
+// ============ EMOJI REACTIONS ============
+
+export function addReaction(messageId: number, userId: number, emoji: string) {
+    const stmt = db.prepare(`
+        INSERT OR REPLACE INTO message_reactions (message_id, user_id, emoji)
+        VALUES (?, ?, ?)
+    `);
+    return stmt.run(messageId, userId, emoji);
+}
+
+export function removeReaction(messageId: number, userId: number, emoji: string) {
+    const stmt = db.prepare(`
+        DELETE FROM message_reactions 
+        WHERE message_id = ? AND user_id = ? AND emoji = ?
+    `);
+    return stmt.run(messageId, userId, emoji);
+}
+
+export function getMessageReactions(messageId: number) {
+    const stmt = db.prepare(`
+        SELECT emoji, COUNT(*) as count, GROUP_CONCAT(user_id) as user_ids
+        FROM message_reactions 
+        WHERE message_id = ?
+        GROUP BY emoji
+    `);
+    return stmt.all(messageId);
+}
+
+export function getUserReactions(messageId: number, userId: number) {
+    const stmt = db.prepare(`
+        SELECT emoji FROM message_reactions 
+        WHERE message_id = ? AND user_id = ?
+    `);
+    return stmt.all(messageId, userId);
+}
+
+// ============ STICKERS ============
+
+export function getStickerCategories() {
+    const stmt = db.prepare(`
+        SELECT * FROM sticker_categories 
+        ORDER BY display_name
+    `);
+    return stmt.all();
+}
+
+export function getStickersByCategory(categoryId: number) {
+    const stmt = db.prepare(`
+        SELECT * FROM stickers 
+        WHERE category_id = ?
+        ORDER BY name
+    `);
+    return stmt.all(categoryId);
+}
+
+export function getAllStickers() {
+    const stmt = db.prepare(`
+        SELECT s.*, sc.name as category_name, sc.display_name as category_display_name
+        FROM stickers s
+        JOIN sticker_categories sc ON s.category_id = sc.id
+        ORDER BY sc.display_name, s.name
+    `);
+    return stmt.all();
+}
+
+export function addStickerCategory(name: string, displayName: string, icon: string) {
+    const stmt = db.prepare(`
+        INSERT INTO sticker_categories (name, display_name, icon)
+        VALUES (?, ?, ?)
+    `);
+    return stmt.run(name, displayName, icon);
+}
+
+export function addSticker(categoryId: number, name: string, url: string, width: number = 128, height: number = 128) {
+    const stmt = db.prepare(`
+        INSERT INTO stickers (category_id, name, url, width, height)
+        VALUES (?, ?, ?, ?, ?)
+    `);
+    return stmt.run(categoryId, name, url, width, height);
+}
+
+// ============ ADDITIONAL HELPER FUNCTIONS ============
+
+export function getMessageById(messageId: number) {
+    const stmt = db.prepare(`
+        SELECT * FROM messages WHERE id = ?
+    `);
+    return stmt.get(messageId);
+}
+
+export function getConversationById(conversationId: number) {
+    const stmt = db.prepare(`
+        SELECT * FROM conversations WHERE id = ?
+    `);
+    return stmt.get(conversationId);
+}
+
+export function getConversationParticipants(conversationId: number) {
+    const stmt = db.prepare(`
+        SELECT user_id FROM participants WHERE conversation_id = ?
+    `);
+    return stmt.all(conversationId);
 }

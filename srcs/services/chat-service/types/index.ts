@@ -3,7 +3,6 @@ export interface IncomingMessage {
     payload: any;
 }
 
-
 export interface OutgoingMessage {
     type: 'NEW_PRIVATE_MESSAGE' | 'NEW_FILE_MESSAGE' | 'TYPING_STARTED' | 'TYPING_STOPPED' | 'ERROR' | 'WELCOME' | 'GAME_INVITE_RECEIVED' | 'NOTIFICATION';
     payload: any;

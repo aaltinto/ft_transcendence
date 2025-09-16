@@ -347,6 +347,8 @@ export function FriendsPage() {
         const friends = await response.json();
         displayFriends(friends);
         updateFriendStats(friends);
+        // Update online status for each friend
+        await updateFriendsOnlineStatus(friends);
       }
     } catch (error) {
       console.error('Error loading friends:', error);
@@ -399,6 +401,34 @@ export function FriendsPage() {
         </div>
       </div>
     `).join('');
+  }
+
+  async function updateFriendsOnlineStatus(friends: any[]) {
+    try {
+      // Tüm arkadaşlar için online durumunu kontrol et
+      const onlineStatusPromises = friends.map(async (friend: any) => {
+        try {
+          const response = await fetchWithAuth(`/user/profile/${friend.id}/status`);
+          if (response.ok) {
+            const statusData = await response.json();
+            friend.status = statusData.isOnline ? 'online' : 'offline';
+          } else {
+            friend.status = 'offline'; // Varsayılan olarak offline
+          }
+        } catch (error) {
+          console.error(`Failed to get online status for user ${friend.id}:`, error);
+          friend.status = 'offline';
+        }
+      });
+      
+      await Promise.all(onlineStatusPromises);
+      
+      // Status güncellendikten sonra arkadaşları yeniden göster
+      displayFriends(friends);
+      updateFriendStats(friends);
+    } catch (error) {
+      console.error('Failed to update friends online status:', error);
+    }
   }
 
   function updateFriendStats(friends: any[]) {

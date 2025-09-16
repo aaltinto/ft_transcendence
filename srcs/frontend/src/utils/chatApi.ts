@@ -28,18 +28,31 @@ export class ChatAPI {
   // Get conversation history with another user
   async getMessageHistory(otherUserId: number): Promise<{ success: boolean; data?: ChatMessage[]; error?: string }> {
     try {
-      const response = await fetchWithAuth(`${this.baseUrl}/messages/${otherUserId}`);
+      const url = `${this.baseUrl}/messages/${otherUserId}`;
+      console.log('🔗 ChatAPI: Making request to:', url);
+      
+      const response = await fetchWithAuth(url);
+      console.log('🔗 ChatAPI: Response status:', response.status);
+      console.log('🔗 ChatAPI: Response headers:', response.headers);
       
       if (!response.ok) {
         const error = await response.json();
+        console.log('🔗 ChatAPI: Error response:', error);
         return { success: false, error: error.error || 'Failed to fetch messages' };
       }
 
       const messages = await response.json();
+      console.log('🔗 ChatAPI: Success response:', messages);
       return { success: true, data: Array.isArray(messages) ? messages : [] };
     } catch (error) {
       console.error('Failed to fetch message history:', error);
-      return { success: false, error: 'Network error' };
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('Error details:', {
+        name: error instanceof Error ? error.name : 'Unknown',
+        message: errorMessage,
+        stack: error instanceof Error ? error.stack : undefined
+      });
+      return { success: false, error: `Network error: ${errorMessage}` };
     }
   }
 
@@ -186,6 +199,19 @@ export class ChatAPI {
       
       if (!response.ok) {
         const error = await response.json();
+        
+        // 409 Conflict durumunda spesifik mesajlar
+        if (response.status === 409) {
+          const status = error.status;
+          if (status === 'pending') {
+            return { success: false, error: 'Zaten bu kullanıcıya arkadaşlık isteği gönderilmiş' };
+          } else if (status === 'accepted') {
+            return { success: false, error: 'Bu kullanıcı zaten arkadaşınız' };
+          } else if (status === 'blocked') {
+            return { success: false, error: 'Bu kullanıcı tarafından engellenmişsiniz' };
+          }
+        }
+        
         return { success: false, error: error.error || 'Failed to send friend request' };
       }
 
@@ -285,6 +311,26 @@ export class ChatAPI {
     }
   }
 
+  async checkIfBlocked(blockedUserId: number): Promise<{ success: boolean; data?: { isBlocked: boolean }; error?: string }> {
+    try {
+      const userId = this.getCurrentUserId();
+      if (!userId) return { success: false, error: 'User not authenticated' };
+
+      const response = await fetchWithAuth(`${this.userBaseUrl}/profile/${userId}/blocked/${blockedUserId}`);
+      
+      if (!response.ok) {
+        const error = await response.json();
+        return { success: false, error: error.error || 'Failed to check block status' };
+      }
+
+      const result = await response.json();
+      return { success: true, data: result.data };
+    } catch (error) {
+      console.error('Failed to check block status:', error);
+      return { success: false, error: 'Network error' };
+    }
+  }
+
   async getFriends(): Promise<{ success: boolean; data?: any[]; error?: string }> {
     try {
       const userId = this.getCurrentUserId();
@@ -321,6 +367,24 @@ export class ChatAPI {
       return { success: true, data: result.data || [] };
     } catch (error) {
       console.error('Failed to get friend requests:', error);
+      return { success: false, error: 'Network error' };
+    }
+  }
+
+  // Get user online status
+  async getUserOnlineStatus(userId: number): Promise<{ success: boolean; data?: { isOnline: boolean }; error?: string }> {
+    try {
+      const response = await fetchWithAuth(`${this.userBaseUrl}/profile/${userId}/status`);
+      
+      if (!response.ok) {
+        const error = await response.json();
+        return { success: false, error: error.error || 'Failed to get user status' };
+      }
+
+      const result = await response.json();
+      return { success: true, data: { isOnline: result.isOnline || false } };
+    } catch (error) {
+      console.error('Failed to get user online status:', error);
       return { success: false, error: 'Network error' };
     }
   }

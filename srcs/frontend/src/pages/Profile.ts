@@ -3,6 +3,8 @@ import user from "../utils/user";
 import fetchWithAuth from "../utils/fetch";
 import "../styles/Dashboard.css"; // Mevcut stil dosyasını kullanıyoruz
 import  { chatAPI } from '../utils/chatApi.js';
+
+const qs = (selector: string) => document.querySelector(selector);
 declare global {
   interface Window {
     editProfile?: () => void;
@@ -307,12 +309,15 @@ export async function ProfilePage(
 
   // Add friend button
   qs("#addFriendBtn")?.addEventListener("click", async () => {
-    console.log("Arkadaş ekleme butonuna tıklandı:", userProfile.username);
+    console.log("📤 Arkadaş ekleme butonuna tıklandı:", userProfile.username, "ID:", userProfile.id);
     
     try {
+      console.log("🔄 Sending friend request...");
       const result = await chatAPI.sendFriendRequest(userProfile.id);
+      console.log("📊 Friend request result:", result);
       
       if (result.success) {
+        console.log("✅ Friend request sent successfully");
         if (window.showNotification) {
           window.showNotification("✅", `${userProfile.username} kullanıcısına arkadaşlık isteği gönderildi!`);
         }
@@ -325,6 +330,7 @@ export async function ProfilePage(
           (addFriendBtn as HTMLButtonElement).disabled = true;
         }
       } else {
+        console.log("❌ Friend request failed:", result.error);
         if (window.showNotification) {
           window.showNotification("❌", result.error || "Arkadaşlık isteği gönderilemedi");
         }
@@ -535,4 +541,52 @@ export async function ProfilePage(
       }
     }
   });
+
+  // Check friendship status for other users
+  if (User.getUsername() !== userProfile.username) {
+    await checkFriendshipStatus(userProfile.id);
+  }
+}
+
+async function checkFriendshipStatus(friendId: number) {
+  try {
+    const result = await chatAPI.getFriendshipStatus(friendId);
+    const addFriendBtn = qs("#addFriendBtn");
+    
+    if (addFriendBtn && result.success) {
+      const status = result.data?.status;
+      
+      switch (status) {
+        case 'pending':
+          addFriendBtn.textContent = "📤 İstek Gönderildi";
+          addFriendBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+          addFriendBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+          (addFriendBtn as HTMLButtonElement).disabled = true;
+          break;
+        case 'accepted':
+          addFriendBtn.textContent = "✅ Arkadaş";
+          addFriendBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+          addFriendBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+          (addFriendBtn as HTMLButtonElement).disabled = true;
+          break;
+        case 'blocked':
+          addFriendBtn.textContent = "🚫 Engellenmiş";
+          addFriendBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+          addFriendBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+          (addFriendBtn as HTMLButtonElement).disabled = true;
+          break;
+        case 'rejected':
+          addFriendBtn.textContent = "🔄 Tekrar İstek Gönder";
+          addFriendBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700', 'bg-blue-600', 'hover:bg-blue-700', 'bg-red-600', 'hover:bg-red-700');
+          addFriendBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+          (addFriendBtn as HTMLButtonElement).disabled = false;
+          break;
+        default:
+          // No relationship, keep default state
+          break;
+      }
+    }
+  } catch (error) {
+    console.error('Failed to check friendship status:', error);
+  }
 }

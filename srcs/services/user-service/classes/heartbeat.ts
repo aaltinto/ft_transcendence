@@ -19,7 +19,9 @@ export class heartbeatActions {
     if (!lastActive) {
       return { success: false, error: "user not found" };
     }
-    if (lastActive.last_active + 1000 * 61 > Date.now()) {
+    
+    // 30 saniye içinde aktif ise online yap
+    if (lastActive.last_active + 1000 * 10 > Date.now()) {
       if (lastActive.status == "offline") {
         const dbAction = db
           .prepare("UPDATE users SET status='online' WHERE username = ?")
@@ -45,7 +47,7 @@ export class heartbeatActions {
     try {
       const results = db
         .prepare(`UPDATE users SET status = 'offline' WHERE last_active < ?`)
-        .run(Date.now() - 1000 * 60);
+        .run(Date.now() - 1000 * 10); // 30 saniye
       // changes == 0 is normal when no users need to be set offline
       console.log(`Heartbeat check: ${results.changes} users set to offline`);
       return { success: true, error: null };

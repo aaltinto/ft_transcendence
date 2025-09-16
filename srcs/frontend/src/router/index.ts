@@ -35,6 +35,15 @@ export function navigateTo(path: string) {
   if (window.location.pathname === path) {
     return;
   }
+  
+  // Sayfa değişiminde global cleanup
+  document.body.classList.remove('chat-page-active');
+  
+  // Chat sayfasından çıkarken online status güncellemelerini durdur
+  if ((window as any).stopOnlineStatusUpdates) {
+    (window as any).stopOnlineStatusUpdates();
+  }
+  
   window.history.pushState({}, "", path);
   router();
 }
@@ -44,8 +53,10 @@ async function router() {
   isAuthenticated = Token.getToken() !== null;
   if (isAuthenticated) {
     navbar.innerHTML = getNavbar();
+    startHeartbeat();
   } else {
     navbar.innerHTML = "";
+    stopHeartbeat();
   }
 
   // Dashboard'un alt yollarını (örn: /chat, /settings) ana rota olarak kabul et
@@ -113,6 +124,7 @@ const heartBeat = async () => {
       if (data.status == 403) {
         Token.removeToken();
         isAuthenticated = false;
+        stopHeartbeat();
       }
       throw new Error(data.error);
     }
@@ -120,9 +132,20 @@ const heartBeat = async () => {
     console.error("failed to ping backend:", err);
   }
 };
-let intervalId;
-if (isAuthenticated) {
-  intervalId = setInterval(heartBeat, 50000);
-} else {
-  clearInterval(intervalId);
+let intervalId: NodeJS.Timeout | null = null;
+
+function startHeartbeat() {
+  if (intervalId) {
+    clearInterval(intervalId);
+  }
+  intervalId = setInterval(heartBeat, 10000);
+  console.log("🔄 Heartbeat started");
+}
+
+function stopHeartbeat() {
+  if (intervalId) {
+    clearInterval(intervalId);
+    intervalId = null;
+    console.log("⏹️ Heartbeat stopped");
+  }
 }

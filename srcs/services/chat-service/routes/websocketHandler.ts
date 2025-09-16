@@ -9,7 +9,6 @@ import {
 } from '../types/index.js';
 import { ChatController } from '../classes/ChatController.js';
 
-
 export function handleWebSocketMessage(
     message: string,
     user: { id: number, username: string },

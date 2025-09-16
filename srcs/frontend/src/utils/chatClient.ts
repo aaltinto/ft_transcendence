@@ -5,7 +5,7 @@ export interface ChatMessage {
   id: number;
   sender_id: number;
   content: string;
-  message_type: 'text' | 'file' | 'image' | 'document' | 'game_invite';
+  message_type: 'text' | 'file' | 'image' | 'document' | 'game_invite' | 'sticker';
   file_url?: string;
   file_name?: string;
   file_size?: number;

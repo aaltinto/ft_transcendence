@@ -62,7 +62,7 @@ setInterval(() => {
   if (!result.success) {
     console.error("Heartbeat error:", result.error);
   }
-}, 60000);
+}, 10000); // 30 saniye
 
 app.listen( {port : 3002, host: '0.0.0.0'}, () => {
     console.log("Server running at localhost:3000");

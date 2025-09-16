@@ -142,4 +142,96 @@ export class ChatController {
             console.log(`Message of type ${message.type} sent to user ${userId}.`);
         }
     }
+
+    // ============ MESSAGE REACTIONS ============
+
+    public async addReaction(userId: number, messageId: number, emoji: string) {
+        try {
+            const result = chatRepository.addReaction(messageId, userId, emoji);
+            
+            // Notify all users in the conversation about the reaction
+            const message = chatRepository.getMessageById(messageId) as any;
+            if (message) {
+                const conversation = chatRepository.getConversationById(message.conversation_id) as any;
+                if (conversation) {
+                    const participants = chatRepository.getConversationParticipants(conversation.id) as any[];
+                    participants.forEach((participant: any) => {
+                        this.sendMessageToUser(participant.user_id, {
+                            type: 'MESSAGE_REACTION_ADDED',
+                            payload: { messageId, userId, emoji }
+                        });
+                    });
+                }
+            }
+            
+            return result;
+        } catch (error) {
+            console.error('Error adding reaction:', error);
+            throw error;
+        }
+    }
+
+    public async removeReaction(userId: number, messageId: number, emoji: string) {
+        try {
+            const result = chatRepository.removeReaction(messageId, userId, emoji);
+            
+            // Notify all users in the conversation about the reaction removal
+            const message = chatRepository.getMessageById(messageId) as any;
+            if (message) {
+                const conversation = chatRepository.getConversationById(message.conversation_id) as any;
+                if (conversation) {
+                    const participants = chatRepository.getConversationParticipants(conversation.id) as any[];
+                    participants.forEach((participant: any) => {
+                        this.sendMessageToUser(participant.user_id, {
+                            type: 'MESSAGE_REACTION_REMOVED',
+                            payload: { messageId, userId, emoji }
+                        });
+                    });
+                }
+            }
+            
+            return result;
+        } catch (error) {
+            console.error('Error removing reaction:', error);
+            throw error;
+        }
+    }
+
+    public async getMessageReactions(messageId: number) {
+        try {
+            return chatRepository.getMessageReactions(messageId);
+        } catch (error) {
+            console.error('Error getting message reactions:', error);
+            throw error;
+        }
+    }
+
+    // ============ STICKERS ============
+
+    public async getStickerCategories() {
+        try {
+            return chatRepository.getStickerCategories();
+        } catch (error) {
+            console.error('Error getting sticker categories:', error);
+            throw error;
+        }
+    }
+
+    public async getStickersByCategory(categoryId: number) {
+        try {
+            return chatRepository.getStickersByCategory(categoryId);
+        } catch (error) {
+            console.error('Error getting stickers by category:', error);
+            throw error;
+        }
+    }
+
+    public async getAllStickers() {
+        try {
+            return chatRepository.getAllStickers();
+        } catch (error) {
+            console.error('Error getting all stickers:', error);
+            throw error;
+        }
+    }
 }

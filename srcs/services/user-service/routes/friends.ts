@@ -28,12 +28,18 @@ export default async function friendRoutes(fastify: FastifyInstance) {
       const { userId } = request.params;
       const userIdNum = parseInt(userId);
       
+      console.log('👥 Fetching friends for user:', userIdNum);
+      
       if (isNaN(userIdNum)) {
+        console.log('❌ Invalid user ID');
         return reply.code(400).send({ error: 'Invalid user ID' });
       }
 
       const friends = FriendsService.getFriends(userIdNum);
       const friendsCount = FriendsService.getFriendsCount(userIdNum);
+      
+      console.log('📊 Friends found:', friends.length, 'Count:', friendsCount);
+      console.log('👥 Friends data:', friends);
       
       return reply.send({
         success: true,
@@ -43,6 +49,7 @@ export default async function friendRoutes(fastify: FastifyInstance) {
         }
       });
     } catch (error) {
+      console.error('❌ Error fetching friends:', error);
       fastify.log.error(error);
       return reply.code(500).send({ error: 'Failed to fetch friends' });
     }
@@ -99,24 +106,31 @@ export default async function friendRoutes(fastify: FastifyInstance) {
       const { friendId } = request.body;
       const userIdNum = parseInt(userId);
       
+      console.log('📤 Friend request received:', { userId: userIdNum, friendId });
+      
       if (isNaN(userIdNum) || !friendId) {
+        console.log('❌ Invalid user ID or friend ID');
         return reply.code(400).send({ error: 'Invalid user ID or friend ID' });
       }
 
       if (userIdNum === friendId) {
+        console.log('❌ Cannot send friend request to yourself');
         return reply.code(400).send({ error: 'Cannot send friend request to yourself' });
       }
 
       // Check if relationship already exists
       const existingStatus: FriendshipStatus | null = FriendsService.getFriendshipStatus(userIdNum, friendId);
       if (existingStatus) {
+        console.log('❌ Friendship relationship already exists:', existingStatus.status);
         return reply.code(409).send({ 
           error: 'Friendship relationship already exists',
           status: existingStatus.status 
         });
       }
 
+      console.log('✅ Sending friend request to database...');
       const result = FriendsService.sendFriendRequest(userIdNum, friendId);
+      console.log('📊 Database result:', result);
       
       if (result.changes > 0) {
         // Publish friend request notification
@@ -270,19 +284,101 @@ export default async function friendRoutes(fastify: FastifyInstance) {
       return reply.code(500).send({ error: 'Failed to check friendship status' });
     }
   });
+
+  // Get user online status
+  fastify.get<{ Params: UserIdParam }>('/profile/:userId/status', async (request: FastifyRequest<{ Params: UserIdParam }>, reply: FastifyReply) => {
+    try {
+      const { userId } = request.params;
+      const userIdNum = parseInt(userId);
+      
+      if (isNaN(userIdNum)) {
+        return reply.code(400).send({ error: 'Invalid user ID' });
+      }
+
+      const user = FriendsService.getUserById(userIdNum);
+      if (!user) {
+        return reply.code(404).send({ error: 'User not found' });
+      }
+
+      return reply.send({
+        isOnline: user.status === 'online'
+      });
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({ error: 'Failed to get user status' });
+    }
+  });
+
+  // Accept friend request
+  fastify.post<{ Params: { requestId: string, userId: string } }>('/profile/:userId/friend-requests/:requestId/accept', async (request: FastifyRequest<{ Params: { requestId: string, userId: string } }>, reply: FastifyReply) => {
+    try {
+      const { requestId, userId } = request.params;
+      const requestIdNum = parseInt(requestId);
+      const userIdNum = parseInt(userId);
+      
+      if (isNaN(requestIdNum) || isNaN(userIdNum)) {
+        return reply.code(400).send({ error: 'Invalid request ID or user ID' });
+      }
+
+      const result = FriendsService.acceptFriendRequestById(requestIdNum, userIdNum);
+      
+      if (result.success) {
+        return reply.send({ success: true, message: 'Friend request accepted' });
+      } else {
+        return reply.code(400).send({ error: result.error });
+      }
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({ error: 'Failed to accept friend request' });
+    }
+  });
+
+  // Reject friend request
+  fastify.post<{ Params: { requestId: string, userId: string } }>('/profile/:userId/friend-requests/:requestId/reject', async (request: FastifyRequest<{ Params: { requestId: string, userId: string } }>, reply: FastifyReply) => {
+    try {
+      const { requestId, userId } = request.params;
+      const requestIdNum = parseInt(requestId);
+      const userIdNum = parseInt(userId);
+      
+      if (isNaN(requestIdNum) || isNaN(userIdNum)) {
+        return reply.code(400).send({ error: 'Invalid request ID or user ID' });
+      }
+
+      const result = FriendsService.rejectFriendRequestById(requestIdNum, userIdNum);
+      
+      if (result.success) {
+        return reply.send({ success: true, message: 'Friend request rejected' });
+      } else {
+        return reply.code(400).send({ error: result.error });
+      }
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({ error: 'Failed to reject friend request' });
+    }
+  });
+
+  // Check if user is blocked
+  fastify.get<{ Params: { userId: string, blockedUserId: string } }>('/profile/:userId/blocked/:blockedUserId', async (request: FastifyRequest<{ Params: { userId: string, blockedUserId: string } }>, reply: FastifyReply) => {
+    try {
+      const { userId, blockedUserId } = request.params;
+      const userIdNum = parseInt(userId);
+      const blockedUserIdNum = parseInt(blockedUserId);
+      
+      if (isNaN(userIdNum) || isNaN(blockedUserIdNum)) {
+        return reply.code(400).send({ error: 'Invalid user ID' });
+      }
+
+      const isBlocked = FriendsService.isUserBlocked(blockedUserIdNum, userIdNum);
+      
+      return reply.send({
+        success: true,
+        data: {
+          isBlocked
+        }
+      });
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({ error: 'Failed to check block status' });
+    }
+  });
 }
-// Example middleware for authentication (optional)
-// export const authenticateUser = async (request: FastifyRequest, reply: FastifyReply) => {
-//   try {
-//     // Your authentication logic here
-//     // For example, verify JWT token, check session, etc.
-//     const userId = request.params?.userId;
-//     const currentUserId = request.user?.id; // Assuming you have user in request from auth middleware
-    
-//     if (parseInt(userId as string) !== currentUserId) {
-//       return reply.code(403).send({ error: 'Unauthorized' });
-//     }
-//   } catch (error) {
-//     return reply.code(401).send({ error: 'Authentication required' });
-//   }
-// };

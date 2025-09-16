@@ -39,7 +39,7 @@ function initializeDatabase() {
             conversation_id INTEGER NOT NULL,
             sender_id INTEGER NOT NULL,
             content TEXT NOT NULL,
-            message_type TEXT CHECK(message_type IN ('text', 'file', 'image', 'document', 'game_invite', 'tournament_notification')) NOT NULL DEFAULT 'text',
+            message_type TEXT CHECK(message_type IN ('text', 'file', 'image', 'document', 'game_invite', 'tournament_notification', 'sticker')) NOT NULL DEFAULT 'text',
             file_url TEXT DEFAULT NULL,
             file_name TEXT DEFAULT NULL,
             file_size INTEGER DEFAULT NULL,
@@ -57,6 +57,44 @@ function initializeDatabase() {
             blocked_id INTEGER NOT NULL, -- Engellenen kullanıcı
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (blocker_id, blocked_id)
+        );
+    `);
+
+    // Mesaj reaksiyonları (emoji reactions)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS message_reactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            message_id INTEGER NOT NULL,
+            user_id INTEGER NOT NULL,
+            emoji TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE,
+            UNIQUE(message_id, user_id, emoji)
+        );
+    `);
+
+    // Sticker kategorileri
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS sticker_categories (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            display_name TEXT NOT NULL,
+            icon TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    `);
+
+    // Sticker'lar
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS stickers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            category_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            url TEXT NOT NULL,
+            width INTEGER DEFAULT 128,
+            height INTEGER DEFAULT 128,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (category_id) REFERENCES sticker_categories(id) ON DELETE CASCADE
         );
     `);
     
