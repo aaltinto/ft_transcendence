@@ -1,0 +1,16 @@
+TO-DO:
+    FRONTEND
+        - Mobil sayfa yapısı bozuk
+
+    CHAT
+
+    GAME
+
+    USER-SERVICE
+
+    AUTH-SERVICE
+        - logout fonksiyonu yok
+
+    STATIC-SERVICE
+
+YAPILDI:
