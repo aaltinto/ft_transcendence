@@ -32,10 +32,11 @@ function jwtAccess(
     "/refresh",
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const userDataHeader = request.headers["x-user-data"] as string;
-        const refreshToken = request.headers["x-refresh-token"] as string;
+        const userDataHeader = request.headers["x-user-data"] as string | null;
+        const refreshToken = request.headers["x-refresh-token"] as string | null;
 
         if (!userDataHeader || !refreshToken) {
+          console.log("Missing user data or refresh token");
           return reply.status(400).send({
             success: false,
             error: "Missing user data or refresh token",
@@ -44,6 +45,7 @@ function jwtAccess(
 
         const userData = JSON.parse(userDataHeader) as refreshPayload;
         if (!userData) {
+          console.log("Missing user data");
           return reply.status(400).send({
             success: false,
             error: "Missing user data",
@@ -55,6 +57,7 @@ function jwtAccess(
           refreshToken
         );
         if (!result.success) {
+          console.log("Token error", result.error);
           return reply.status(401).send({
             success: false,
             error: result.error,
@@ -65,12 +68,14 @@ function jwtAccess(
           userData.id
         );
         if (!jwtFamily) {
+          console.log("can't get jwt family");
           return reply.status(401).send({
             success: false,
             error: "can't get jwt family",
           });
         }
         if (!jwtFamily.success || !jwtFamily.family) {
+          console.log("jwt family", jwtFamily.error)
           return reply.status(401).send({
             success: false,
             error: jwtFamily.error,
@@ -84,6 +89,7 @@ function jwtAccess(
           jti
         );
         if (!newRefreshToken.success || !newRefreshToken.token) {
+          console.log(newRefreshToken.error || "Token not avaible");
           return reply.status(401).send({
             success: false,
             error: newRefreshToken.error || "Token not avaible",
@@ -95,6 +101,7 @@ function jwtAccess(
           userData as userInfo
         );
         if (!newAccessToken.success || !newAccessToken.token) {
+          console.log(newAccessToken.error || "Token not avaible");
           return reply.status(401).send({
             success: false,
             error: newAccessToken.error || "Token not avaible",

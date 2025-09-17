@@ -105,20 +105,17 @@ export class FriendsService {
     const stmt = db.prepare(`
       SELECT u.id, u.username, u.display_name, u.avatar_url, u.status, u.last_active
       FROM users u
-      INNER JOIN friendships f ON (
-        (f.user_id = ? AND f.friend_id = u.id) OR 
-        (f.friend_id = ? AND f.user_id = u.id)
-      )
-      WHERE f.status = 'accepted' AND u.id != ?
+      INNER JOIN friendships f ON f.user_id = ? AND f.friend_id = u.id
+      WHERE f.status = 'accepted'
       ORDER BY u.display_name
     `);
-    return stmt.all(userId, userId, userId);
+    return stmt.all(userId);
   }
 
   // Get pending friend requests (received)
   static getPendingRequests(userId: number) {
     const stmt = db.prepare(`
-      SELECT u.id, u.username, u.display_name, u.avatar_url, f.created_at
+      SELECT u.id, u.status, u.username, u.display_name, u.avatar_url, f.created_at
       FROM users u
       INNER JOIN friendships f ON f.user_id = u.id
       WHERE f.friend_id = ? AND f.status = 'pending'
@@ -130,7 +127,7 @@ export class FriendsService {
   // Get sent friend requests (pending)
   static getSentRequests(userId: number) {
     const stmt = db.prepare(`
-      SELECT u.id, u.username, u.display_name, u.avatar_url, f.created_at
+      SELECT u.id, u.status, u.username, u.display_name, u.avatar_url, f.created_at
       FROM users u
       INNER JOIN friendships f ON f.friend_id = u.id
       WHERE f.user_id = ? AND f.status = 'pending'

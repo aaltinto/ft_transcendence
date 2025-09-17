@@ -2,7 +2,10 @@
 import user from "../utils/user";
 import fetchWithAuth from "../utils/fetch";
 import "../styles/Dashboard.css"; // Mevcut stil dosyasını kullanıyoruz
-import  { chatAPI } from '../utils/chatApi.js';
+import { chatAPI } from "../utils/chatApi.js";
+import friendsActions from "../utils/friends";
+import { navigateTo } from "../router";
+
 declare global {
   interface Window {
     editProfile?: () => void;
@@ -10,6 +13,22 @@ declare global {
     changeProfileAvatar?: () => void;
     uploadProfilePhoto?: () => void;
     toggleRecentMatches?: () => void;
+  }
+
+  interface friendsProfile {
+    id: number;
+    status: string;
+    username: string;
+    display_name: string | null;
+    avatar_url: string;
+    created_at: Date;
+  }
+
+  interface friendsListSchema {
+    friendsCount: number;
+    friends: friendsProfile[];
+    pendingRequests: friendsProfile[];
+    friendsRequests: friendsProfile[];
   }
 
   interface userProfile {
@@ -24,6 +43,7 @@ declare global {
   }
 }
 const User = new user();
+const friends = new friendsActions();
 export async function ProfilePage(
   username: string | null = User.getUsername()
 ) {
@@ -32,6 +52,7 @@ export async function ProfilePage(
   if (!username) {
     username = User.getUsername();
   }
+  let friend_status = "none";
   const response = await fetchWithAuth(
     `https://localhost:8443/user/profile?username=${username}`,
     { method: "GET" }
@@ -48,24 +69,19 @@ export async function ProfilePage(
     month: "long",
     day: "numeric",
   });
+  if (User.getUsername() != userProfile.username) {
+    const userId = User.getId();
+    if (userId) {
+      friend_status = await friends.getFriendshipStatus(Number(userId), String(userProfile.id))
+    }
+  }
+  console.log("Friends status:", friend_status);
+  let friendsList = (await friends.getFriendsList(
+    userProfile.id
+  )) as friendsListSchema;
+  console.log(friendsList);
 
   app.innerHTML = `
-    
-    <!-- <div class="relative z-10 min-h-screen"> -->
-      <!-- Header
-      <nav class="bg-black/20 backdrop-blur-lg border-b border-white/10 px-8 py-4">
-        <div class="flex justify-between items-center">
-          <button id="backBtn" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl transition-all duration-200 flex items-center space-x-2 border border-white/20">
-            <span>←</span>
-            <span>Geri Dön</span>
-          </button>
-          <h1 class="text-2xl font-bold text-white">👤 Profil</h1>
-          <button id="editProfileBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
-            ✏️ Düzenle
-          </button>
-        </div>
-      </nav> -->
-
       <!-- Profile Content -->
       <div class="container mx-auto px-4 py-8">
         <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -102,18 +118,34 @@ export async function ProfilePage(
                 
                 <!-- Buton Alanı -->
                 <div class="mt-4 space-y-2">
-                  ${User.getUsername() === userProfile.username ? `
+                  ${
+                    User.getUsername() === userProfile.username
+                      ? `
                     <button id="editProfileBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
                       ✏️ Düzenle
                     </button>
                     <button id="friendsBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-blue-500/30">
-                      👥 Arkadaşlar
+                      👥 Arkadaşlar ${friendsList?.friendsCount}
                     </button>
-                  ` : `
-                    <button id="addFriendBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30">
-                      ➕ Arkadaş Ekle
-                    </button>
-                  `}
+                  `
+                      : `
+                    ${
+                      friend_status === "none"
+                        ? `<button id="addFriendBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30">
+                            Arkadaş Ekle
+                          </button>`
+                        : friend_status === "pending"
+                        ? `<button class="w-full bg-yellow-600 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-yellow-500/30" disabled>
+                            Bekliyor
+                          </button>`
+                        : friend_status === "accepted"
+                        ? `<button id="removeFriendBtn" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-red-500/30">
+                            Arkadaşlıktan Çıkar
+                          </button>`
+                        : ""
+                      }
+                  `
+                  }
                 </div>
               </div>
 
@@ -200,13 +232,19 @@ export async function ProfilePage(
                         🏓
                       </div>
                       <div>
-                        <div class="font-bold text-white">vs ${userProfile.id}</div>
-                        <div class="text-gray-300 text-sm">${userProfile.id}</div>
+                        <div class="font-bold text-white">vs ${
+                          userProfile.id
+                        }</div>
+                        <div class="text-gray-300 text-sm">${
+                          userProfile.id
+                        }</div>
                       </div>
                     </div>
                     <div class="text-right">
-                      <div class="font-bold ${'win' === 'win' ? 'text-green-400' : 'text-red-400'}">
-                        ${'win' === 'win' ? 'GALİBİYET' : 'MAĞLUBİYET'}
+                      <div class="font-bold ${
+                        "win" === "win" ? "text-green-400" : "text-red-400"
+                      }">
+                        ${"win" === "win" ? "GALİBİYET" : "MAĞLUBİYET"}
                       </div>
                       <div class="text-gray-300 text-sm">${userProfile.id}</div>
                     </div>
@@ -266,8 +304,12 @@ export async function ProfilePage(
           <button id="closeFriendsBtn" class="text-gray-400 hover:text-white transition-colors duration-200 text-2xl">
             ×
           </button>
-        </div>
-        
+          </div>
+          <div class="flex justify-end mb-4">
+            <button id="friendRequestsBtn" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1 rounded-xl transition-all duration-200 border border-blue-500/30">
+              Friendship Requests
+            </button>
+          </div>
         <div class="overflow-y-auto max-h-[60vh]">
           <!-- Arkadaş listesi - backend'den gelecek -->
           <div class="space-y-3 hidden" id="friendsList">
@@ -305,28 +347,51 @@ export async function ProfilePage(
     window.editProfile && window.editProfile();
   });
 
+  qs("#removeFriendBtn")?.addEventListener("click", async () => {
+  try {
+    const userId = User.getId();
+    if (userId) {
+      const success = await friends.removeFriend(Number(userId), String(userProfile.id));
+      if (success && window.showNotification) {
+        window.showNotification("✅", "Arkadaşlıktan çıkarıldı!");
+        ProfilePage(userProfile.username);
+      }
+    }
+  } catch (error) {
+    if (window.showNotification) {
+      window.showNotification("❌", "Arkadaşlıktan çıkarılamadı!");
+    }
+  }
+});
+
   // Add friend button
   qs("#addFriendBtn")?.addEventListener("click", async () => {
     console.log("Arkadaş ekleme butonuna tıklandı:", userProfile.username);
-    
+
     try {
       const result = await chatAPI.sendFriendRequest(userProfile.id);
-      
+
       if (result.success) {
         if (window.showNotification) {
-          window.showNotification("✅", `${userProfile.username} kullanıcısına arkadaşlık isteği gönderildi!`);
+          window.showNotification(
+            "✅",
+            `${userProfile.username} kullanıcısına arkadaşlık isteği gönderildi!`
+          );
         }
-        
+
         const addFriendBtn = qs("#addFriendBtn");
         if (addFriendBtn) {
           addFriendBtn.textContent = "📤 İstek Gönderildi";
-          addFriendBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
-          addFriendBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+          addFriendBtn.classList.remove("bg-green-600", "hover:bg-green-700");
+          addFriendBtn.classList.add("bg-yellow-600", "hover:bg-yellow-700");
           (addFriendBtn as HTMLButtonElement).disabled = true;
         }
       } else {
         if (window.showNotification) {
-          window.showNotification("❌", result.error || "Arkadaşlık isteği gönderilemedi");
+          window.showNotification(
+            "❌",
+            result.error || "Arkadaşlık isteği gönderilemedi"
+          );
         }
       }
     } catch (error) {
@@ -337,12 +402,165 @@ export async function ProfilePage(
     }
   });
 
+  let friendshipRequests = false;
   // Friends button
-  qs("#friendsBtn")?.addEventListener("click", () => {
-    const modal = qs("#friendsModal");
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
+qs("#friendsBtn")?.addEventListener("click", () => {
+  const modal = qs("#friendsModal");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  const friendListDiv = document.getElementById("friendsList");
+  const noFriendsMessage = document.getElementById("noFriendsMessage");
+  const friendRequestsBtn = document.getElementById("friendRequestsBtn");
+
+  // Helper to render friends
+  const renderFriends = () => {
+    if (friendListDiv && noFriendsMessage) {
+      if (
+        (friendsList.friends && friendsList.friends.length > 0) ||
+        (friendsList.pendingRequests && friendsList.pendingRequests.length > 0)
+      ) {
+        noFriendsMessage.style.display = "none";
+        friendListDiv.classList.remove("hidden");
+        friendListDiv.innerHTML = "";
+        if (friendsList.pendingRequests) {
+          friendListDiv.innerHTML += friendsList.pendingRequests
+            .map((friend) => friends.renderFriendRow(friend, "pending"))
+            .join("");
+        }
+        if (friendsList.friends) {
+          friendListDiv.innerHTML += friendsList.friends
+            .map((friend) => friends.renderFriendRow(friend, "accepted"))
+            .join("");
+        }
+        setTimeout(() => {
+          // Line click (except button)
+          document
+            .querySelectorAll("#friendsList > div[data-friend-id]")
+            .forEach((el) => {
+              el.addEventListener("click", (e) => {
+                if (
+                  (e.target as HTMLElement).classList.contains(
+                    "remove-friend-btn"
+                  )
+                )
+                  return;
+                const friendUsername = (el as HTMLElement).getAttribute(
+                  "data-friend-username"
+                );
+                navigateTo(`/profile/${friendUsername}`);
+              });
+            });
+          // Remove button click
+          document.querySelectorAll(".remove-friend-btn").forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+              e.stopPropagation();
+              const friendId = (btn as HTMLElement).getAttribute(
+                "data-friend-id"
+              );
+              if (friendId) {
+                const success = await friends.removeFriend(userProfile.id, friendId);
+                if (success) {
+                  const updateList = await friends.getFriendsList(userProfile.id);
+                  if (updateList) {
+                    friendsList = updateList;
+                    renderFriends();
+                  }
+                }
+              } else {
+                console.error("Error: friend id couldn't found");
+              }
+              // TODO: Remove friend logic
+              console.log("Remove clicked, friend id:", friendId);
+            });
+          });
+        }, 0);
+      } else {
+        noFriendsMessage.style.display = "";
+        friendListDiv.classList.add("hidden");
+        friendListDiv.innerHTML = "";
+      }
+    }
+  };
+
+  // Helper to render friendship requests
+  const renderFriendRequests = () => {
+    if (friendListDiv && noFriendsMessage) {
+      if (friendsList.friendsRequests && friendsList.friendsRequests.length > 0) {
+        noFriendsMessage.style.display = "none";
+        friendListDiv.classList.remove("hidden");
+        friendListDiv.innerHTML = friendsList.friendsRequests
+          .map((friend) => friends.renderFriendRow(friend, "requests"))
+          .join("");
+        setTimeout(() => {
+          // Accept/Decline button events
+          document.querySelectorAll(".accept-friend-btn").forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+              e.stopPropagation();
+              // TODO: Accept friend logic
+              const friendId = (btn as HTMLElement).getAttribute("data-friend-id");
+              console.log("Accept clicked, friend id:", friendId);
+              if (friendId) {
+                const success = await friends.acceptFriendship(userProfile.id, friendId);
+                if (success) {
+                  const updateList = await friends.getFriendsList(userProfile.id);
+                  if (updateList) {
+                    friendsList = updateList;
+                    renderFriendRequests();
+                  }
+                }
+              } else {
+                console.log("Error: Couldn't find friend id");
+              }
+            });
+          });
+          document.querySelectorAll(".decline-friend-btn").forEach((btn) => {
+            btn.addEventListener("click", async (e) => {
+              e.stopPropagation();
+              // TODO: Decline friend logic
+              const friendId = (btn as HTMLElement).getAttribute("data-friend-id");
+              console.log("Decline clicked, friend id:", friendId);
+              if (friendId) {
+                const success = await friends.removeFriend(userProfile.id, friendId);
+                if (success) {
+                  const updateList = await friends.getFriendsList(userProfile.id);
+                  if (updateList) {
+                    friendsList = updateList;
+                    renderFriendRequests();
+                  }
+                }
+              } else {
+                console.log("Error: Couldn't find friend id");
+              }
+            });
+          });
+        }, 0);
+      } else {
+        noFriendsMessage.style.display = "none";
+        friendListDiv.classList.remove("hidden");
+        friendListDiv.innerHTML = "<div class='text-center text-gray-400 py-8'>Hiç arkadaşlık isteğiniz yok.</div>";
+      }
+    }
+  };
+
+  // Default: show friends
+  if (!friendshipRequests) {
+    renderFriends();
+  }
+
+  // Toggle between friends and requests
+  friendRequestsBtn?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (!friendshipRequests) {
+      friendshipRequests = true;
+      friendRequestsBtn.innerHTML = "Friends";
+      renderFriendRequests();
+    } else {
+      friendshipRequests = false;
+      friendRequestsBtn.innerHTML = "Friendship Requests";
+      renderFriends();
+    }
   });
+});
   // Save profile
   window.saveProfile = () => {
     const modal = qs("#editProfileModal");
@@ -371,12 +589,17 @@ export async function ProfilePage(
   // Delete account button
   qs("#deleteAccountBtn")?.addEventListener("click", () => {
     // Sadece tasarım - backend bağlantısı yok
-    const confirmDelete = confirm("Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!");
-    
+    const confirmDelete = confirm(
+      "Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!"
+    );
+
     if (confirmDelete) {
       console.log("Hesap silme onaylandı - sadece frontend demo");
       if (window.showNotification) {
-        window.showNotification("⚠️", "Hesap silme işlemi (demo) - Backend bağlantısı yok!");
+        window.showNotification(
+          "⚠️",
+          "Hesap silme işlemi (demo) - Backend bağlantısı yok!"
+        );
       }
     }
   });

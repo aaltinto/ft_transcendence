@@ -44,7 +44,7 @@ export default async function friendRoutes(fastify: FastifyInstance) {
       });
     } catch (error) {
       fastify.log.error(error);
-      return reply.code(500).send({ error: 'Failed to fetch friends' });
+      return reply.code(500).send({success: false, error: 'Failed to fetch friends' });
     }
   });
 

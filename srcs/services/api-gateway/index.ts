@@ -30,7 +30,10 @@ app.addHook('preHandler', async (request, reply) => {
         }
         if (result.payload) {
             request.headers['x-user-data'] = JSON.stringify(result.payload);
-            request.headers['x-refresh-token'] = token;
+            if (request.method == "GET" && request.url == "/auth/refresh") {
+                console.log("adding refresh token into header");
+                request.headers['x-refresh-token'] = token;
+            }
         }
         console.log("Token accepted");
     } else {
