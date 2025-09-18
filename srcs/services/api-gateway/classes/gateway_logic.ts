@@ -15,10 +15,6 @@ export function requiresJWT(url: string) {
   if (parts[1] === "auth" && url !== "/auth/refresh" && url !== "/auth/logout") {
     return false;
   }
-  // WebSocket connections also need JWT
-  if (url.includes('/chat-ws') || url.includes('/ws/')) {
-    return true;
-  }
   return true;
 }
 

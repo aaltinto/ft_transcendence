@@ -141,22 +141,6 @@ export function DashboardPage() {
               <button class="btn btn-primary" data-lang="startGame">Oyuna Başla</button>
             </div>
           </div>
-          <div class="game-card rounded-2xl p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-multi">
-            <div class="text-center">
-              <div class="text-4xl md:text-5xl mb-4 animate-pulse">👥</div>
-              <h3 class="text-lg md:text-xl font-bold text-white mb-3" data-lang="multiplayer">Çok Oyunculu</h3>
-              <p class="text-blue-200 mb-4 text-sm md:text-base" data-lang="multiplayerDesc">Arkadaşlarınla pinpon oyna</p>
-              <button class="btn btn-green" data-lang="joinRoom">Odaya Katıl</button>
-            </div>
-          </div>
-          <div class="game-card rounded-2xl p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-tournament">
-            <div class="text-center">
-              <div class="text-4xl md:text-5xl mb-4 animate-float">🏆</div>
-              <h3 class="text-lg md:text-xl font-bold text-white mb-3" data-lang="tournament">Turnuva</h3>
-              <p class="text-blue-200 mb-4 text-sm md:text-base" data-lang="tournamentDesc">Şampiyonluk için yarış</p>
-              <button class="btn btn-orange" data-lang="joinTournament">Turnuvaya Katıl</button>
-            </div>
-          </div>
           <div class="game-card rounded-2xl p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-chat">
             <div class="text-center">
               <div class="text-4xl md:text-5xl mb-4 animate-pulse">💬</div>

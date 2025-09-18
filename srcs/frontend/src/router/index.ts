@@ -1,4 +1,3 @@
-import { HomePage } from "../pages/Home";
 import { LoginPage } from "../pages/Login";
 import { NotFoundPage } from "../pages/NotFound";
 import { RegisterPage } from "../pages/Register";
@@ -7,7 +6,6 @@ import { DashboardPage } from "../pages/Dashboard";
 import { GamePage } from "../pages/Game";
 import { ProfilePage } from "../pages/Profile";
 import { HelpPage } from "../pages/Help";
-import { FriendsPage } from "../pages/Friends";
 import { ChatPage } from "../pages/Chat";
 import token from "../utils/token";
 import fetchWithAuth from "../utils/fetch";
@@ -16,11 +14,9 @@ import { Navbar, getNavbar } from '../components/Navbar';
 let isAuthenticated = false;
 
 const routes = [
-  { path: "/home", component: HomePage, requiresAuth: true },
   { path: "/", component: DashboardPage, requiresAuth: true },
   { path: "/game", component: GamePage, requiresAuth: true },
   { path: "/profile", component: ProfilePage, requiresAuth: true },
-  { path: "/friends", component: FriendsPage, requiresAuth: true },
   { path: "/chat", component: ChatPage, requiresAuth: true },
   { path: "/help", component: HelpPage, requiresAuth: true },
   { path: "/login", component: LoginPage, requiresAuth: false },

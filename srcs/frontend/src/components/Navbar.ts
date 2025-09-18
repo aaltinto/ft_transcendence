@@ -1,6 +1,8 @@
 import { navigateTo } from "../router";
 import fetchWithAuth from "../utils/fetch";
-import { friendNotifications } from "../utils/friendNotifications.js";
+import { qs, qsa } from "../utils/qs";
+import { searchbar } from "./Searchbar";
+
 
 export function getNavbar() {
   return `<nav class="bg-black/20 border-b border-white/10 px-8 py-4">
@@ -50,11 +52,6 @@ export function getNavbar() {
   <button id="btn-profile-header"
   class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105">👤
   <span data-lang="profile">Profil</span></button>
-  <button id="btn-friends-header"
-  class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 transform hover:scale-105 relative">👥
-  <span data-lang="friends">Arkadaşlar</span>
-  <span id="friendRequestsBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
-  </button>
   <button id="btn-settings-header"
   class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 flex items-center justify-between">
   <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
@@ -107,22 +104,7 @@ export function getNavbar() {
 }
 
 export function Navbar() {
-  const qs = (sel: string) => document.querySelector(sel) as HTMLElement;
-  const qsa = (sel: string) =>
-    Array.from(document.querySelectorAll(sel)) as HTMLElement[];
-  
-  let searchTimeout: NodeJS.Timeout | undefined;
 
-  interface SearchResult {
-    id: number;
-    username: string;
-    status: string;
-    avatar_url?: string;
-  }
-
-  const searchInput = qs("#userSearchInput") as HTMLInputElement;
-  const searchResults = qs("#searchResults");
-  const searchResultsList = qs("#searchResultsList");
   const homeLogoBtn = qs("#homeLogoBtn");
   if (homeLogoBtn) {
     homeLogoBtn.addEventListener("click", () => {
@@ -130,161 +112,7 @@ export function Navbar() {
     });
   }
 
-  if (searchInput && searchResults && searchResultsList) {
-    // Search input handler
-    searchInput.addEventListener("input", (e) => {
-      const query = (e.target as HTMLInputElement).value.trim();
-
-      // Clear previous timeout
-      if (searchTimeout) {
-        clearTimeout(searchTimeout);
-      }
-
-      // Hide results if query is too short
-      if (query.length < 2) {
-        searchResults.classList.add("hidden");
-        return;
-      }
-
-      // Debounce search requests
-      searchTimeout = setTimeout(() => {
-        performUserSearch(query);
-      }, 300);
-    });
-
-    // Hide search results when clicking outside
-    document.addEventListener("click", (e) => {
-      const target = e.target as HTMLElement;
-      if (!searchInput.contains(target) && !searchResults.contains(target)) {
-        searchResults.classList.add("hidden");
-      }
-    });
-
-    // Show results when input is focused and has value
-    searchInput.addEventListener("focus", () => {
-      if (searchInput.value.trim().length >= 2) {
-        searchResults.classList.remove("hidden");
-      }
-    });
-  }
-
-  async function performUserSearch(query: string) {
-    try {
-      const response = await fetchWithAuth(`/user/search?q=${query}`, {
-        method: "GET",
-      });
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.log("Error response text:", errorText);
-        throw new Error(`Search request failed: ${response.statusText}`);
-      }
-
-      const responseText = await response.text();
-      console.log("Response text:", responseText);
-
-      let data;
-      try {
-        data = JSON.parse(responseText);
-      } catch (parseError) {
-        console.error("JSON parse error:", parseError);
-        throw new Error("Response is not valid JSON");
-      }
-
-      displaySearchResults(data.results || []);
-    } catch (error) {
-      console.error("Search error:", error);
-      searchResultsList.innerHTML = `
-            <div class="p-4 text-center text-red-400">
-            Arama sırasında hata oluştu
-            </div>
-            `;
-    }
-  }
-
-  function displaySearchResults(results: SearchResult[]) {
-    if (!searchResultsList || !searchResults) return;
-
-    if (results.length === 0) {
-      searchResultsList.innerHTML = `
-            <div class="p-4 text-center text-gray-400">
-            <div class="text-3xl mb-2">🔍</div>
-            <p>Kullanıcı bulunamadı</p>
-            <p class="text-xs mt-1 text-gray-500">Farklı bir arama terimi deneyin</p>
-            </div>
-            `;
-    } else {
-      searchResultsList.innerHTML = results
-        .map(
-          (user) => `
-                <div class="search-result-item p-3 hover:bg-white/10 cursor-pointer transition-colors duration-200 border-b border-white/10 last:border-b-0 user-search-result" data-user-id="${
-                  user.id
-                }" data-username="${user.username}">
-                <div class="flex items-center space-x-3">
-                <div class="search-result-avatar relative">
-                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-blue-600 flex items-center justify-center text-sm overflow-hidden">
-                ${
-                  user.avatar_url
-                    ? `<img src="${user.avatar_url}" alt="${user.username}" class="w-8 h-8 rounded-full object-cover">`
-                    : "👤"
-                }
-                    </div>
-                    <div class="status-indicator absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-black/50 ${
-                      user.status === "online" ? "online" : "offline"
-                    }"></div>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                    <div class="search-result-username text-white font-medium truncate">${
-                      user.username
-                    }</div>
-                    <div class="search-result-status text-xs flex items-center mt-0.5">
-                    <span class="w-1.5 h-1.5 rounded-full ${
-                      user.status === "online" ? "bg-green-500" : "bg-gray-500"
-                    } mr-1.5"></span>
-                    <span class="${
-                      user.status === "online"
-                        ? "text-green-400"
-                        : "text-gray-400"
-                    }">${
-            user.status === "online" ? "Çevrimiçi" : "Çevrimdışı"
-          }</span>
-                    </div>
-                    </div>
-                    <div class="text-xs text-gray-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                    </svg>
-                    </div>
-                    </div>
-                    </div>
-                    `
-        )
-        .join("");
-
-      // Add click handlers to results
-      searchResultsList
-        .querySelectorAll(".user-search-result")
-        .forEach((result) => {
-          result.addEventListener("click", () => {
-            const username = result.getAttribute("data-username");
-            if (username) {
-              navigateToUserProfile(username);
-            }
-          });
-        });
-    }
-
-    searchResults.classList.remove("hidden");
-  }
-
-  function navigateToUserProfile(username: string) {
-    // Hide search results
-    searchResults.classList.add("hidden");
-    // Clear search input
-    searchInput.value = "";
-
-    // Navigate to user profile with username parameter
-    navigateTo(`/profile/${username}`);
-  }
+  searchbar();
 
   // Quick Actions Menu toggle
   let quickActionsMenuOpen = false;
@@ -483,19 +311,6 @@ export function Navbar() {
       return;
     }
 
-    // Friends button
-    if (
-      target.id === "btn-friends-header" ||
-      target.closest("#btn-friends-header")
-    ) {
-      console.log("Friends button clicked via delegation!");
-      e.preventDefault();
-      e.stopPropagation();
-      navigateTo("/friends");
-      toggleQuickActionsMenu();
-      return;
-    }
-
     // Help button
     if (target.id === "btn-help-header" || target.closest("#btn-help-header")) {
       console.log("Help button clicked via delegation!");
@@ -518,6 +333,7 @@ export function Navbar() {
       const data = await response.json();
       if (!response.ok) {
         console.log("Error: ", data.error);
+        return;
       }
       sessionStorage.removeItem("accessToken");
       navigateTo("/login");
@@ -527,7 +343,4 @@ export function Navbar() {
 
   // Initialize
   updateLanguageDisplay();
-  
-  // Initialize friend notifications
-  friendNotifications.initialize();
 }

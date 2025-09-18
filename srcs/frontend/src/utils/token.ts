@@ -15,8 +15,10 @@ export default class token {
             try {
                 const responseText = await response.text();
                 const data = JSON.parse(responseText) as {success: boolean, accessToken?: string, user?: {username: string, id: string}, error?: string} ;
-                if (data.success && data.accessToken) {
+                if (data.success && data.accessToken && data.user) {
                     const token = data.accessToken as string;
+                    sessionStorage.setItem("username", data.user.username);
+                    sessionStorage.setItem("id", data.user.id);
                     this.setToken(token);
                     return { success: true, user: data.user, error: null};
                 } else {
