@@ -24,6 +24,20 @@ export class jwtActions {
     return createHash("sha256").update(token).digest("hex");
   }
 
+  deleteJwtFamily(db: Database.Database, userId: number) {
+    try {
+      const result = db.prepare("DELETE from jwt_families WHERE user_id = ?").run(userId);
+      if (result.changes == 0) {
+        return false;
+      }
+      return true;
+    } catch (err) {
+      console.log("error while try delete jwt family:");
+      console.error(err);
+      return false;
+    }
+  }
+
   createJwtFamily(db: Database.Database, userId: number) {
     try {
       const family_id = `${userId}-${randomUUID()}-${Date.now()}`;

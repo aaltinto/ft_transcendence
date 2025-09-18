@@ -5,6 +5,8 @@ import xss from "xss";
 import { authService, userInfo } from "../classes/authClass.js";
 import fp from "fastify-plugin";
 import { JWT } from "../classes/jwt.js";
+import { tokenPayload } from "../classes/jwt";
+import { error } from "console";
 
 async function authPlugin(
   fastify: FastifyInstance,
@@ -179,6 +181,26 @@ async function authPlugin(
       }
     }
   );
+
+  fastify.get("/logout", async (request: FastifyRequest, reply: FastifyReply) => {
+    const userDataHeader = request.headers['x-user-data'] as string | null;
+    if (!userDataHeader) {
+      console.log("Missing user data");
+      return reply.status(400).send({ error: "Missing user data" });
+    }
+    const userData = JSON.parse(userDataHeader) as tokenPayload;
+    const result = auth.logout(opts.db, opts.jwt, userData.id);
+    if (!result) {
+      return reply.status(500).send({ error: "JWT family couldn't deleted" });
+    }
+    reply.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/auth/refresh",
+    });
+    reply.status(200).send({ message:"Logout successful" });
+  })
 }
 
 export default fp(authPlugin);

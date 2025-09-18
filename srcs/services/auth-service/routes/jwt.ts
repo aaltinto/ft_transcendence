@@ -4,13 +4,7 @@ import fp from "fastify-plugin";
 import Database from "better-sqlite3";
 import { randomUUID } from "crypto";
 import { userInfo } from "../classes/authClass";
-
-interface refreshPayload {
-  id: number;
-  username: string;
-  role: string;
-  jti: string;
-}
+import { tokenPayload } from "../classes/jwt";
 
 function jwtAccess(
   fastify: FastifyInstance,
@@ -43,7 +37,7 @@ function jwtAccess(
           });
         }
 
-        const userData = JSON.parse(userDataHeader) as refreshPayload;
+        const userData = JSON.parse(userDataHeader) as tokenPayload;
         if (!userData) {
           console.log("Missing user data");
           return reply.status(400).send({

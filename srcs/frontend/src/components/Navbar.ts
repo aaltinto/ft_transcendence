@@ -467,7 +467,7 @@ export function Navbar() {
 
   // Header menu button handlers
   // Simple event delegation for menu buttons
-  document.addEventListener("click", (e) => {
+  document.addEventListener("click", async (e) => {
     const target = e.target as HTMLElement;
 
     // Profile button
@@ -514,6 +514,11 @@ export function Navbar() {
       console.log("Logout button clicked via delegation!");
       e.preventDefault();
       e.stopPropagation();
+      const response = await fetchWithAuth(`/auth/logout`);
+      const data = await response.json();
+      if (!response.ok) {
+        console.log("Error: ", data.error);
+      }
       sessionStorage.removeItem("accessToken");
       navigateTo("/login");
       return;

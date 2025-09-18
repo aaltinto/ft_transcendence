@@ -12,7 +12,7 @@ export const serviceEndpoints = new Map([
 
 export function requiresJWT(url: string) {
   const parts = url.split("/");
-  if (parts[1] === "auth" && url !== "/auth/refresh") {
+  if (parts[1] === "auth" && url !== "/auth/refresh" && url !== "/auth/logout") {
     return false;
   }
   // WebSocket connections also need JWT

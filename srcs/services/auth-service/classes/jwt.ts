@@ -3,6 +3,13 @@ import jwt from "jsonwebtoken";
 import { userInfo } from "./authClass.js";
 import { jwtActions } from "./jwtActions.js";
 
+export interface tokenPayload {
+  id: number;
+  username: string;
+  role: string;
+  jti: string;
+}
+
 interface keyPair {
   privateKey: jwt.Secret;
   publicKey: string;

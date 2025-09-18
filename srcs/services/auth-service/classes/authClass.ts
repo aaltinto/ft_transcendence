@@ -275,4 +275,9 @@ export class authService {
       access: accessToken.token,
     };
   }
+
+  logout(db: db.Database, jwt: JWT, userId: number) {
+    const result = jwt.jwtActions.deleteJwtFamily(db, userId);
+    return result;
+  }
 }

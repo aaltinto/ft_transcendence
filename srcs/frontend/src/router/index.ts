@@ -75,6 +75,7 @@ async function router() {
       navigateTo("/login");
       return;
     }
+    isAuthenticated = true;
   }
 
   if (path.startsWith("/profile/")) {
