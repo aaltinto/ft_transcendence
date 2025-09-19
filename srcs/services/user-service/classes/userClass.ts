@@ -13,8 +13,8 @@ export interface userProfile {
 }
 
 export class userService {
-  async getProfile(username: string, db: db.Database) {
-    const user = await db
+   getProfile(username: string, db: db.Database) {
+    const user =  db
       .prepare(`SELECT * FROM users WHERE username = ?`)
       .get(username);
     if (user) {
@@ -23,11 +23,11 @@ export class userService {
     return { success: false, user: null };
   }
 
-  async checkUserExist_id(db: db.Database, id: number) {
+   checkUserExist_id(db: db.Database, id: number) {
     if (!id) {
       return { success: false, error: "id couldn't read" };
     }
-    const user = (await db
+    const user = (db
       .prepare("SELECT * FROM users WHERE id = ?")
       .get(id)) as userProfile;
     if (user) {
@@ -36,11 +36,11 @@ export class userService {
     return { success: true, user: null, error: "User not found" };
   }
 
-  async checkUserExist_email(db: db.Database, email: string) {
+  checkUserExist_email(db: db.Database, email: string) {
     if (!email) {
       return { success: false, error: "email couldn't read" };
     }
-    const user = (await db
+    const user = ( db
       .prepare("SELECT * FROM users WHERE email = ?")
       .get(email)) as userProfile;
     if (user) {
@@ -49,11 +49,11 @@ export class userService {
     return { success: true, user: null, error: "User not found" };
   }
 
-  async checkUserExist_username(db: db.Database, username: string) {
+   checkUserExist_username(db: db.Database, username: string) {
     if (!username) {
       return { success: false, error: "username couldn't read" };
     }
-    const user = (await db
+    const user = ( db
       .prepare("SELECT * FROM users WHERE username = ?")
       .get(username)) as userProfile;
     if (user) {
@@ -62,13 +62,13 @@ export class userService {
     return { success: true, user: null, error: "User not found" };
   }
 
-  async deleteUser(db: db.Database, username: string) {
+   deleteUser(db: db.Database, username: string) {
     if (!username) {
       return { success: false, error: "username couldn't read" };
     }
 
-    await publishQueue("user_delete", { username: username });
-    const existingUser = await this.checkUserExist_username(db, username);
+     publishQueue("user_delete", { username: username });
+    const existingUser =  this.checkUserExist_username(db, username);
     if (!existingUser.success) {
       return { success: false, error: "User not found" };
     }
@@ -83,7 +83,7 @@ export class userService {
     return { success: true, error: null };
   }
 
-  async userSearch(db: db.Database, searchTerm: string, currentUser: any) {
+   userSearch(db: db.Database, searchTerm: string, currentUser: any) {
     const minLength = 2;
     const limit = 5;
 
@@ -97,7 +97,7 @@ export class userService {
     }
 
     const trimmedSearchTerm = searchTerm.trim();
-    const searchResults = await db
+    const searchResults =  db
       .prepare(
         `
       SELECT id, username, status, last_active, avatar_url

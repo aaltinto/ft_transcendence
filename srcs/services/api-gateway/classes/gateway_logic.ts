@@ -15,6 +15,9 @@ export function requiresJWT(url: string) {
   if (parts[1] === "auth" && url !== "/auth/refresh" && url !== "/auth/logout") {
     return false;
   }
+  if (parts[1] === "user" && url === "/user/statistics/game/pvp") {
+    return false;
+  }
   return true;
 }
 

@@ -6,6 +6,7 @@ import { consumeQueue } from './routes/message.js';
 import friendRoutes from './routes/friends.js';
 import heartbeat from './routes/onlineStat.js'
 import { heartbeatActions } from './classes/heartbeat.js';
+import userrStatistics from './routes/statistic.js'
 dotenv.config();
 
 const app = Fastify();
@@ -52,6 +53,7 @@ consumeQueue('user_created', async (msg: {username: string, url?: string}) => {
     }
     console.log('user create', msg.username);
 });
+app.register(userrStatistics, db);
 app.register(userManagement, db);
 app.register(heartbeat, db);
 friendRoutes(app);

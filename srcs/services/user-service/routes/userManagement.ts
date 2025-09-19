@@ -2,7 +2,8 @@ import { FastifyReply, FastifyInstance, FastifyRequest } from "fastify";
 import Database from "better-sqlite3";
 import { publishQueue } from "./message.js";
 import { userProfile, userService } from "../classes/userClass.js";
-import fp from "fastify-plugin"
+import fp from "fastify-plugin";
+import GameStats from "../classes/stats.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -19,6 +20,7 @@ function userManagement(
   }
 
   let userClass = new userService;
+  const stats = new GameStats;
 
   fastify.get(
     "/profile",
@@ -30,7 +32,11 @@ function userManagement(
           return reply.status(404).send("User not found");
         }
         const parsedUser = profileRes.user as userProfile;
-        return reply.status(200).send(parsedUser);
+        const rank = stats.getUserRanking(db, parsedUser.id);
+        if (!rank.success){
+          return reply.status(500).send(`Error while fetching stats: ${rank.error}`);
+        }
+        return reply.status(200).send({user: parsedUser, rank: rank.rank});
     }
   );
 

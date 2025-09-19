@@ -41,6 +41,23 @@ declare global {
     last_active: Date;
     created_at: Date;
   }
+
+  interface matches {
+    player1: {
+        id: number;
+        username: string;
+    } | null;
+    player2: {
+        id: number;
+        username: string;
+    } | null;
+    gameId: number;
+    player_id_1: number;
+    player_id_2: number;
+    score_p_1: number;
+    score_p_2: number;
+    played_at: Date;
+}
 }
 const User = new user();
 const friends = new friendsActions();
@@ -61,8 +78,11 @@ export async function ProfilePage(
     throw new Error(`Unexpected status: ${response.status}`);
   }
 
-  const userProfile = (await response.json()) as userProfile;
-  console.log("avatar url:", userProfile.avatar_url);
+  let offset = 0;
+  let count = 0;
+  const data = await response.json();
+  const userProfile = data.user as userProfile;
+  const rank = data.rank as {score: number, rank: number};
   const createdDate = new Date(userProfile.created_at);
   const formattedCreatedDate = createdDate.toLocaleDateString("tr-TR", {
     year: "numeric",
@@ -154,7 +174,7 @@ export async function ProfilePage(
                   <div class="flex justify-between items-center">
                     <span class="text-gray-300">Sıralama</span>
                     <span class="text-2xl font-bold text-yellow-500">#${
-                      userProfile.id
+                      rank.rank
                     }</span>
                   </div>
                 </div>
@@ -162,16 +182,8 @@ export async function ProfilePage(
                   <div class="flex justify-between items-center">
                     <span class="text-gray-300">Toplam Puan</span>
                     <span class="text-2xl font-bold text-purple-400">${
-                      userProfile.id
+                      rank.score
                     }</span>
-                  </div>
-                </div>
-                <div class="bg-white/5 rounded-xl p-4">
-                  <div class="flex justify-between items-center">
-                    <span class="text-gray-300">Kazanma Oranı</span>
-                    <span class="text-2xl font-bold text-green-400">${
-                      userProfile.id
-                    }%</span>
                   </div>
                 </div>
               </div>
@@ -210,8 +222,8 @@ export async function ProfilePage(
                   <div class="text-3xl font-bold text-purple-400">${
                     userProfile.matches_played == 0
                       ? 0
-                      : (userProfile.matches_won / userProfile.matches_played) *
-                        100
+                      : Math.round((userProfile.matches_won / userProfile.matches_played) *
+                        100)
                   }%</div>
                   <div class="text-gray-300 text-sm">Başarı Oranı</div>
                 </div>
@@ -225,36 +237,10 @@ export async function ProfilePage(
                 Son Maçlar
               </h3>
               <div class="space-y-3" id="recentMatchesList">
-                ${`
-                  <div class="bg-white/5 rounded-xl p-4 flex justify-between items-center hover:bg-white/10 transition-colors duration-200">
-                    <div class="flex items-center space-x-4">
-                      <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-xl">
-                        🏓
-                      </div>
-                      <div>
-                        <div class="font-bold text-white">vs ${
-                          userProfile.id
-                        }</div>
-                        <div class="text-gray-300 text-sm">${
-                          userProfile.id
-                        }</div>
-                      </div>
-                    </div>
-                    <div class="text-right">
-                      <div class="font-bold ${
-                        "win" === "win" ? "text-green-400" : "text-red-400"
-                      }">
-                        ${"win" === "win" ? "GALİBİYET" : "MAĞLUBİYET"}
-                      </div>
-                      <div class="text-gray-300 text-sm">${userProfile.id}</div>
-                    </div>
-                  </div>
-                `}
+                
               </div>
-              <div class="mt-4 text-center">
-                <button id="recentMatchesToggle" class="btn bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-xl transition-all duration-200">
-                  Daha Fazla Göster
-                </button>
+              <div class="mt-4 text-center" id="showMore">
+                
               </div>
             </div>
           </div>
@@ -334,7 +320,80 @@ export async function ProfilePage(
   // Helper function
   const qs = (sel: string) => document.querySelector(sel) as HTMLElement;
 
-  // Event Listeners
+  async function renderRecentMatches(userId: number, offset = 0, append = false) {
+  const recentMatchesList = document.querySelector("#recentMatchesList") as HTMLElement;
+  const response = await fetchWithAuth(
+    `https://localhost:8443/user/statistics/${userId}/recent-matches?limit=5&offset=${offset}`
+  );
+  const recentMatches = await response.json() as { matches: matches[], count: number };
+
+  if (!append) {
+    recentMatchesList.innerHTML = "";
+  }
+  if (recentMatches.count === 0 && !append) {
+    recentMatchesList.innerHTML = "No recent match";
+    return;
+  }
+  recentMatchesList.innerHTML += recentMatches.matches.map(
+    (match) => `
+      <div class="bg-white/5 rounded-xl p-4 flex justify-between items-center hover:bg-white/10 transition-colors duration-200">
+        <div class="flex items-center space-x-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-xl">
+            🏓
+          </div>
+          <div>
+            <div class="font-bold text-white"> ${
+              match.player1 ? match.player1.username : "unknown"
+            } vs ${match.player2 ? match.player2.username : "unknown"}</div>
+            <div class="text-gray-300 text-sm">
+            ${match.score_p_1} - ${match.score_p_2}</div>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="font-bold ${
+            (match.player_id_1 == userId && match.score_p_1 > match.score_p_2) || (match.player_id_2 == userId && match.score_p_2 > match.score_p_1) ? "text-green-400" : "text-red-400"
+          }">
+            ${(match.player_id_1 == userId && match.score_p_1 > match.score_p_2) || (match.player_id_2 == userId && match.score_p_2 > match.score_p_1) ? "GALİBİYET" : "MAĞLUBİYET"}
+          </div>
+          <div class="text-gray-300 text-sm">${
+            new Date(match.played_at).toLocaleDateString("tr-TR", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          }</div>
+        </div>
+      </div>`
+  ).join("");
+  count += recentMatches.matches.length;
+  const recentMatchesShowMore = qs("#showMore");
+  if (recentMatchesShowMore) {
+    recentMatchesShowMore.innerHTML = "";
+    if (recentMatches.count > count) {
+      recentMatchesShowMore.innerHTML = `
+      <button id="recentMatchesToggle" class="btn bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-xl transition-all duration-200">
+        Daha Fazla Göster
+      </button>`
+    }
+  }
+}
+
+
+  const recentMatchesList = qs("#recentMatchesList");
+  if (recentMatchesList) {
+   await renderRecentMatches(userProfile.id, offset);
+  }
+
+  const recentMatchesToggle = qs("#recentMatchesToggle");
+  if (recentMatchesToggle) {
+    recentMatchesToggle.addEventListener("click", async () => {
+      offset += 5;
+
+      renderRecentMatches(userProfile.id, offset, true);
+    });
+  }
 
   // Edit profile button
   window.editProfile = () => {

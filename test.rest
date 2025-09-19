@@ -2,7 +2,7 @@
 # Content-Type: application/json
 
 # {
-#   "username": "ali",
+#   "username": "admin",
 #   "password": "123"
 # }
 
@@ -14,6 +14,20 @@
 # Cookie: token=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJlZnJlc2gta2V5LTEifQ.eyJpZCI6MiwidXNlcm5hbWUiOiJhbGkiLCJyb2xlIjoidXNlciIsImp0aSI6ImU4Yzk5NzdiLWE1MTYtNDlhNy1hZmQ4LTUwYjc1NmU3MDc5NyIsImlhdCI6MTc1NTg3MDk2MCwiZXhwIjoxNzU4MjMxNjMxMTk0LCJhdWQiOiJhcGktZ2F0ZXdheSIsImlzcyI6ImF1dGgtc2VydmljZSJ9.IiRd6522lLUalzh8hIdrc-FhysqneHyAK9AW0_Gyl_jW-PJ4_m_MUr--4hT2k-OLV5oxdodmlV_1DS3r8ZY6NvW8YtTbArz_FiI7bRKnZDA3y57jOUNL3V2q1brSCq7m9_jPhe1C38HRsbLVxuQUrrFvWDY67_36lyZ5fTkR8JZpn1YMctCHrPHiotltBK7glQkMWCmgtdSx77ZEzPe_83Q2OWQQnDwBe8BIj1N1YIxmqFqCFPX7hDlTg68NuovVUdxylLkH2y6PKhdBY8Ew-V6hANmzuRxfJWh7G_vcNDdJSVZewW0drNk_JUJhnzgFMC0otqAGWBVXuJhduD3Z_w
 
 # {}
+
+PUT https://localhost:8443/user/statistics/game/pvp
+Content-Type: application/json
+
+{
+  "gameId": 123,
+  "player_id_1": 2,
+  "player_id_2": 1,
+  "score_p_1": 5,
+  "score_p_2": 10
+}
+
+# GET https://localhost:8443/user/statistics/1/recent-matches?limit=5&offset=0
+# Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFjY2Vzcy1rZXktMSJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJhZG1pbiIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc1ODMwMzk3OCwiZXhwIjoxNzU4MzA0ODc4LCJhdWQiOiJhcGktZ2F0ZXdheSIsImlzcyI6ImF1dGgtc2VydmljZSJ9.stuOBvlhmWi_tvf9oeer4eZK9iW4vdXN0fZxqxkwqzbd1_FDB8e4DjAICc1SiO5VpDhYGeT6u9wIdmQ3a5Iahm9V3ZwC4deGD1SZA6KvtJP2ck7yWfzJn4HSRzpYAm_DVw2AjsBbumY48Wld4BTl-e_IxYc3B3f9FeNjMQpLInv5jDG6ksLvqg3hLxbvnLnXf3tbIcZVBKgCpwkIPaJK7rtd67039TYAPdsZ1ULOgd5m2tJM-3mBlWsYSa3G0XzkoWVN3j2m9R32Iou-GzoUa56KSDOzvSWVIQGBCOm-asVOQeTBBd-zeK0SKKCvwHe6x1GmozkDAG_rZ2h3r20x5Q
 
 
 # POST https://localhost:8443/auth/2fa/verify
