@@ -1,6 +1,7 @@
 TO-DO:
     FRONTEND
         - Mobil sayfa yapısı bozuk
+        - Help sayfasında navbar çalışmıyor
 
     CHAT
 
@@ -14,3 +15,4 @@ TO-DO:
     STATIC-SERVICE
 
 YAPILDI:
+    

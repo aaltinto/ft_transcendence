@@ -38,6 +38,10 @@ export function navigateTo(path: string) {
 async function router() {
   const path = window.location.pathname;
   isAuthenticated = Token.getToken() !== null;
+  if (!isAuthenticated) {
+    const response = await Token.refreshToken();
+    isAuthenticated = response.success ? true : false;
+  } 
   if (isAuthenticated) {
     navbar.innerHTML = getNavbar();
   } else {
@@ -66,12 +70,8 @@ async function router() {
   }
 
   if (!isAuthenticated && route.requiresAuth) {
-    const response = await Token.refreshToken();
-    if (!response.success) {
       navigateTo("/login");
       return;
-    }
-    isAuthenticated = true;
   }
 
   if (path.startsWith("/profile/")) {

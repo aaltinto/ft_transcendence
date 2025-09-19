@@ -19,10 +19,22 @@ function initDB() {
       status TEXT DEFAULT 'offline',
       matches_played INTEGER DEFAULT 0,
       matches_won INTEGER DEFAULT 0,
+      points INTEGER DEFAULT 0,
       last_active TIMESTAMP,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
   `);
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS matches (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      player_id_1 INTEGER NOT NULL,
+      player_id_2 INTEGER NOT NULL,
+      score_p_1 INTEGER NOT NULL,
+      score_p_2 INTEGER NOT NULL,
+      played_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    `);
 
   // Friends relationship table
   db.exec(`

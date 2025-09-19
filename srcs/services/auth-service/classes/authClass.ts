@@ -237,7 +237,7 @@ export class authService {
     }
   }
 
-  login(db: db.Database, jwt: JWT, reply: FastifyReply, user: userInfo) {
+  login(db: db.Database, jwt: JWT, user: userInfo) {
     let family_id;
     const token_family = jwt.jwtActions.getFamilyById(db, user.id);
     if (!token_family) {

@@ -143,7 +143,6 @@ export function searchbar() {
   const searchInput = qs("#userSearchInput") as HTMLInputElement;
   const searchResultsList = qs("#searchResultsList");
   const searchResults = qs("#searchResults");
-  const homeLogoBtn = qs("#homeLogoBtn");
   let searchTimeout: NodeJS.Timeout | undefined = undefined;
 
   const searchAction = new Searchbar(
@@ -152,41 +151,37 @@ export function searchbar() {
     searchResults
   );
 
-  if (homeLogoBtn) {
-    homeLogoBtn.addEventListener("click", () => {
-      navigateTo("/");
+  if (searchInput && searchResults && searchResultsList) {
+    // Search input handler
+    searchInput.addEventListener("input", (e) => {
+      const query = (e.target as HTMLInputElement).value.trim();
+
+      // Clear previous timeout
+      if (searchTimeout) {
+        clearTimeout(searchTimeout);
+      }
+
+      // Debounce search requests
+      searchTimeout = setTimeout(() => {
+        searchAction.performUserSearch(query);
+      }, 300);
     });
 
-    if (searchInput && searchResults && searchResultsList) {
-      // Search input handler
-      searchInput.addEventListener("input", (e) => {
-        const query = (e.target as HTMLInputElement).value.trim();
+    // Hide search results when clicking outside
+    document.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement;
+      if (!searchInput.contains(target) && !searchResults.contains(target)) {
+        searchResults.classList.add("hidden");
+      }
+    });
 
-        // Clear previous timeout
-        if (searchTimeout) {
-          clearTimeout(searchTimeout);
-        }
-
-        // Debounce search requests
-        searchTimeout = setTimeout(() => {
-          searchAction.performUserSearch(query);
-        }, 300);
-      });
-
-      // Hide search results when clicking outside
-      document.addEventListener("click", (e) => {
-        const target = e.target as HTMLElement;
-        if (!searchInput.contains(target) && !searchResults.contains(target)) {
-          searchResults.classList.add("hidden");
-        }
-      });
-
-      // Show results when input is focused and has value
-      searchInput.addEventListener("focus", () => {
-        if (searchInput.value.trim().length >= 2) {
-          searchResults.classList.remove("hidden");
-        }
-      });
-    }
+    // Show results when input is focused and has value
+    searchInput.addEventListener("focus", () => {
+      if (searchInput.value.trim().length >= 2) {
+        searchResults.classList.remove("hidden");
+      } else {
+        searchResults.classList.add("hidden");
+      }
+    });
   }
 }

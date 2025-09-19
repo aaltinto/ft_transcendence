@@ -6,7 +6,6 @@ import { authService, userInfo } from "../classes/authClass.js";
 import fp from "fastify-plugin";
 import { JWT } from "../classes/jwt.js";
 import { tokenPayload } from "../classes/jwt";
-import { error } from "console";
 
 async function authPlugin(
   fastify: FastifyInstance,
@@ -135,31 +134,27 @@ async function authPlugin(
           }
 
           if (dbUser.role == "admin") {
-            const result = auth.login(
-              opts.db,
-              opts.jwt,
-              reply,
-              dbUser as userInfo
-            );
-            if (result.success && result.access && result.refresh) {
-              reply.setCookie("refreshToken", result.refresh!, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "strict",
-                maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-                path: "/auth/refresh",
-              });
-
-              return reply.status(200).send({
-                success: true,
-                accessToken: result.access!,
-                user: {
-                  id: dbUser.id,
-                  username: dbUser.username,
-                  role: dbUser.role,
-                },
-              });
+            const result = auth.login(opts.db, opts.jwt, dbUser as userInfo);
+            if (!result.success || !result.access || !result.refresh) {
+              reply.status(400).send({ error: `Error ${result.error}` });
             }
+            reply.setCookie("refreshToken", result.refresh!, {
+              httpOnly: true,
+              secure: process.env.NODE_ENV === "production",
+              sameSite: "strict",
+              maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+              path: "/auth/refresh",
+            });
+
+            return reply.status(200).send({
+              success: true,
+              accessToken: result.access!,
+              user: {
+                id: dbUser.id,
+                username: dbUser.username,
+                role: dbUser.role,
+              },
+            });
           }
 
           const ret = await auth.emailVerificationSend(
@@ -182,25 +177,28 @@ async function authPlugin(
     }
   );
 
-  fastify.get("/logout", async (request: FastifyRequest, reply: FastifyReply) => {
-    const userDataHeader = request.headers['x-user-data'] as string | null;
-    if (!userDataHeader) {
-      console.log("Missing user data");
-      return reply.status(400).send({ error: "Missing user data" });
+  fastify.get(
+    "/logout",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const userDataHeader = request.headers["x-user-data"] as string | null;
+      if (!userDataHeader) {
+        console.log("Missing user data");
+        return reply.status(400).send({ error: "Missing user data" });
+      }
+      const userData = JSON.parse(userDataHeader) as tokenPayload;
+      const result = auth.logout(opts.db, opts.jwt, userData.id);
+      if (!result) {
+        return reply.status(500).send({ error: "JWT family couldn't deleted" });
+      }
+      reply.clearCookie("refreshToken", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/auth/refresh",
+      });
+      reply.status(200).send({ message: "Logout successful" });
     }
-    const userData = JSON.parse(userDataHeader) as tokenPayload;
-    const result = auth.logout(opts.db, opts.jwt, userData.id);
-    if (!result) {
-      return reply.status(500).send({ error: "JWT family couldn't deleted" });
-    }
-    reply.clearCookie("refreshToken", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/auth/refresh",
-    });
-    reply.status(200).send({ message:"Logout successful" });
-  })
+  );
 }
 
 export default fp(authPlugin);

@@ -92,7 +92,7 @@ async function twoFactorAuth(
         }
       }
       const userInfo = user as userInfo;
-      const tokens = auth.login(opts.db, opts.jwt, reply, userInfo);
+      const tokens = auth.login(opts.db, opts.jwt, userInfo);
       if (!tokens.success) {
         return reply.status(500).send({
           success: false,
