@@ -389,8 +389,7 @@ export async function ProfilePage(
   const recentMatchesToggle = qs("#recentMatchesToggle");
   if (recentMatchesToggle) {
     recentMatchesToggle.addEventListener("click", async () => {
-      offset += 5;
-
+      offset += count;
       renderRecentMatches(userProfile.id, offset, true);
     });
   }

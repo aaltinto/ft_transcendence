@@ -117,9 +117,12 @@ const heartBeat = async () => {
     console.error("failed to ping backend:", err);
   }
 };
-let intervalId;
+let intervalId = null;
 if (isAuthenticated) {
   intervalId = setInterval(heartBeat, 50000);
 } else {
-  clearInterval(intervalId);
+  if (intervalId) {
+    clearInterval(intervalId);
+    intervalId = null;
+  }
 }

@@ -6,6 +6,8 @@ interface UserStat {
   display_name: string;
   avatar_url: string;
   score: number;
+  matches_played: number;
+  matches_won: number;
   rank: number;
 }
 
@@ -15,8 +17,8 @@ export default class GameStats {
       const data = db
         .prepare(
           `
-            SELECT username, display_name, avatar_url, score,
-                RANK() OVER (ORDER BY score DESC) AS rank
+            SELECT username, display_name, avatar_url, score, matches_played, matches_won,
+                ROW_NUMBER() OVER (ORDER BY score DESC) AS rank
             FROM users
             LIMIT ?
             OFFSET ?
@@ -58,6 +60,18 @@ export default class GameStats {
     } catch (err) {
       console.error("Error:", err);
       return { success: false, rank: null, error: err };
+    }
+  }
+
+  getUserCount(db: Database.Database) {
+    try {
+      // Query up to 11 users to check if there are more than 10
+      const rows = db.prepare(`SELECT id FROM users LIMIT 11`).all();
+      const count = rows.length > 10 ? 10 : rows.length;
+      return { success: true, count, error: null };
+    } catch (err) {
+      console.error("Error:", err);
+      return { success: false, count: 0, error: err };
     }
   }
 
@@ -118,7 +132,7 @@ export default class GameStats {
       if (!result2.success) {
         return { success: false, error: "Error: SQL error" };
       }
-      return {success: true, error: null};
+      return { success: true, error: null };
     } catch (err) {
       console.error("Error:", err);
       return { success: false, error: "Error: SQL error" };
@@ -127,11 +141,31 @@ export default class GameStats {
 
   getMatchCount(db: Database.Database, userId: number) {
     try {
-      const row = db.prepare(`
+      const row = db
+        .prepare(
+          `
         SELECT COUNT(*) as count
         FROM matches
         WHERE player_id_1 = ? OR player_id_2 = ?
-      `).get(userId, userId) as {count: number};
+      `
+        )
+        .get(userId, userId) as { count: number };
+      const countStmt = db.prepare(`
+        SELECT COUNT(*) as count FROM matches
+        WHERE player_id_1 = ? OR player_id_2 = ?
+      `);
+      const { count } = countStmt.get(userId, userId) as {count: number};
+      if (count > 25) {
+        db.prepare(`
+          DELETE FROM matches
+          WHERE id IN (
+            SELECT id FROM matches
+            WHERE player_id_1 = ? OR player_id_2 = ?
+            ORDER BY played_at ASC
+            LIMIT ?
+          )
+        `).run(userId, userId, count - 25);
+      }
       return { success: true, count: row.count, error: null };
     } catch (err) {
       console.error("Error:", err);
@@ -139,17 +173,26 @@ export default class GameStats {
     }
   }
 
-  getRecentMatches(db: Database.Database, userId: number, offset: number, limit: number) {
+  getRecentMatches(
+    db: Database.Database,
+    userId: number,
+    offset: number,
+    limit: number
+  ) {
     try {
-      const matches = db.prepare(`
+      const matches = db
+        .prepare(
+          `
         SELECT * FROM matches WHERE player_id_1 = ? OR player_id_2 = ?
         LIMIT ? 
         OFFSET ?
-        `).all(userId, userId, limit, offset) as gamePvP[];
-      return {success: true, matches, count: matches.length, error: null};
+        `
+        )
+        .all(userId, userId, limit, offset) as gamePvP[];
+      return { success: true, matches, count: matches.length, error: null };
     } catch (err) {
       console.error("Error: ", err);
-      return {success: false, error: err};
+      return { success: false, error: err };
     }
   }
 }

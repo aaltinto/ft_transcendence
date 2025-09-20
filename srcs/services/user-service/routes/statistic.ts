@@ -42,12 +42,16 @@ function userStatistics(fastify: FastifyInstance, db: Database.Database): void {
 
   fastify.get<{ Params: { userId: string } }>("/statistics/:userId/recent-matches", (request: FastifyRequest<{ Params: { userId: string } }>, reply: FastifyReply) => {
     const { userId } = request.params;
-    const { limit, offset } = request.query as {limit: number, offset: number};
+    let { limit, offset } = request.query as {limit: number, offset: number};
+    if (!limit || !offset) {
+      limit = limit ? limit : 5;
+      offset = offset ? offset : 0;
+    }
     const recentMatches = statsActions.getRecentMatches(db, Number(userId), offset, limit);
     if (!recentMatches.success) {
       return reply.status(500).send({ error: recentMatches.error });
     }
-    const count = statsActions.getMatchCount(db, Number(userId));
+    let count = statsActions.getMatchCount(db, Number(userId));
     if (!count.success) {
       return reply.status(500).send({ error: count.error });
     }
@@ -66,6 +70,25 @@ function userStatistics(fastify: FastifyInstance, db: Database.Database): void {
 
     reply.status(200).send({matches: merged, count: count.count});
   });
+
+  fastify.get("/statistics/leaderboard", (request: FastifyRequest, reply: FastifyReply) => {
+    let { limit, offset } = request.query as {limit: number, offset: number};
+    
+    if (offset + limit > 10 || limit > 10) {
+      offset = 0;
+      limit = 10;
+    }
+    const leaderboard = statsActions.getLeaderBoard(db, limit, offset);
+    if (!leaderboard.success || !leaderboard.leaderboard) {
+      console.log("Error:", leaderboard.error);
+      return reply.status(500).send({error: `Error:, ${leaderboard.error}`});
+    }
+    const userCount = statsActions.getUserCount(db);
+    if (!userCount.success) {
+      return reply.status(500).send({error: `Error:, ${userCount.error}`});
+    }
+    return reply.status(200).send({ leaderboard: leaderboard.leaderboard, count: userCount.count});
+  })
 }
 
 export default fp(userStatistics);

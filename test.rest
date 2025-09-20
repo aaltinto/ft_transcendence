@@ -21,7 +21,7 @@ Content-Type: application/json
 {
   "gameId": 123,
   "player_id_1": 2,
-  "player_id_2": 1,
+  "player_id_2": 12,
   "score_p_1": 5,
   "score_p_2": 10
 }
