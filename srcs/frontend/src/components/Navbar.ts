@@ -5,7 +5,7 @@ import { searchbar } from "./Searchbar";
 
 
 export function getNavbar() {
-  return `<nav class="bg-black/20 border-b border-white/10 px-8 py-4">
+  return `<nav class="fixed top-0 left-0 right-0 z-50 bg-black/20 border-b border-white/10 px-8 py-4 backdrop-blur-lg">
   <div class="flex justify-between items-center">
   <!-- Transcendence Logo - Home Button -->
   <div id="homeLogoBtn" class="cursor-pointer group">

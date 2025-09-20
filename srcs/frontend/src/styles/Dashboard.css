@@ -9,6 +9,12 @@
   --card-border: rgba(255, 255, 255, 0.18);
   --card-bg-1: rgba(255, 255, 255, 0.10);
   --card-bg-2: rgba(255, 255, 255, 0.05);
+  --navbar-height: 80px; /* Navbar yüksekliği */
+}
+
+/* Body padding for fixed navbar */
+body {
+  padding-top: var(--navbar-height);
 }
 
 /* Background and layout */
@@ -232,9 +238,8 @@ body.theme-night .main-sidebar {
 }
 
 body.theme-night nav {
-  position: relative;
-  z-index: 20;
-  background: rgba(10, 10, 20, 0.8);
+  background: rgba(10, 10, 20, 0.9);
+  backdrop-filter: blur(16px);
 }
 
 /* Day Theme */
@@ -263,10 +268,9 @@ body.theme-day .main-sidebar {
 }
 
 body.theme-day nav {
-  position: relative;
-  z-index: 20;
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.9);
   border-color: rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(16px);
 }
 
 body.theme-day .page-title,
