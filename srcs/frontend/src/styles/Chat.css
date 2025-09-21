@@ -1,89 +1,147 @@
-.chat-container {
-    display: flex;
-    height: calc(100vh - 4rem); /* Ana içeriğin yüksekliğine yayıl */
-    gap: 1.5rem;
-}
-
-/* Sol Sütun: Sohbet Listesi */
-.conversations-list {
-    width: 300px;
-    flex-shrink: 0; /* Küçülmesini engelle */
-    background-color: var(--background-light);
-    border-radius: 12px;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-}
-
-.conversations-list h2 {
-    font-size: 1.25rem;
-    font-weight: 500;
-    margin-top: 0;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid #374151;
-}
-
-.conversation-item {
+::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.5);
+    border-radius: 3px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(156, 163, 175, 0.8);
+  }
+  
+  /* Dark mode scrollbar */
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgba(75, 85, 99, 0.5);
+  }
+  
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(75, 85, 99, 0.8);
+  }
+  
+  @keyframes messageSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .message-item {
+    animation: messageSlideIn 0.3s ease-out;
+  }
+  
+  @keyframes typingBounce {
+    0%, 60%, 100% {
+      transform: translateY(0);
+    }
+    30% {
+      transform: translateY(-10px);
+    }
+  }
+  
+  .typing-dot {
+    animation: typingBounce 1.4s infinite ease-in-out;
+  }
+  
+  .typing-dot:nth-child(1) {
+    animation-delay: -0.32s;
+  }
+  
+  .typing-dot:nth-child(2) {
+    animation-delay: -0.16s;
+  }
+  
+  /* Message bubble tail styles */
+  .message-bubble {
+    position: relative;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  
+  .message-bubble::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 0;
+    height: 0;
+    border: 8px solid transparent;
+  }
+  
+  .message-bubble.own::before {
+    right: -16px;
+    border-left-color: #3b82f6;
+  }
+  
+  .message-bubble.other::before {
+    left: -16px;
+    border-right-color: #ffffff;
+  }
+  
+  .dark .message-bubble.other::before {
+    border-right-color: #374151;
+  }
+  
+  /* Notification styles */
+  .chat-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10000;
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    max-width: 300px;
+    animation: slideInRight 0.3s ease-out;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+  }
+  
+  @keyframes slideInRight {
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
+  .chat-notification-content {
     display: flex;
     align-items: center;
-    padding: 0.75rem;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.conversation-item:hover {
-    background-color: #374151;
-}
-
-.conversation-item img {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    margin-right: 1rem;
-}
-
-.conversation-item .username {
-    font-weight: 500;
-    color: var(--text-primary);
-}
-
-/* Sağ Sütun: Mesajlaşma Alanı */
-.message-view {
-    flex-grow: 1; /* Kalan tüm alanı kapla */
-    display: flex;
-    flex-direction: column;
-    background-color: var(--background-light);
-    border-radius: 12px;
-}
-
-.message-view-header {
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid #374151;
-    font-size: 1.1rem;
-    font-weight: 500;
-}
-
-.messages-area {
-    flex-grow: 1;
-    padding: 1.5rem;
-    overflow-y: auto; /* Mesajlar taşarsa scroll bar çıksın */
-}
-
-.message-input-area {
-    padding: 1.5rem;
-    border-top: 1px solid #374151;
-}
-
-.message-input-area input {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
+    gap: 8px;
+  }
+  
+  .chat-notification-close {
+    background: none;
     border: none;
-    background-color: #374151;
-    color: var(--text-primary);
-    font-size: 1rem;
-}
-.message-input-area input:focus {
-    outline: 2px solid var(--accent-blue);
-}
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 0;
+    margin-left: auto;
+  }
+  
+  .chat-notification-close:hover {
+    opacity: 0.7;
+  }
+  
+  /* Mobile responsiveness for message bubbles */
+  @media (max-width: 768px) {
+    .message-bubble::before {
+      display: none;
+    }
+  }

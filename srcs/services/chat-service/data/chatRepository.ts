@@ -1,13 +1,16 @@
 import db from './db.js';
 
 export function findConversationBetweenUsers(userId1: number, userId2: number): { id: number } | undefined {
+    console.log(`Looking for conversation between ${userId1} and ${userId2}`);
     const query = `
         SELECT p1.conversation_id as id
         FROM participants AS p1
         JOIN participants AS p2 ON p1.conversation_id = p2.conversation_id
         WHERE p1.user_id = ? AND p2.user_id = ?
     `;
-    return db.prepare(query).get(userId1, userId2) as { id: number } | undefined;
+    const result = db.prepare(query).get(userId1, userId2) as { id: number } | undefined;
+    console.log('Conversation found:', result);
+    return result;
 }
 
 export function createConversation(userId1: number, userId2: number): { id: number } {
@@ -58,15 +61,18 @@ export function saveMessage(
 }
 
 export function getMessagesForConversation(conversationId: number, limit: number = 50, offset: number = 0) {
+    console.log(`Getting messages for conversation ${conversationId}`);
     const query = `
         SELECT id, sender_id, content, message_type, is_read, created_at,
                file_url, file_name, file_size, file_type
         FROM messages
         WHERE conversation_id = ?
-        ORDER BY created_at DESC
+        ORDER BY created_at ASC
         LIMIT ? OFFSET ?
     `;
-    return db.prepare(query).all(conversationId, limit, offset);
+    const messages = db.prepare(query).all(conversationId, limit, offset);
+    console.log(`Retrieved ${messages.length} messages from DB:`, messages);
+    return messages;
 }
 
 export function markMessagesAsRead(conversationId: number, readerId: number) {

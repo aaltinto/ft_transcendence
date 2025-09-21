@@ -117,11 +117,16 @@ export class ChatController {
     }
 
     public async getConversationHistory(userId: number, otherUserId: number) {
+        console.log(`Getting conversation history between ${userId} and ${otherUserId}`);
         const conversation = chatRepository.findConversationBetweenUsers(userId, otherUserId);
         if (!conversation) {
+            console.log('No conversation found, returning empty array');
             return [];
         }
-        return chatRepository.getMessagesForConversation(conversation.id);
+        console.log(`Found conversation ${conversation.id}`);
+        const messages = chatRepository.getMessagesForConversation(conversation.id);
+        console.log(`Retrieved ${messages.length} messages:`, messages);
+        return messages;
     }
 
     public async blockUser(blockerId: number, blockedId: number) {
