@@ -140,6 +140,22 @@ export class ChatAPI {
     }
   }
 
+  // Get blocked users (current user)
+  async getBlockedUsers(): Promise<{ success: boolean; data?: number[]; error?: string }> {
+    try {
+      const response = await fetchWithAuth(`${this.baseUrl}/blocked`);
+      if (!response.ok) {
+        const error = await response.json();
+        return { success: false, error: error.error || 'Failed to fetch blocked users' };
+      }
+      const result = await response.json();
+      return { success: true, data: result.data || [] };
+    } catch (error) {
+      console.error('Failed to fetch blocked users:', error);
+      return { success: false, error: 'Network error' };
+    }
+  }
+
   // Get user profile (using user-service)
   async getUserProfile(username: string): Promise<{ success: boolean; data?: User; error?: string }> {
     try {
@@ -228,8 +244,8 @@ export class ChatAPI {
       const userId = this.getCurrentUserId();
       if (!userId) return { success: false, error: 'User not authenticated' };
 
-      const response = await fetchWithAuth(`${this.userBaseUrl}/profile/${userId}/friends/${friendId}/reject`, {
-        method: 'PATCH'
+      const response = await fetchWithAuth(`${this.userBaseUrl}/profile/${userId}/friends/${friendId}`, {
+        method: 'DELETE'
       });
       
       if (!response.ok) {

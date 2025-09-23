@@ -139,6 +139,11 @@ export class ChatController {
         return { success: true, message: `User ${blockedId} has been unblocked.` };
     }
 
+    public async getBlockedUsers(userId: number) {
+        const rows = chatRepository.getBlockedUsers(userId);
+        return rows.map(r => r.blocked_id);
+    }
+
     private sendMessageToUser(userId: number, message: { type: string, payload: any }) {
         const connections = this.connectionManager.getUserConnections(userId);
         if (connections && connections.size > 0) {

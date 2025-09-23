@@ -101,6 +101,11 @@ export function isUserBlocked(potentialBlockerId: number, potentialBlockedId: nu
     return result !== undefined;
 }
 
+export function getBlockedUsers(blockerId: number): { blocked_id: number }[] {
+    const query = 'SELECT blocked_id FROM blocked_users WHERE blocker_id = ? ORDER BY blocked_id ASC';
+    return db.prepare(query).all(blockerId) as { blocked_id: number }[];
+}
+
 export function getUserConversations(userId: number) {
     const query = `
         SELECT 

@@ -8,6 +8,7 @@ import tokenClass from '../utils/token.js';
 import { navigateTo } from '../router/index.js';
 
 let currentChatUser: User | null = null;
+const locallyBlockedUserIds = new Set<number>();
 
 export async function ChatPage() {
   const Token = new tokenClass();
@@ -210,6 +211,11 @@ async function initializeChatFunctionality(userId: number) {
   setupMobileResponsiveness();  
   setupChatFunctionality();  
   setupChatEventListeners();
+
+  const blockBtn = document.getElementById('blockUserBtn');
+  if (blockBtn) {
+    blockBtn.addEventListener('click', () => (window as any).toggleBlockCurrentUser());
+  }
 }
 
 function setupFriendsSubTabs() {
@@ -389,6 +395,12 @@ function showChatArea(user: User) {
       }
     });
   }
+
+  const btn = document.getElementById('blockUserBtn');
+  if (btn) {
+    const isBlocked = locallyBlockedUserIds.has(user.id);
+    btn.setAttribute('title', isBlocked ? 'Unblock User' : 'Block User');
+  }
 }
 
 function showEmptyState() {
@@ -503,7 +515,18 @@ async function loadFriendsList() {
 }
 
 async function loadBlockedUsers() {
-  displayBlockedUsers();
+  try {
+    const result = await chatAPI.getBlockedUsers();
+    if (result.success) {
+      displayBlockedUsers(result.data || []);
+    } else {
+      console.error('Failed to load blocked users:', result.error);
+      displayBlockedUsers([]);
+    }
+  } catch (error) {
+    console.error('Failed to load blocked users:', error);
+    displayBlockedUsers([]);
+  }
 }
 
 function displayFriendRequests(requests: any[]) {
@@ -589,19 +612,37 @@ function displayFriendsList(friends: any[]) {
   }
 }
 
-function displayBlockedUsers() {
+function displayBlockedUsers(blockedUserIds: number[] = []) {
   const container = document.getElementById('blockedUsersList');
   if (!container) return;
 
-  container.innerHTML = `
-    <div class="flex items-center justify-center py-12">
-      <div class="text-center text-gray-400">
-        <div class="text-4xl mb-3">🚫</div>
-        <p class="text-base">No blocked users</p>
-        <p class="text-sm text-gray-500 mt-1">Blocked users will appear here</p>
+  if (blockedUserIds.length === 0) {
+    container.innerHTML = `
+      <div class="flex items-center justify-center py-12">
+        <div class="text-center text-gray-400">
+          <div class="text-4xl mb-3">🚫</div>
+          <p class="text-base">No blocked users</p>
+          <p class="text-sm text-gray-500 mt-1">Blocked users will appear here</p>
+        </div>
       </div>
+    `;
+    return;
+  }
+
+  // Show list of blocked IDs (basic). Optionally we could fetch user details by ID from user-service.
+  container.innerHTML = blockedUserIds.map(id => `
+    <div class="bg-white dark:bg-gray-700 rounded-lg p-3 mb-2 border border-gray-200 dark:border-gray-600 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center">#</div>
+        <div>
+          <div class="text-gray-900 dark:text-white font-medium">User ID: ${id}</div>
+          <div class="text-xs text-gray-500 dark:text-gray-400">Blocked</div>
+        </div>
+      </div>
+      <button class="text-sm px-3 py-1 rounded-md bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500"
+              onclick="unblockUserFromList(${id})">Unblock</button>
     </div>
-  `;
+  `).join('');
 }
 
 // Global functions for window object
@@ -611,6 +652,39 @@ function displayBlockedUsers() {
   await chatManager.startConversation(user);
   // showChatArea will be called by the event listener
 };
+
+  // Toggle block/unblock current chat user
+  (window as any).toggleBlockCurrentUser = async () => {
+    if (!currentChatUser) return;
+    const userId = currentChatUser.id;
+    const isBlocked = locallyBlockedUserIds.has(userId);
+    try {
+      if (!isBlocked) {
+        const res = await chatAPI.blockUser(userId);
+        if (res.success) {
+          locallyBlockedUserIds.add(userId);
+          chatNotifications.showInAppNotification('User blocked', 'success');
+          const btn = document.getElementById('blockUserBtn');
+          if (btn) btn.setAttribute('title', 'Unblock User');
+        } else {
+          chatNotifications.showInAppNotification(res.error || 'Failed to block user', 'error');
+        }
+      } else {
+        const res = await chatAPI.unblockUser(userId);
+        if (res.success) {
+          locallyBlockedUserIds.delete(userId);
+          chatNotifications.showInAppNotification('User unblocked', 'success');
+          const btn = document.getElementById('blockUserBtn');
+          if (btn) btn.setAttribute('title', 'Block User');
+        } else {
+          chatNotifications.showInAppNotification(res.error || 'Failed to unblock user', 'error');
+        }
+      }
+    } catch (e) {
+      console.error('Block/unblock error:', e);
+      chatNotifications.showInAppNotification('An error occurred', 'error');
+    }
+  };
 
 (window as any).sendFriendRequest = async (userId: number) => {
   try {
@@ -625,6 +699,22 @@ function displayBlockedUsers() {
     chatNotifications.showInAppNotification('An error occurred', 'error');
   }
 };
+
+  (window as any).unblockUserFromList = async (userId: number) => {
+    try {
+      const result = await chatAPI.unblockUser(userId);
+      if (result.success) {
+        locallyBlockedUserIds.delete(userId);
+        chatNotifications.showInAppNotification('User unblocked', 'success');
+        await loadBlockedUsers();
+      } else {
+        chatNotifications.showInAppNotification(result.error || 'Failed to unblock', 'error');
+      }
+    } catch (e) {
+      console.error('Failed to unblock:', e);
+      chatNotifications.showInAppNotification('An error occurred', 'error');
+    }
+  };
 
 (window as any).acceptFriendRequestFromList = async (friendId: number) => {
   const result = await chatAPI.acceptFriendRequest(friendId);
