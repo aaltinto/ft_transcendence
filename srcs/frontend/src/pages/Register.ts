@@ -4,34 +4,105 @@ import "../styles/LoginRegister.css"; // <-- ORTAK STİL DOSYAMIZI BURAYA DA IMP
 export function RegisterPage() {
   const app = document.querySelector<HTMLDivElement>("#app")!;
 
+  // Register sayfası için dil desteği
+  if (!window.languages) {
+    window.languages = {
+      tr: {},
+      en: {},
+      ru: {}
+    };
+  }
+
+  // Register sayfası çevirileri
+  Object.assign(window.languages.tr, {
+    createAccount: "Hesap Oluştur",
+    username: "Kullanıcı Adı",
+    usernamePlaceholder: "Benzersiz bir kullanıcı adı seçin",
+    email: "E-posta",
+    emailPlaceholder: "E-posta adresiniz",
+    password: "Şifre",
+    registerButton: "Kayıt Ol",
+    alreadyHaveAccount: "Zaten bir hesabın var mı?",
+    loginLink: "Giriş Yap"
+  });
+
+  Object.assign(window.languages.en, {
+    createAccount: "Create Account",
+    username: "Username",
+    usernamePlaceholder: "Choose a unique username",
+    email: "Email",
+    emailPlaceholder: "Your email address",
+    password: "Password",
+    registerButton: "Sign Up",
+    alreadyHaveAccount: "Already have an account?",
+    loginLink: "Login"
+  });
+
+  Object.assign(window.languages.ru, {
+    createAccount: "Создать аккаунт",
+    username: "Имя пользователя",
+    usernamePlaceholder: "Выберите уникальное имя пользователя",
+    email: "Электронная почта",
+    emailPlaceholder: "Ваш адрес электронной почты",
+    password: "Пароль",
+    registerButton: "Зарегистрироваться",
+    alreadyHaveAccount: "Уже есть аккаунт?",
+    loginLink: "Войти"
+  });
+
+  if (!window.currentLanguage) {
+    window.currentLanguage = "tr";
+  }
+
   app.innerHTML = `
     <div class="login-container-modern">
-      <h2>Hesap Oluştur</h2>
+      <h2 data-lang="createAccount">Hesap Oluştur</h2>
       <form id="registerForm">
         <div class="form-group-modern">
-          <label for="username">Kullanıcı Adı</label>
-          <input type="text" id="username" name="username" placeholder="Benzersiz bir kullanıcı adı seçin" required>
+          <label for="username" data-lang="username">Kullanıcı Adı</label>
+          <input type="text" id="username" name="username" data-lang-placeholder="usernamePlaceholder" placeholder="Benzersiz bir kullanıcı adı seçin" required>
         </div>
         <div class="form-group-modern">
-          <label for="email">E-posta</label>
-          <input type="email" id="email" name="email" placeholder="E-posta adresiniz" required>
+          <label for="email" data-lang="email">E-posta</label>
+          <input type="email" id="email" name="email" data-lang-placeholder="emailPlaceholder" placeholder="E-posta adresiniz" required>
         </div>
         <div class="form-group-modern">
-          <label for="password">Şifre</label>
+          <label for="password" data-lang="password">Şifre</label>
           <input type="password" id="password" name="password" placeholder="••••••••" required>
         </div>
-        <button type="submit" class="submit-btn-modern">Kayıt Ol</button>
+        <button type="submit" class="submit-btn-modern" data-lang="registerButton">Kayıt Ol</button>
         <p id="message" class="message-area-modern"></p>
       </form>
 
       <p style="margin-top: 1.5rem; color: rgba(255,255,255,0.6);">
-        Zaten bir hesabın var mı? <a href="/login" style="color: #fff; font-weight: 500;">Giriş Yap</a>
+        <span data-lang="alreadyHaveAccount">Zaten bir hesabın var mı?</span> <a href="/login" style="color: #fff; font-weight: 500;" data-lang="loginLink">Giriş Yap</a>
       </p>
     </div>
   `;
 
   // Sayfanın body'sine modern temamızın class'ını ekliyoruz
   document.body.className = "modern-body";
+
+  // Dil güncelleme fonksiyonu
+  function updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    document.title = lang.title || "Transcendence - Register";
+    
+    // data-lang attribute'lu elementleri güncelle
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+
+    // Placeholder'ları güncelle
+    document.querySelectorAll("[data-lang-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-lang-placeholder")!;
+      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
+    });
+  }
+
+  // Dil güncelleme fonksiyonunu çalıştır
+  updateLanguageDisplay();
 
   const form = document.getElementById("registerForm") as HTMLFormElement;
   const messageElement = document.getElementById(
