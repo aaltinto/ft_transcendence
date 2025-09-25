@@ -198,17 +198,7 @@ export async function GamePage() {
               <li class="flex items-center"><span class="mr-2 text-purple-400">🏓</span> <span data-lang="rule3">Paddle'ın farklı yerlerine çarpma açısını değiştirir</span></li>
               <li class="flex items-center"><span class="mr-2 text-green-400">⏱️</span> <span data-lang="rule4">Gerçek zamanlı physics engine</span></li>
             </ul>
-          </div>
-          
-          <!-- Game Rules -->
-          <div class="game-card rounded-xl p-6">
-            <h3 class="text-2xl font-bold mb-4 text-center text-green-300">📋 Kurallar</h3>
-            <ul class="space-y-2 text-sm">
-              <li class="flex items-center"><span class="mr-2 text-yellow-400">🎯</span> İlk 5 puana ulaşan kazanır</li>
-              <li class="flex items-center"><span class="mr-2 text-blue-400">⚡</span> Paddle ile topun hızını kontrol et</li>
-              <li class="flex items-center"><span class="mr-2 text-purple-400">🏓</span> Paddle'ın farklı yerlerine çarpma açısını değiştirir</li>
-              <li class="flex items-center"><span class="mr-2 text-green-400">⏱️</span> Gerçek zamanlı physics engine</li>
-            </ul>
+
           </div>
         </div>
       </div>
@@ -235,9 +225,6 @@ export async function GamePage() {
     });
   }
 
-  // Dil güncelleme fonksiyonunu çalıştır
-  updateLanguageDisplay();
-
   // Debug info güncelleme fonksiyonları
   window.updateDebugInfo = function(info: any) {
     Object.keys(info).forEach(key => {
@@ -263,4 +250,7 @@ export async function GamePage() {
   } catch (e) {
     console.error('PongGameClient init error:', e);
   }
+
+  // Dil güncelleme fonksiyonunu çalıştır
+  updateLanguageDisplay();
 }

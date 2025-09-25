@@ -34,7 +34,114 @@ export async function ChatPage() {
   // Initialize chat manager
   await chatManager.initialize(currentUser.id);
 
-  const app = document.querySelector<HTMLDivElement>('#app')!;
+  // Chat sayfası için dil desteği
+  if (!window.languages) {
+    window.languages = {
+      tr: {},
+      en: {},
+      ru: {}
+    };
+  }
+
+  // Chat sayfası çevirileri
+  Object.assign(window.languages.tr, {
+    title: "Transcendence - Sohbet",
+    friends: "Arkadaşlar",
+    requests: "İstekler",
+    blockedTab: "Engellenmiş",
+    noConversations: "Henüz konuşma yok",
+    startConversation: "Arkadaşlarınızla sohbet başlatın",
+    noFriendRequests: "Arkadaşlık isteği yok",
+    newRequestsAppear: "Yeni istekler burada görünecek",
+    noBlockedUsers: "Engellenmiş kullanıcı yok",
+    blockedUsersAppear: "Engellenmiş kullanıcılar burada görünecek",
+    welcomeToChat: "Sohbete Hoş Geldin",
+    selectConversation: "Mesajlaşmaya başlamak için bir konuşma seçin",
+    online: "Çevrimiçi",
+    offline: "Çevrimdışı",
+    typing: "yazıyor...",
+    typeMessage: "Bir mesaj yazın...",
+    inviteToGame: "Oyuna Davet Et",
+    blockUser: "Kullanıcıyı Engelle",
+    unblockUser: "Engeli Kaldır",
+    accept: "Kabul Et",
+    reject: "Reddet",
+    unblock: "Engeli Kaldır",
+    noFriendsYet: "Henüz arkadaş yok",
+    searchUsers: "Arkadaş eklemek için kullanıcıları arayın",
+    friendRequestSent: "Arkadaşlık isteği gönderildi",
+    sentFriendRequest: "Arkadaşlık isteği gönderdi",
+    blockedStatus: "Engellenmiş",
+    userIdLabel: "Kullanıcı ID:"
+  });
+
+  Object.assign(window.languages.en, {
+    title: "Transcendence - Chat",
+    friends: "Friends",
+    requests: "Requests",
+    blockedTab: "Blocked",
+    noConversations: "No conversations yet",
+    startConversation: "Start a conversation with your friends",
+    noFriendRequests: "No friend requests",
+    newRequestsAppear: "New requests will appear here",
+    noBlockedUsers: "No blocked users",
+    blockedUsersAppear: "Blocked users will appear here",
+    welcomeToChat: "Welcome to Chat",
+    selectConversation: "Select a conversation to start messaging",
+    online: "Online",
+    offline: "Offline",
+    typing: "typing...",
+    typeMessage: "Type a message...",
+    inviteToGame: "Invite to Game",
+    blockUser: "Block User",
+    unblockUser: "Unblock User",
+    accept: "Accept",
+    reject: "Reject",
+    unblock: "Unblock",
+    noFriendsYet: "No friends yet",
+    searchUsers: "Search for users to add friends",
+    friendRequestSent: "Friend request sent",
+    sentFriendRequest: "Sent friend request",
+    blockedStatus: "Blocked",
+    userIdLabel: "User ID:"
+  });
+
+  Object.assign(window.languages.ru, {
+    title: "Transcendence - Чат",
+    friends: "Друзья",
+    requests: "Запросы",
+    blockedTab: "Заблокированные",
+    noConversations: "Пока нет разговоров",
+    startConversation: "Начните разговор с друзьями",
+    noFriendRequests: "Нет запросов в друзья",
+    newRequestsAppear: "Новые запросы появятся здесь",
+    noBlockedUsers: "Нет заблокированных пользователей",
+    blockedUsersAppear: "Заблокированные пользователи появятся здесь",
+    welcomeToChat: "Добро пожаловать в чат",
+    selectConversation: "Выберите разговор, чтобы начать обмен сообщениями",
+    online: "Онлайн",
+    offline: "Оффлайн",
+    typing: "печатает...",
+    typeMessage: "Введите сообщение...",
+    inviteToGame: "Пригласить в игру",
+    blockUser: "Заблокировать пользователя",
+    unblockUser: "Разблокировать пользователя",
+    accept: "Принять",
+    reject: "Отклонить",
+    unblock: "Разблокировать",
+    noFriendsYet: "Пока нет друзей",
+    searchUsers: "Найдите пользователей, чтобы добавить друзей",
+    friendRequestSent: "Запрос в друзья отправлен",
+    sentFriendRequest: "Отправил запрос в друзья",
+    blockedStatus: "Заблокирован",
+    userIdLabel: "ID пользователя:"
+  });
+
+  if (!window.currentLanguage) {
+    window.currentLanguage = "tr";
+  }
+
+  const app = document.querySelector<HTMLDivElement>('#app')!
   
   app.innerHTML = `
     <!-- Telegram-style Chat Container -->
@@ -46,14 +153,14 @@ export async function ChatPage() {
         <!-- Navigation Tabs -->
         <div class="flex border-b border-gray-200 dark:border-gray-700">
           <button id="friendsListTab" class="flex-1 px-4 py-3 text-sm font-medium text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20">
-            Friends
+            <span data-lang="friends">Arkadaşlar</span>
           </button>
           <button id="friendRequestsTab" class="flex-1 px-4 py-3 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600">
-            Requests
+            <span data-lang="requests">İstekler</span>
             <span id="friendRequestsCount" class="ml-2 bg-red-500 text-white text-xs rounded-full px-2 py-1 hidden">0</span>
           </button>
           <button id="blockedUsersTab" class="flex-1 px-4 py-3 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600">
-            Blocked
+            <span data-lang="blockedTab">Engellenmiş</span>
           </button>
         </div>
 
@@ -65,8 +172,8 @@ export async function ChatPage() {
               <div class="flex items-center justify-center py-12">
                 <div class="text-center text-gray-400">
                   <div class="text-4xl mb-3">💬</div>
-                  <p class="text-base">No conversations yet</p>
-                  <p class="text-sm text-gray-500 mt-1">Start a conversation with your friends</p>
+                  <p class="text-base" data-lang="noConversations">Henüz konuşma yok</p>
+                  <p class="text-sm text-gray-500 mt-1" data-lang="startConversation">Arkadaşlarınızla sohbet başlatın</p>
                 </div>
               </div>
             </div>
@@ -78,8 +185,8 @@ export async function ChatPage() {
               <div class="flex items-center justify-center py-12">
                 <div class="text-center text-gray-400">
                   <div class="text-4xl mb-3">📨</div>
-                  <p class="text-base">No friend requests</p>
-                  <p class="text-sm text-gray-500 mt-1">New requests will appear here</p>
+                  <p class="text-base" data-lang="noFriendRequests">Arkadaşlık isteği yok</p>
+                  <p class="text-sm text-gray-500 mt-1" data-lang="newRequestsAppear">Yeni istekler burada görünecek</p>
                 </div>
               </div>
             </div>
@@ -91,8 +198,8 @@ export async function ChatPage() {
               <div class="flex items-center justify-center py-12">
                 <div class="text-center text-gray-400">
                   <div class="text-4xl mb-3">🚫</div>
-                  <p class="text-base">No blocked users</p>
-                  <p class="text-sm text-gray-500 mt-1">Blocked users will appear here</p>
+                  <p class="text-base" data-lang="noBlockedUsers">Engellenmiş kullanıcı yok</p>
+                  <p class="text-sm text-gray-500 mt-1" data-lang="blockedUsersAppear">Engellenmiş kullanıcılar burada görünecek</p>
                 </div>
               </div>
             </div>
@@ -110,8 +217,8 @@ export async function ChatPage() {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
               </svg>
             </div>
-            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-2">Welcome to Chat</h3>
-            <p class="text-gray-500 dark:text-gray-400">Select a conversation to start messaging</p>
+            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-2" data-lang="welcomeToChat">Sohbete Hoş Geldin</h3>
+            <p class="text-gray-500 dark:text-gray-400" data-lang="selectConversation">Mesajlaşmaya başlamak için bir konuşma seçin</p>
           </div>
         </div>
 
@@ -134,12 +241,12 @@ export async function ChatPage() {
               </div>
             </div>
             <div class="flex items-center space-x-2">
-              <button id="gameInviteBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Invite to Game">
+              <button id="gameInviteBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-title-lang="inviteToGame" title="Oyuna Davet Et">
                 <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.01M15 10h1.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
               </button>
-              <button id="blockUserBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Block User">
+              <button id="blockUserBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-title-lang="blockUser" title="Kullanıcıyı Engelle">
                 <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636"/>
                 </svg>
@@ -161,7 +268,7 @@ export async function ChatPage() {
               <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
               <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
             </div>
-            <span id="typingText" class="text-sm">typing...</span>
+            <span id="typingText" class="text-sm" data-lang="typing">yazıyor...</span>
           </div>
         </div>
 
@@ -180,7 +287,8 @@ export async function ChatPage() {
             <div class="flex-1 relative">
               <textarea 
                 id="messageTextarea"
-                placeholder="Type a message..."
+                placeholder="Bir mesaj yazın..."
+                data-placeholder-lang="typeMessage"
                 class="w-full px-4 py-3 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-2xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none max-h-32"
                 rows="1"
               ></textarea>
@@ -198,6 +306,36 @@ export async function ChatPage() {
 
   // Initialize chat functionality
   await initializeChatFunctionality(currentUser.id);
+  
+  // Dil güncelleme fonksiyonu
+  function updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    document.title = lang.title || "Transcendence - Chat";
+    
+    // data-lang attribute'lu elementleri güncelle
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+
+    // Title attribute'lerini güncelle
+    document.querySelectorAll("[data-title-lang]").forEach((el) => {
+      const key = el.getAttribute("data-title-lang")!;
+      if (lang[key]) el.setAttribute("title", lang[key]);
+    });
+
+    // Placeholder'ları güncelle
+    document.querySelectorAll("[data-placeholder-lang]").forEach((el) => {
+      const key = el.getAttribute("data-placeholder-lang")!;
+      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
+    });
+  }
+
+  // Global window nesnesine ekle ki dışarıdan erişilebilsin
+  (window as any).updateChatLanguageDisplay = updateLanguageDisplay;
+
+  // Dil güncelleme fonksiyonunu çalıştır
+  updateLanguageDisplay();
   
   // Load initial data
   await loadFriendsList();
@@ -374,7 +512,8 @@ function showChatArea(user: User) {
     recipientStatus.className = `absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white dark:border-gray-800 ${user.status === 'online' ? 'bg-green-500' : 'bg-gray-400'}`;
   }
   if (recipientStatusText) {
-    recipientStatusText.textContent = user.status === 'online' ? 'Online' : 'Offline';
+    const lang = window.languages![window.currentLanguage!];
+    recipientStatusText.textContent = user.status === 'online' ? (lang.online || 'Online') : (lang.offline || 'Offline');
   }
 
   // Load and display messages
@@ -533,6 +672,8 @@ function displayFriendRequests(requests: any[]) {
   const container = document.getElementById('friendRequestsList');
   if (!container) return;
 
+  const lang = window.languages![window.currentLanguage!];
+
   if (requests.length === 0) {
     container.innerHTML = `
       <div class="flex items-center justify-center py-12">
@@ -552,16 +693,16 @@ function displayFriendRequests(requests: any[]) {
           </div>
           <div class="flex-1">
             <div class="text-gray-900 dark:text-white font-medium">${request.username}</div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Sent friend request</div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">${lang.sentFriendRequest || 'Sent friend request'}</div>
           </div>
           <div class="flex space-x-2">
             <button onclick="acceptFriendRequestFromList(${request.id})" 
                     class="bg-green-500 hover:bg-green-600 text-white text-sm px-3 py-1 rounded-lg transition-colors">
-              Accept
+              ${lang.accept || 'Accept'}
             </button>
             <button onclick="rejectFriendRequestFromList(${request.id})" 
                     class="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded-lg transition-colors">
-              Reject
+              ${lang.reject || 'Reject'}
             </button>
           </div>
         </div>
@@ -574,13 +715,15 @@ function displayFriendsList(friends: any[]) {
   const container = document.getElementById('friendsList');
   if (!container) return;
 
+  const lang = window.languages![window.currentLanguage!];
+
   if (friends.length === 0) {
     container.innerHTML = `
       <div class="flex items-center justify-center py-12">
         <div class="text-center text-gray-400">
           <div class="text-4xl mb-3">👥</div>
-          <p class="text-base">No friends yet</p>
-          <p class="text-sm text-gray-500 mt-1">Search for users to add friends</p>
+          <p class="text-base">${lang.noFriendsYet || 'No friends yet'}</p>
+          <p class="text-sm text-gray-500 mt-1">${lang.searchUsers || 'Search for users to add friends'}</p>
         </div>
       </div>
     `;
@@ -598,7 +741,7 @@ function displayFriendsList(friends: any[]) {
           <div class="flex-1">
             <div class="text-gray-900 dark:text-white font-medium">${friend.username}</div>
             <div class="text-sm ${friend.status === 'online' ? 'text-green-500' : 'text-gray-500 dark:text-gray-400'}">
-              ${friend.status === 'online' ? 'Online' : 'Offline'}
+              ${friend.status === 'online' ? (lang.online || 'Online') : (lang.offline || 'Offline')}
             </div>
           </div>
           <div class="text-gray-400">
@@ -616,13 +759,15 @@ function displayBlockedUsers(blockedUserIds: number[] = []) {
   const container = document.getElementById('blockedUsersList');
   if (!container) return;
 
+  const lang = window.languages![window.currentLanguage!];
+
   if (blockedUserIds.length === 0) {
     container.innerHTML = `
       <div class="flex items-center justify-center py-12">
         <div class="text-center text-gray-400">
           <div class="text-4xl mb-3">🚫</div>
-          <p class="text-base">No blocked users</p>
-          <p class="text-sm text-gray-500 mt-1">Blocked users will appear here</p>
+          <p class="text-base">${lang.noBlockedUsers || 'No blocked users'}</p>
+          <p class="text-sm text-gray-500 mt-1">${lang.blockedUsersAppear || 'Blocked users will appear here'}</p>
         </div>
       </div>
     `;
@@ -635,12 +780,12 @@ function displayBlockedUsers(blockedUserIds: number[] = []) {
       <div class="flex items-center space-x-3">
         <div class="w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center">#</div>
         <div>
-          <div class="text-gray-900 dark:text-white font-medium">User ID: ${id}</div>
-          <div class="text-xs text-gray-500 dark:text-gray-400">Blocked</div>
+          <div class="text-gray-900 dark:text-white font-medium">${lang.userIdLabel || 'User ID:'} ${id}</div>
+          <div class="text-xs text-gray-500 dark:text-gray-400">${lang.blockedStatus || 'Blocked'}</div>
         </div>
       </div>
       <button class="text-sm px-3 py-1 rounded-md bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500"
-              onclick="unblockUserFromList(${id})">Unblock</button>
+              onclick="unblockUserFromList(${id})">${lang.unblock || 'Unblock'}</button>
     </div>
   `).join('');
 }
@@ -745,3 +890,17 @@ setTimeout(() => {
     Navbar();
   }
 }, 100);
+
+// Dil değiştirme event listener'ı ekle
+window.addEventListener('languageChanged', () => {
+  // Sayfa yeniden çizilecek, bu yüzden tüm chat sayfasını tekrar yükle
+  if (window.location.pathname === '/chat') {
+    // Önceden tanımlanmış fonksiyonu kullan (kod tekrarı yok!)
+    (window as any).updateChatLanguageDisplay();
+    
+    // Dynamic content'leri de güncelle
+    loadFriendsList();
+    loadFriendRequests();
+    loadBlockedUsers();
+  }
+});
