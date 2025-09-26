@@ -84,7 +84,7 @@ export function LoginPage() {
         <span data-lang="googleLogin">Google ile Giriş Yap</span>
       </a>
       <p style="margin-top: 1.5rem; color: rgba(255,255,255,0.6);">
-        <span data-lang="noAccountText">Hesabın yok mu?</span> <a href="/register" style="color: #fff; font-weight: 500;" data-lang="signUpLink">Kayıt Ol</a>
+        <span data-lang="noAccountText">Hesabın yok mu?</span> <a href="/register" data-link style="color: #fff; font-weight: 500;" data-lang="signUpLink">Kayıt Ol</a>
       </p>
     </div>
   `;
