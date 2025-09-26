@@ -15,6 +15,7 @@ export function RegisterPage() {
 
   // Register sayfası çevirileri
   Object.assign(window.languages.tr, {
+    title: "Transcendence - Kayıt",
     createAccount: "Hesap Oluştur",
     username: "Kullanıcı Adı",
     usernamePlaceholder: "Benzersiz bir kullanıcı adı seçin",
@@ -27,6 +28,7 @@ export function RegisterPage() {
   });
 
   Object.assign(window.languages.en, {
+    title: "Transcendence - Register",
     createAccount: "Create Account",
     username: "Username",
     usernamePlaceholder: "Choose a unique username",
@@ -39,6 +41,7 @@ export function RegisterPage() {
   });
 
   Object.assign(window.languages.ru, {
+    title: "Transcendence - Регистрация",
     createAccount: "Создать аккаунт",
     username: "Имя пользователя",
     usernamePlaceholder: "Выберите уникальное имя пользователя",
@@ -55,6 +58,21 @@ export function RegisterPage() {
   }
 
   app.innerHTML = `
+    <!-- Dil Seçici -->
+    <div class="language-selector-login">
+      <button id="languageToggle" class="language-btn">
+        <span id="currentLangDisplay">TR</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+          <path d="M6 9L1.5 4.5h9L6 9z"/>
+        </svg>
+      </button>
+      <div id="languageOptions" class="language-dropdown hidden">
+        <button class="language-option" data-lang-code="tr">🇹🇷 Türkçe</button>
+        <button class="language-option" data-lang-code="en">🇺🇸 English</button>
+        <button class="language-option" data-lang-code="ru">🇷🇺 Русский</button>
+      </div>
+    </div>
+
     <div class="login-container-modern">
       <h2 data-lang="createAccount">Hesap Oluştur</h2>
       <form id="registerForm">
@@ -99,10 +117,52 @@ export function RegisterPage() {
       const key = el.getAttribute("data-lang-placeholder")!;
       if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
     });
+
+    // Mevcut dil göstergesini güncelle
+    const currentLangDisplay = document.getElementById('currentLangDisplay');
+    if (currentLangDisplay) {
+      const langNames = { tr: 'TR', en: 'EN', ru: 'RU' };
+      currentLangDisplay.textContent = langNames[window.currentLanguage as keyof typeof langNames] || 'TR';
+    }
+  }
+
+  // Dil değiştirme fonksiyonları
+  function changeLanguage(code: string) {
+    window.currentLanguage = code;
+    updateLanguageDisplay();
+    
+    // Dropdown'u gizle
+    const dropdown = document.getElementById('languageOptions');
+    if (dropdown) dropdown.classList.add('hidden');
   }
 
   // Dil güncelleme fonksiyonunu çalıştır
   updateLanguageDisplay();
+
+  // Dil seçici event listeners
+  const languageToggle = document.getElementById('languageToggle');
+  const languageOptions = document.getElementById('languageOptions');
+  
+  if (languageToggle && languageOptions) {
+    languageToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      languageOptions.classList.toggle('hidden');
+    });
+
+    // Dil seçeneklerini tıklama
+    languageOptions.querySelectorAll('.language-option').forEach(option => {
+      option.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const code = option.getAttribute('data-lang-code')!;
+        changeLanguage(code);
+      });
+    });
+
+    // Dışarı tıklanıp dropdown kapatma
+    document.addEventListener('click', () => {
+      languageOptions.classList.add('hidden');
+    });
+  }
 
   const form = document.getElementById("registerForm") as HTMLFormElement;
   const messageElement = document.getElementById(

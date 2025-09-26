@@ -23,6 +23,7 @@ export function Verify2FAPage() {
 
   // Verify2FA sayfası çevirileri
   Object.assign(window.languages.tr, {
+    title: "Transcendence - 2FA Doğrulama",
     twoFactorAuth: "İki Faktörlü Doğrulama",
     emailCodeInfo: "E-posta adresinize gönderilen 6 haneli kodu girin.",
     verificationCode: "Doğrulama Kodu",
@@ -31,6 +32,7 @@ export function Verify2FAPage() {
   });
 
   Object.assign(window.languages.en, {
+    title: "Transcendence - 2FA Verification",
     twoFactorAuth: "Two-Factor Authentication",
     emailCodeInfo: "Enter the 6-digit code sent to your email address.",
     verificationCode: "Verification Code",
@@ -39,6 +41,7 @@ export function Verify2FAPage() {
   });
 
   Object.assign(window.languages.ru, {
+    title: "Transcendence - 2FA Подтверждение", 
     twoFactorAuth: "Двухфакторная аутентификация",
     emailCodeInfo: "Введите 6-значный код, отправленный на ваш email.",
     verificationCode: "Код подтверждения",
@@ -52,6 +55,21 @@ export function Verify2FAPage() {
 
   const app = document.querySelector<HTMLDivElement>('#app')!;
   app.innerHTML = `
+    <!-- Dil Seçici -->
+    <div class="language-selector-login">
+      <button id="languageToggle" class="language-btn">
+        <span id="currentLangDisplay">TR</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+          <path d="M6 9L1.5 4.5h9L6 9z"/>
+        </svg>
+      </button>
+      <div id="languageOptions" class="language-dropdown hidden">
+        <button class="language-option" data-lang-code="tr">🇹🇷 Türkçe</button>
+        <button class="language-option" data-lang-code="en">🇺🇸 English</button>
+        <button class="language-option" data-lang-code="ru">🇷🇺 Русский</button>
+      </div>
+    </div>
+
     <div class="login-container-modern">
       <h2 data-lang="twoFactorAuth">İki Faktörlü Doğrulama</h2>
       <p style="color: rgba(255,255,255,0.7); margin-bottom: 2rem; font-size: 0.9rem;" data-lang="emailCodeInfo">
@@ -86,10 +104,52 @@ export function Verify2FAPage() {
       const key = el.getAttribute("data-lang-placeholder")!;
       if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
     });
+
+    // Mevcut dil göstergesini güncelle
+    const currentLangDisplay = document.getElementById('currentLangDisplay');
+    if (currentLangDisplay) {
+      const langNames = { tr: 'TR', en: 'EN', ru: 'RU' };
+      currentLangDisplay.textContent = langNames[window.currentLanguage as keyof typeof langNames] || 'TR';
+    }
+  }
+
+  // Dil değiştirme fonksiyonları
+  function changeLanguage(code: string) {
+    window.currentLanguage = code;
+    updateLanguageDisplay();
+    
+    // Dropdown'u gizle
+    const dropdown = document.getElementById('languageOptions');
+    if (dropdown) dropdown.classList.add('hidden');
   }
 
   // Dil güncelleme fonksiyonunu çalıştır
   updateLanguageDisplay();
+
+  // Dil seçici event listeners
+  const languageToggle = document.getElementById('languageToggle');
+  const languageOptions = document.getElementById('languageOptions');
+  
+  if (languageToggle && languageOptions) {
+    languageToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      languageOptions.classList.toggle('hidden');
+    });
+
+    // Dil seçeneklerini tıklama
+    languageOptions.querySelectorAll('.language-option').forEach(option => {
+      option.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const code = option.getAttribute('data-lang-code')!;
+        changeLanguage(code);
+      });
+    });
+
+    // Dışarı tıklanıp dropdown kapatma
+    document.addEventListener('click', () => {
+      languageOptions.classList.add('hidden');
+    });
+  }
 
   const form = document.getElementById('verifyForm') as HTMLFormElement;
   const messageElement = document.getElementById('message') as HTMLParagraphElement;

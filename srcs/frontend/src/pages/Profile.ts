@@ -81,6 +81,7 @@ export async function ProfilePage(
 
   // Profile sayfası çevirileri
   Object.assign(window.languages.tr, {    //* burada Object.assign sayesınde her seferınde window.languages.tr.editProfile: "✏️ Düzenle", gıbı uzun uzun yazmak yerıne cok daha duzenlı ve okunabılır kılıyor kodu.
+    title: "Transcendence - Profil",
     editProfile: "✏️ Düzenle",
     friends: "👥 Arkadaşlar",
     addFriend: "Arkadaş Ekle",
@@ -115,6 +116,7 @@ export async function ProfilePage(
   });
 
   Object.assign(window.languages.en, {
+    title: "Transcendence - Profile",
     editProfile: "✏️ Edit",
     friends: "👥 Friends",
     addFriend: "Add Friend",
@@ -149,6 +151,7 @@ export async function ProfilePage(
   });
 
   Object.assign(window.languages.ru, {
+    title: "Transcendence - Профиль",
     editProfile: "✏️ Редактировать",
     friends: "👥 Друзья",
     addFriend: "Добавить в друзья",
@@ -933,7 +936,7 @@ qs("#friendsBtn")?.addEventListener("click", () => {
     }
   });
 
-  // Dil güncelleme fonksiyonu
+  // Dil güncelleme fonksiyonu - Chat sayfasındaki gibi
   function updateLanguageDisplay() {
     const lang = window.languages![window.currentLanguage!];
     document.title = lang.title || "Transcendence - Profile";
@@ -944,47 +947,22 @@ qs("#friendsBtn")?.addEventListener("click", () => {
       if (lang[key]) el.textContent = lang[key];
     });
 
+    // Title attribute'lerini güncelle
+    document.querySelectorAll("[data-title-lang]").forEach((el) => {
+      const key = el.getAttribute("data-title-lang")!;
+      if (lang[key]) el.setAttribute("title", lang[key]);
+    });
+
     // Placeholder'ları güncelle
-    document.querySelectorAll("[data-lang-placeholder]").forEach((el) => {
-      const key = el.getAttribute("data-lang-placeholder")!;
+    document.querySelectorAll("[data-placeholder-lang]").forEach((el) => {
+      const key = el.getAttribute("data-placeholder-lang")!;
       if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
     });
-  }
-
-  // Enhanced language update function that includes dynamic content
-  function enhancedUpdateLanguageDisplay() {
-    if (!window.languages || !window.currentLanguage) return;
-    
-    const lang = window.languages[window.currentLanguage];
-    document.title = lang.title || "Transcendence - Profile";
-    
-    // Update data-lang elements
-    document.querySelectorAll("[data-lang]").forEach((el) => {
-      const key = el.getAttribute("data-lang")!;
-      if (lang[key]) el.textContent = lang[key];
-    });
-
-    // Update placeholders
-    document.querySelectorAll("[data-lang-placeholder]").forEach((el) => {
-      const key = el.getAttribute("data-lang-placeholder")!;
-      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
-    });
-    
-    // Update dynamic content that doesn't use data-lang
-    renderRecentMatches(userProfile.id, 0);
-    
-    // Update friends button toggle text if modal is open
-    const friendRequestsBtn = document.getElementById("friendRequestsBtn") as HTMLElement;
-    if (friendRequestsBtn && friendshipRequests) {
-      friendRequestsBtn.textContent = lang.friendsLabel || "Friends";
-    } else if (friendRequestsBtn) {
-      friendRequestsBtn.textContent = lang.friendshipRequests || "Friendship Requests";
-    }
   }
 
   // Register this function globally for navbar to call
-  (window as any).updateProfileLanguageDisplay = enhancedUpdateLanguageDisplay;
+  (window as any).updateProfileLanguageDisplay = updateLanguageDisplay;
 
-  // Initial language display
+  // Dil güncelleme fonksiyonunu çalıştır - Chat sayfasındaki gibi mevcut dili uygula
   updateLanguageDisplay();
 }
