@@ -66,13 +66,105 @@ export class TournamentManager {
     return { ok: true, tournament: t };
   }
 
+  // NEW: Get all tournaments (for disconnection handling)
+  getAllTournaments(): Tournament[] {
+    return Array.from(this.tournaments.values());
+  }
+
+  // NEW: Enhanced leave tournament with disconnection handling
   leaveTournament(tournamentId: string, connectionId: string) {
     const t = this.tournaments.get(tournamentId);
-    if (!t || t.state !== 'waiting') return { ok: false, error: 'Cannot leave now' };
-    t.players = t.players.filter(p => p.connectionId !== connectionId);
-    const state = this.getPublicState(tournamentId);
-    if (state) this.hooks.broadcastTo(this.collectAllConnections(t), { type: 'tournament_state_update', tournamentId, bracket: state });
-    return { ok: true };
+    if (!t) return { ok: false, error: 'Tournament not found' };
+    
+    // If tournament is running, handle as forfeit
+    if (t.state === 'running') {
+      return this.handlePlayerForfeit(t, connectionId);
+    }
+    
+    // If waiting, just remove player
+    if (t.state === 'waiting') {
+      t.players = t.players.filter(p => p.connectionId !== connectionId);
+      const state = this.getPublicState(tournamentId);
+      if (state) {
+        this.hooks.broadcastTo(this.collectAllConnections(t), {
+          type: 'tournament_state_update',
+          tournamentId,
+          bracket: state
+        });
+      }
+      return { ok: true };
+    }
+    
+    return { ok: false, error: 'Cannot leave tournament in current state' };
+  }
+
+  // NEW: Handle player forfeit in running tournament
+  private handlePlayerForfeit(tournament: Tournament, connectionId: string): { ok: boolean; error?: string } {
+    try {
+      // Find if player is in any active match
+      const activeMatch = Object.values(tournament.matches).find(match => 
+        match.gameId && 
+        match.players.some(p => p && p.connectionId === connectionId)
+      );
+      
+      if (activeMatch) {
+        // Find opponent
+        const opponent = activeMatch.players.find(p => p && p.connectionId !== connectionId);
+        
+        if (opponent) {
+          // Award victory to opponent
+          activeMatch.winner = opponent;
+          activeMatch.gameId = undefined; // Clear game reference
+          
+          console.log(`Player ${connectionId} forfeited, awarding victory to ${opponent.connectionId}`);
+          
+          // Advance winner to next round
+          if (activeMatch.nextMatchId != null) {
+            const nextMatch = tournament.matches[activeMatch.nextMatchId];
+            if (nextMatch) {
+              nextMatch.players[activeMatch.nextSlot ?? 0] = opponent;
+              
+              // If next match now has 2 players, start it
+              if (nextMatch.players[0] && nextMatch.players[1] && !nextMatch.gameId) {
+                this.startMatchInternal(tournament, nextMatch);
+              }
+            }
+          }
+          
+          // Check if this was the final
+          if (activeMatch.id === tournament.finalMatchId) {
+            tournament.state = 'finished';
+            const allConnIds = this.collectAllConnections(tournament);
+            this.hooks.broadcastTo(allConnIds, {
+              type: 'tournament_finished',
+              tournamentId: tournament.id,
+              winner: { connectionId: opponent.connectionId, username: opponent.username },
+              bracket: this.getPublicState(tournament.id)
+            });
+          } else {
+            // Broadcast tournament update
+            this.hooks.broadcastTo(this.collectAllConnections(tournament), {
+              type: 'tournament_state_update',
+              tournamentId: tournament.id,
+              bracket: this.getPublicState(tournament.id)
+            });
+          }
+        }
+      }
+      
+      // Remove forfeiting player from tournament
+      tournament.players = tournament.players.filter(p => p.connectionId !== connectionId);
+      
+      return { ok: true };
+    } catch (error) {
+      console.error('Error handling player forfeit:', error);
+      return { ok: false, error: 'Failed to process forfeit' };
+    }
+  }
+
+  // NEW: Enhanced broadcastTo method (expose it publicly)
+  broadcastTo(connectionIds: string[], message: any) {
+    this.hooks.broadcastTo(connectionIds, message);
   }
 
   getTournament(tournamentId: string): Tournament | undefined {

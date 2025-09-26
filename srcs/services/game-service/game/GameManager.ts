@@ -27,8 +27,8 @@ export class GameManager {
         // Create a new PongGame and attach mapping for result reporting
         const gameId = this.createGame();
         const game = this.games.get(gameId)!;
-        const p1 = game.addPlayer();
-        const p2 = game.addPlayer();
+        const p1 = game.addPlayer(a.username); // NEW: Pass username
+        const p2 = game.addPlayer(b.username); // NEW: Pass username
         // Map involved players to this game via connection records
         const aConn = this.connections.get(a.connectionId);
         const bConn = this.connections.get(b.connectionId);
@@ -107,7 +107,7 @@ export class GameManager {
     return gameId;
   }
 
-  joinGame(gameId: string): { success: boolean; error?: string; playerId?: string } {
+  joinGame(gameId: string, username?: string): { success: boolean; error?: string; playerId?: string } {
     const game = this.games.get(gameId);
     if (!game) {
       return { success: false, error: 'Game not found' };
@@ -117,7 +117,7 @@ export class GameManager {
       return { success: false, error: 'Game is full' };
     }
 
-    const playerId = game.addPlayer();
+    const playerId = game.addPlayer(username); // NEW: Pass username
     if (playerId) {
       return { success: true, playerId };
     }
@@ -127,12 +127,14 @@ export class GameManager {
 
   // Otomatik eşleştirme sistemi
   findOrCreateGame(connectionId: string): { gameId: string; playerId: string } {
+    const connection = this.connections.get(connectionId);
+    const username = connection?.username;
+
     // Bekleyen oyun var mı kontrol et
     for (const [gameId, game] of this.games) {
-      if (game.getPlayerCount() === 1 && !game.isGameRunning()) { // Method adını güncelle
-        const playerId = game.addPlayer();
+      if (game.getPlayerCount() === 1 && !game.isGameRunning()) {
+        const playerId = game.addPlayer(username); // NEW: Pass username
         if (playerId) {
-          const connection = this.connections.get(connectionId);
           if (connection) {
             connection.gameId = gameId;
             connection.playerId = playerId;
@@ -158,12 +160,12 @@ export class GameManager {
     // Yeni oyun oluştur
     const gameId = this.createGame();
     const game = this.games.get(gameId)!;
-    const playerId = game.addPlayer()!;
+    const playerId = game.addPlayer(username)!; // NEW: Pass username
     
-    const connection = this.connections.get(connectionId);
-    if (connection) {
-      connection.gameId = gameId;
-      connection.playerId = playerId;
+    const newConnection = this.connections.get(connectionId);
+    if (newConnection) {
+      newConnection.gameId = gameId;
+      newConnection.playerId = playerId;
     }
     
     this.broadcastToGame(gameId, {
@@ -367,13 +369,22 @@ export class GameManager {
     const connection = this.connections.get(connectionId);
     if (!connection) return;
 
-    // Check if already in a game
+    // Check if already in an ACTIVE game (not just any gameId)
     if (connection.gameId) {
-      connection.socket.socket.send(JSON.stringify({
-        type: 'already_in_game',
-        message: 'Zaten bir oyundasınız. Önce mevcut oyunu bitirin.'
-      }));
-      return;
+      const game = this.games.get(connection.gameId);
+      if (game && game.isGameRunning()) {
+        // Only block if the game is actually running
+        connection.socket.socket.send(JSON.stringify({
+          type: 'already_in_game',
+          message: 'Zaten bir oyundasınız. Önce mevcut oyunu bitirin.'
+        }));
+        return;
+      } else {
+        // Game doesn't exist or isn't running, clear the stale gameId
+        console.log(`Clearing stale gameId ${connection.gameId} for connection ${connectionId}`);
+        connection.gameId = undefined;
+        connection.playerId = undefined;
+      }
     }
     
     const result = this.findOrCreateGame(connectionId);
@@ -388,8 +399,8 @@ export class GameManager {
   }
 
   private handleJoinGame(connectionId: string, gameId: string) {
-    const result = this.joinGame(gameId);
     const connection = this.connections.get(connectionId);
+    const result = this.joinGame(gameId, connection?.username); // NEW: Pass username
     
     if (connection && result.success) {
       connection.gameId = gameId;
@@ -451,20 +462,142 @@ export class GameManager {
     }
   }
 
+  private handleDisconnection(connectionId: string) {
+    const connection = this.connections.get(connectionId);
+    
+    // NEW: Check if disconnected player was in a tournament match
+    let tournamentGameId: string | undefined;
+    let opponentConnectionId: string | undefined;
+    
+    if (connection?.gameId) {
+      const game = this.games.get(connection.gameId);
+      if (game) {
+        tournamentGameId = connection.gameId;
+        
+        // Find the opponent in this game
+        for (const [connId, conn] of this.connections) {
+          if (connId !== connectionId && conn.gameId === connection.gameId) {
+            opponentConnectionId = connId;
+            break;
+          }
+        }
+        
+        // If this was a tournament game, award victory to opponent
+        if (opponentConnectionId) {
+          console.log(`Player ${connectionId} disconnected from tournament game ${tournamentGameId}, awarding victory to ${opponentConnectionId}`);
+          
+          // Report tournament result immediately
+          try {
+            this.tournamentManager.reportMatchResultByGame(tournamentGameId, opponentConnectionId);
+          } catch (e) {
+            console.error('Error reporting tournament disconnect result:', e);
+          }
+          
+          // Notify opponent of victory
+          const opponentConn = this.connections.get(opponentConnectionId);
+          if (opponentConn) {
+            opponentConn.socket.socket.send(JSON.stringify({
+              type: 'game_finished',
+              winner: opponentConn.playerId,
+              message: 'Rakip bağlantısı koptu - Kazandınız!'
+            }));
+            
+            // Clear opponent's game state
+            opponentConn.gameId = undefined;
+            opponentConn.playerId = undefined;
+          }
+        }
+      }
+      
+      // Remove player from game (existing logic)
+      this.removePlayerFromGame(connection.gameId, connection.playerId);
+    }
+    
+    // NEW: Handle tournament disconnection
+    this.handleTournamentDisconnection(connectionId);
+    
+    this.connections.delete(connectionId);
+    console.log(`Connection ${connectionId} removed`);
+  }
+
+  // NEW: Handle tournament-specific disconnection logic
+  private handleTournamentDisconnection(connectionId: string) {
+    try {
+      // Get all tournaments where this player might be
+      const tournaments = this.tournamentManager.getAllTournaments();
+      
+      for (const tournament of tournaments) {
+        const isPlayerInTournament = tournament.players.some(p => p.connectionId === connectionId);
+        
+        if (isPlayerInTournament) {
+          console.log(`Removing disconnected player ${connectionId} from tournament ${tournament.id}`);
+          
+          // Remove from tournament
+          const result = this.tournamentManager.leaveTournament(tournament.id, connectionId);
+          if (result.ok) {
+            // Broadcast tournament update to remaining players
+            const remainingConnections = tournament.players
+              .filter(p => p.connectionId !== connectionId)
+              .map(p => p.connectionId);
+            
+            const state = this.tournamentManager.getPublicState(tournament.id);
+            if (state && remainingConnections.length > 0) {
+              this.tournamentManager.broadcastTo(remainingConnections, {
+                type: 'tournament_state_update',
+                tournamentId: tournament.id,
+                bracket: state
+              });
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error handling tournament disconnection:', error);
+    }
+  }
+
   private removePlayerFromGame(gameId: string, playerId?: string) {
     const game = this.games.get(gameId);
     if (!game) return;
     
-    // Diğer oyuncuya bildir
-    this.broadcastToGame(gameId, {
-      type: 'player_disconnected',
-      message: 'Rakip oyundan ayrıldı'
-    });
+    // Find remaining players in this game
+    const remainingConnections = Array.from(this.connections.values())
+      .filter(conn => conn.gameId === gameId);
     
-    // Oyunu durdur
+    // If there's exactly one remaining player, they win by forfeit
+    if (remainingConnections.length === 1) {
+      const winner = remainingConnections[0];
+      console.log(`Awarding victory by forfeit to ${winner.playerId} in game ${gameId}`);
+      
+      // Award victory immediately
+      try {
+        this.tournamentManager.reportMatchResultByGame(gameId, winner.playerId!);
+      } catch (e) {
+        console.error('Error reporting forfeit result:', e);
+      }
+      
+      // Notify winner
+      winner.socket.socket.send(JSON.stringify({
+        type: 'game_finished',
+        winner: winner.playerId,
+        message: 'Rakip oyundan ayrıldı - Kazandınız!'
+      }));
+      
+      // Clear winner's game state
+      winner.gameId = undefined;
+      winner.playerId = undefined;
+    } else {
+      // Standard disconnection message
+      this.broadcastToGame(gameId, {
+        type: 'player_disconnected',
+        message: 'Rakip oyundan ayrıldı'
+      });
+    }
+    
+    // Stop and cleanup game
     game.pause();
     
-    // Eğer oyunda kimse kalmadıysa oyunu sil
+    // Delete game if no active players
     const activeConnections = Array.from(this.connections.values())
       .filter(conn => conn.gameId === gameId).length;
     
@@ -472,17 +605,6 @@ export class GameManager {
       this.games.delete(gameId);
       console.log(`Game ${gameId} deleted - no active players`);
     }
-  }
-
-  private handleDisconnection(connectionId: string) {
-    const connection = this.connections.get(connectionId);
-    if (connection?.gameId) {
-      // Oyuncuyu oyundan çıkar
-      this.removePlayerFromGame(connection.gameId, connection.playerId);
-    }
-    
-    this.connections.delete(connectionId);
-    console.log(`Connection ${connectionId} removed`);
   }
 
   private generateGameId(): string {

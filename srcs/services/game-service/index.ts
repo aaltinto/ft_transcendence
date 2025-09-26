@@ -22,7 +22,7 @@ app.register(gameRoutes, { gameManager });
 // WebSocket endpoint for real-time game updates with authentication
 app.register(async function (fastify: any) {
   fastify.get('/ws/', { websocket: true }, (connection: any, req: any) => {
-    console.log('New WebSocket connection attempt');
+    console.log('New WebSocket connection attempt from:', req.socket.remoteAddress);
 
     try {
       // Pass the Fastify request; GameManager will extract and validate token

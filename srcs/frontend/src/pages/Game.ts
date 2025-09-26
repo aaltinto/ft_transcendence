@@ -7,6 +7,7 @@ declare global {
   interface Window {
     updateDebugInfo?: (info: any) => void;
     __authToken?: string; // add global token for game clients
+    __gameClient?: PongGameClient; // NEW: track global game client
   }
 }
 
@@ -22,6 +23,17 @@ export async function GamePage() {
     }
   }
 
+  // NEW: Clean up any existing game client before creating new one
+  if (window.__gameClient) {
+    console.log("Cleaning up existing game client...");
+    try {
+      window.__gameClient.destroy(); // We'll add this method
+    } catch (e) {
+      console.warn("Error cleaning up game client:", e);
+    }
+    window.__gameClient = undefined;
+  }
+
   const app = document.querySelector<HTMLDivElement>('#app')!;
 
   app.innerHTML = `
@@ -33,29 +45,29 @@ export async function GamePage() {
       <div>Player ID: <span id="playerId">None</span></div>
     </div>
 
-    <!-- Header
-    <div class="relative top-0 left-0 right-0 p-4 z-10">
-      <div class="flex justify-between items-center max-w-6xl mx-auto">
-        <div class="flex items-center space-x-2">
-          <span class="text-2xl">🏓</span>
-          <h1 class="text-2xl font-bold">Transcendence</h1>
-          <span class="text-sm opacity-75">Modern Pong Experience</span>
-        </div>
-        <div class="text-right">
-          <div class="text-sm opacity-75">Hoş geldin, Kullanıcı!</div>
-          <button id="backToDashboard" class="bg-blue-500 hover:bg-blue-600 px-4 py-1 rounded text-sm mt-1 transition-colors">← Dashboard'a Dön</button>
-        </div>
-      </div>
-    </div>  -->
-
     <div class="container mx-auto px-4 pt-20">          
       <div class="max-w-6xl mx-auto">
-        <!-- Game Title -->
-        <div class="text-center mb-8">
+        <!-- Game Title / Score Display (will be hidden/shown based on mode) -->
+        <div class="text-center mb-8" id="gameTitleSection">
           <h2 class="text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
             🎮 Klasik Pong
           </h2>
           <p class="text-xl opacity-80">Nostaljik pinpon oyununu oyna</p>
+        </div>
+
+        <!-- Online Mode Score Display (initially hidden) -->
+        <div class="text-center mb-8" id="onlineScoreSection" style="display: none;">
+          <div class="flex justify-center items-center space-x-12">
+            <div class="text-center">
+              <div class="text-6xl font-bold text-blue-400 mb-2 drop-shadow-lg" id="onlinePlayer1Score">0</div>
+              <div class="text-xl font-semibold text-blue-300" id="onlinePlayer1Name">Oyuncu 1</div>
+            </div>
+            <div class="text-4xl opacity-50 font-bold">VS</div>
+            <div class="text-center">
+              <div class="text-6xl font-bold text-red-400 mb-2 drop-shadow-lg" id="onlinePlayer2Score">0</div>
+              <div class="text-xl font-semibold text-red-300" id="onlinePlayer2Name">Oyuncu 2</div>
+            </div>
+          </div>
         </div>
         
         <!-- Game Table -->
@@ -68,8 +80,8 @@ export async function GamePage() {
           </div>
         </div>
         
-        <!-- Score Display -->
-        <div class="text-center mb-8">
+        <!-- Local Mode Score Display -->
+        <div class="text-center mb-8" id="localScoreSection">
           <div class="flex justify-center items-center space-x-12">
             <div class="text-center">
               <div class="text-6xl font-bold text-blue-400 mb-2 drop-shadow-lg" id="player1Score">0</div>
@@ -140,6 +152,16 @@ export async function GamePage() {
   const backBtn = document.getElementById('backToDashboard');
   if (backBtn) {
     backBtn.addEventListener('click', () => {
+      // NEW: Clean up game client before navigating away
+      if (window.__gameClient) {
+        console.log("Cleaning up game client before navigation...");
+        try {
+          window.__gameClient.destroy();
+        } catch (e) {
+          console.warn("Error cleaning up game client:", e);
+        }
+        window.__gameClient = undefined;
+      }
       navigateTo('/');
     });
   }
@@ -165,7 +187,8 @@ export async function GamePage() {
     if (!canvas) {
       console.error('gameCanvas not found');
     }
-    new PongGameClient({ token: window.__authToken });
+    const gameClient = new PongGameClient({ token: window.__authToken });
+    window.__gameClient = gameClient; // NEW: Store global reference
   } catch (e) {
     console.error('PongGameClient init error:', e);
   }
