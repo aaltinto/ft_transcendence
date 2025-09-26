@@ -20,7 +20,6 @@ export async function ChatPage() {
     return;
   }
 
-  // Parse user from token
   let currentUser: any = null;
   try {
     const payload = JSON.parse(atob(token.split('.')[1]));
@@ -31,7 +30,6 @@ export async function ChatPage() {
     return;
   }
 
-  // Initialize chat manager
   await chatManager.initialize(currentUser.id);
 
   // Chat sayfası için dil desteği
@@ -144,7 +142,6 @@ export async function ChatPage() {
   const app = document.querySelector<HTMLDivElement>('#app')!
   
   app.innerHTML = `
-    <!-- Telegram-style Chat Container -->
     <div class="h-screen bg-gray-100 dark:bg-gray-900 flex">
       <!-- Left Sidebar - Chat List -->
       <div class="w-80 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
@@ -242,14 +239,10 @@ export async function ChatPage() {
             </div>
             <div class="flex items-center space-x-2">
               <button id="gameInviteBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-title-lang="inviteToGame" title="Oyuna Davet Et">
-                <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1.01M15 10h1.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
+               🏓
               </button>
               <button id="blockUserBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-title-lang="blockUser" title="Kullanıcıyı Engelle">
-                <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636"/>
-                </svg>
+              🚫
               </button>
             </div>
           </div>
@@ -654,17 +647,25 @@ async function loadFriendsList() {
 }
 
 async function loadBlockedUsers() {
+  console.log('loadBlockedUsers called');
   try {
     const result = await chatAPI.getBlockedUsers();
-    if (result.success) {
-      displayBlockedUsers(result.data || []);
+    console.log('getBlockedUsers result:', result);
+    console.log('result.success:', result.success);
+    console.log('result.data:', result.data);
+    console.log('result.data type:', typeof result.data);
+    console.log('result.data length:', result.data?.length);
+    
+    if (result.success && result.data && Array.isArray(result.data)) {
+      console.log('Blocked user IDs:', result.data);
+      await displayBlockedUsers(result.data); 
     } else {
-      console.error('Failed to load blocked users:', result.error);
-      displayBlockedUsers([]);
+      console.error('Failed to load blocked users - success:', result.success, 'data:', result.data);
+      await displayBlockedUsers([]);
     }
   } catch (error) {
     console.error('Failed to load blocked users:', error);
-    displayBlockedUsers([]);
+    await displayBlockedUsers([]);
   }
 }
 
@@ -755,9 +756,13 @@ function displayFriendsList(friends: any[]) {
   }
 }
 
-function displayBlockedUsers(blockedUserIds: number[] = []) {
+async function displayBlockedUsers(blockedUserIds: number[] = []) {
+  console.log('displayBlockedUsers called with:', blockedUserIds);
   const container = document.getElementById('blockedUsersList');
-  if (!container) return;
+  if (!container) {
+    console.error('blockedUsersList container not found!');
+    return;
+  }
 
   const lang = window.languages![window.currentLanguage!];
 
@@ -774,31 +779,79 @@ function displayBlockedUsers(blockedUserIds: number[] = []) {
     return;
   }
 
-  // Show list of blocked IDs (basic). Optionally we could fetch user details by ID from user-service.
-  container.innerHTML = blockedUserIds.map(id => `
-    <div class="bg-white dark:bg-gray-700 rounded-lg p-3 mb-2 border border-gray-200 dark:border-gray-600 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center">#</div>
-        <div>
-          <div class="text-gray-900 dark:text-white font-medium">${lang.userIdLabel || 'User ID:'} ${id}</div>
-          <div class="text-xs text-gray-500 dark:text-gray-400">${lang.blockedStatus || 'Blocked'}</div>
+  container.innerHTML = `
+    <div class="flex items-center justify-center py-8">
+      <div class="text-gray-400">Kullanıcı detayları yükleniyor...</div>
+    </div>
+  `;
+  
+  try {
+    const friendsResult = await chatAPI.getFriends();
+    console.log('Friends result:', friendsResult);
+    
+    let friends = [];
+    if (friendsResult.success && friendsResult.data) {
+      friends = friendsResult.data;
+    }
+
+    const blockedUsers = blockedUserIds.map(id => {
+      const friend = friends.find(f => f.id === id);
+      
+      if (friend) {
+        return {
+          id: friend.id,
+          username: friend.username,
+          avatar_url: friend.avatar_url
+        };
+      } else {
+        return {
+          id: id,
+          username: friend.username,
+          avatar_url: friend.avatar_url
+        };
+      }
+    });
+
+    console.log('Blocked users with details:', blockedUsers);
+
+    container.innerHTML = blockedUsers.map(user => `
+      <div class="bg-white dark:bg-gray-700 rounded-lg p-3 mb-2 border border-gray-200 dark:border-gray-600 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center overflow-hidden">
+            ${user.avatar_url ? 
+              `<img src="https://localhost:8443${user.avatar_url}" class="w-full h-full object-cover" alt="${user.username}">` : 
+              user.username.charAt(0).toUpperCase()
+            }
+          </div>
+          <div>
+            <div class="text-gray-900 dark:text-white font-medium">${user.username}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">${lang.blockedStatus || 'Blocked'}</div>
+          </div>
+        </div>
+        <button class="text-sm px-3 py-1 rounded-md bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500"
+                onclick="unblockUserFromList(${user.id})">${lang.unblock || 'Unblock'}</button>
+      </div>
+    `).join('');
+
+  } catch (error) {
+    console.error('Failed to load blocked user details:', error);
+    container.innerHTML = `
+      <div class="flex items-center justify-center py-8">
+        <div class="text-center text-gray-400">
+          <div class="text-4xl mb-3">❌</div>
+          <p class="text-base">Kullanıcı detayları yüklenemedi</p>
         </div>
       </div>
-      <button class="text-sm px-3 py-1 rounded-md bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500"
-              onclick="unblockUserFromList(${id})">${lang.unblock || 'Unblock'}</button>
-    </div>
-  `).join('');
+    `;
+  }
 }
 
-// Global functions for window object
 (window as any).startConversationWithUser = async (userId: number, username: string, avatarUrl: string) => {
   console.log('Starting conversation with user:', userId, username);
   const user: User = { id: userId, username, avatar_url: avatarUrl };
   await chatManager.startConversation(user);
-  // showChatArea will be called by the event listener
 };
 
-  // Toggle block/unblock current chat user
   (window as any).toggleBlockCurrentUser = async () => {
     if (!currentChatUser) return;
     const userId = currentChatUser.id;
@@ -884,12 +937,6 @@ function displayBlockedUsers(blockedUserIds: number[] = []) {
   }
 };
 
-setTimeout(() => {
-  if (window.location.pathname === '/chat') {
-    const { Navbar } = require('../components/Navbar.js');
-    Navbar();
-  }
-}, 100);
 
 // Dil değiştirme event listener'ı ekle
 window.addEventListener('languageChanged', () => {
