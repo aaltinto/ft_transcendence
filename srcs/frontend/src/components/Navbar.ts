@@ -168,7 +168,10 @@ export function Navbar() {
   };
 
   // Avatar click handler
-  qs("#headerAvatar").addEventListener("click", toggleQuickActionsMenu);
+  const headerAvatar = qs("#headerAvatar")
+  if (headerAvatar) {
+    headerAvatar.addEventListener("click", toggleQuickActionsMenu);
+  }
 
   // Close menu when clicking outside
   document.addEventListener("click", (e) => {

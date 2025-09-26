@@ -819,7 +819,7 @@ async function displayBlockedUsers(blockedUserIds: number[] = []) {
         <div class="flex items-center space-x-3">
           <div class="w-8 h-8 rounded-full bg-gray-400 text-white flex items-center justify-center overflow-hidden">
             ${user.avatar_url ? 
-              `<img src="https://localhost:8443${user.avatar_url}" class="w-full h-full object-cover" alt="${user.username}">` : 
+              `<img src="${user.avatar_url}" class="w-full h-full object-cover" alt="${user.username}">` : 
               user.username.charAt(0).toUpperCase()
             }
           </div>

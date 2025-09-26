@@ -5,8 +5,8 @@ import '../styles/LoginRegister.css';
 
 export function Verify2FAPage() {
   // Login sayfasından buraya yönlendirilirken sakladığımız kullanıcı adını alıyoruz
-  const username = localStorage.getItem('usernameFor2FA');
-  if (!username) {
+  const email = localStorage.getItem('emailFor2FA');
+  if (!email) {
     // Eğer bir şekilde kullanıcı adı olmadan bu sayfaya gelinirse, login'e geri yolla
     navigateTo('/login');
     return;
@@ -167,7 +167,7 @@ export function Verify2FAPage() {
       const response = await fetch('/auth/2fa/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, code }),
+        body: JSON.stringify({ email, code }),
       });
 
       const data = await response.json();
@@ -179,8 +179,8 @@ export function Verify2FAPage() {
       // BAŞARILI! Token'ı aldık.
       if (data.accessToken) {
         Token.setToken(data.accessToken); // accessToken'ı kalıcı olarak sakla
-        localStorage.removeItem('usernameFor2FA'); // Geçici kullanıcı adını temizle
-        console.log("username: ", data.user.username);
+        localStorage.removeItem('emailFor2FA'); // Geçici kullanıcı adını temizle
+        console.log("email: ", data.user.email);
         User.setUsername(data.user.username);
         User.setId(data.user.id);
         document.body.className = ''; // Stil class'ını temizle

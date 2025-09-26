@@ -3,7 +3,6 @@ import nodemailer from "nodemailer";
 import bcrypt from "bcrypt";
 import { JWT } from "./jwt.js";
 import { publishQueue } from "../routes/message.js";
-import { FastifyReply } from "fastify";
 import { randomUUID } from "crypto";
 
 export interface dbProfile {
@@ -118,7 +117,7 @@ class twoFAService {
       "UPDATE users SET two_fa_code=NULL, two_fa_expires=NULL WHERE email=?"
     ).run(user.email);
 
-    return { success: true };
+    return { success: true, error: null };
   }
 }
 
@@ -129,11 +128,11 @@ export class authService {
     this.twoFAService = new twoFAService();
   }
 
-  async checkUserExist_id(db: db.Database, id: number) {
+   checkUserExist_id(db: db.Database, id: number) {
     if (!id) {
       return { success: false, error: "id couldn't read" };
     }
-    const user = (await db
+    const user = ( db
       .prepare("SELECT * FROM users WHERE id = ?")
       .get(id)) as dbProfile;
     if (user) {
@@ -142,11 +141,11 @@ export class authService {
     return { success: true, user: null, error: "User not found" };
   }
 
-  async checkUserExist_email(db: db.Database, email: string) {
+   checkUserExist_email(db: db.Database, email: string) {
     if (!email) {
       return { success: false, error: "email couldn't read" };
     }
-    const user = (await db
+    const user = ( db
       .prepare("SELECT * FROM users WHERE email = ?")
       .get(email)) as dbProfile;
     if (user) {
@@ -155,7 +154,7 @@ export class authService {
     return { success: true, user: null, error: "User not found" };
   }
 
-  async checkUserExist_username(db: db.Database, username: string) {
+   checkUserExist_username(db: db.Database, username: string) {
     if (!username) {
       return { success: false, error: "username couldn't read" };
     }
@@ -168,12 +167,28 @@ export class authService {
     return { success: true, user: null, error: "User not found" };
   }
 
+  async changePassword(db: db.Database, userId: number, password: string) {
+    try {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const result = db.prepare(`
+        UPDATE users SET password = ? WHERE id = ?
+        `).run(hashedPassword, userId);
+      if (result.changes == 0) {
+        return {success: false, error: "Password couldn't saved"};
+      }
+      return {success: true, error: null};
+      } catch (err) {
+        console.error(err);
+        return {success: false, error: "SQL error"};
+      }
+    }
+
   async emailVerificationSend(
     email: string,
     db: db.Database,
     login: number
-  ): Promise<any> {
-    const user = (await db
+  ) {
+    const user = ( db
       .prepare(
         "SELECT two_fa_code, two_fa_expires, is_verified FROM users WHERE email=?"
       )
@@ -207,9 +222,10 @@ export class authService {
     email: string,
     pass: string
   ) {
+    const user_id = `${username}_${randomUUID()}`;
     const result = db
-      .prepare("INSERT INTO users (username, password, email) VALUES (?, ?, ?)")
-      .run(username, pass, email);
+      .prepare("INSERT INTO users (username, user_id, password, email) VALUES (?, ?, ?, ?)")
+      .run(username, user_id, pass, email);
 
     if (result.changes <= 0) {
       return { success: false, error: "User couldn't registered" };
@@ -224,11 +240,20 @@ export class authService {
 
   async saveUser(username: string, db: db.Database) {
     try {
-      db.prepare("UPDATE users SET is_verified = 1 WHERE username = ?").run(
+      const row = db.prepare(`SELECT user_id FROM users WHERE username = ?`).get(username) as {user_id: string};
+
+      if (!row.user_id) {
+        return { success: false, error: "User creation failed" };
+      }
+
+      const result = db.prepare("UPDATE users SET is_verified = 1 WHERE username = ?").run(
         username
       );
+      if (result.changes == 0) {
+        return { success: false, error: "User creation failed" };
+      }
 
-      await publishQueue("user_created", { username: username });
+      await publishQueue("user_created", { username: username, user_id: row.user_id });
       console.log("Message sent");
       return { success: true };
     } catch (err) {

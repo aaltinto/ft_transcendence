@@ -253,7 +253,7 @@ export async function DashboardPage() {
     if (!leaderboardList) return;
     try {
       const response = await fetchWithAuth(
-        `https://localhost:8443/user/statistics/leaderboard?limit=${limit}&offset=${offset}`
+        `/user/statistics/leaderboard?limit=${limit}&offset=${offset}`
       );
       const data = (await response.json()) as
         | { leaderboard: UserStat[]; count: number }

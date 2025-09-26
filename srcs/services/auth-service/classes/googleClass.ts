@@ -100,16 +100,18 @@ export class oauth2Service {
       userInfo.family_name,
       db
     );
+    const user_id = `${username}_${crypto.randomUUID()}`;
     const result = db
       .prepare(
-        "INSERT INTO users (username, password, email, method, is_verified) VALUES (?, ?, ?, ?, ?)"
+        "INSERT INTO users (username, user_id, password, email, method, is_verified) VALUES (?, ?, ?, ?, ?, ?)"
       )
-      .run(username, this.generateRandomPassword(), userInfo.email, "google", 1);
+      .run(username, user_id, this.generateRandomPassword(), userInfo.email, "google", 1);
     if (result.changes === 0) {
       return { success: false, error: "User couldn't registered" };
     }
     await publishQueue("user_created", {
       username: username,
+      user_id: user_id,
       url: userInfo.picture,
     });
     return {success: true, error: null};

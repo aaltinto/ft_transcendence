@@ -130,7 +130,7 @@ export default class friendsActions {
             data-friend-username="${friend.username}"
             style="position: relative;"
           >
-            <img src="https://localhost:8443${friend.avatar_url}" alt="${
+            <img src="${friend.avatar_url}" alt="${
                     friend.username
                   }" class="w-8 h-8 rounded-full object-cover mr-3 border border-purple-400" />
             <div class="flex-1 min-w-0">

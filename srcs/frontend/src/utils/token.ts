@@ -10,7 +10,7 @@ export default class token {
 
     // If refresh token returns false user should force to logout 
     async refreshToken() {
-        const response = await fetch(`https://localhost:8443/auth/refresh`);
+        const response = await fetch(`/auth/refresh`);
         if (response.ok) {
             try {
                 const responseText = await response.text();

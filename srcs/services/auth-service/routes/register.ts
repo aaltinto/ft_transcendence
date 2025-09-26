@@ -35,7 +35,7 @@ async function authPlugin(
         });
       }
       try {
-        const mailRet = await auth.checkUserExist_email(opts.db, mail);
+        const mailRet = auth.checkUserExist_email(opts.db, mail);
         if (!mailRet.success) {
           return reply
             .status(400)
@@ -46,7 +46,7 @@ async function authPlugin(
             .status(400)
             .send({ success: false, error: "User already exists" });
         }
-        const userRet = await auth.checkUserExist_username(opts.db, user);
+        const userRet = auth.checkUserExist_username(opts.db, user);
         if (!userRet.success) {
           return reply
             .status(400)
@@ -87,33 +87,33 @@ async function authPlugin(
   );
 
   interface LoginBody {
-    username: string;
+    email: string;
     password: string;
   }
 
   fastify.post(
     "/login",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const { username, password } = request.body as LoginBody;
-      const user = xss(username);
+      const { email, password } = request.body as LoginBody;
+      const mail = xss(email);
       const pass = xss(password);
 
-      if (!user || !pass) {
-        console.log("Username and password are required");
-        reply.status(400).send({ error: "Username and password are required" });
+      if (!mail || !pass) {
+        console.log("Email and password are required");
+        reply.status(400).send({ error: "Email and password are required" });
       }
 
       try {
-        const dbRet = await auth.checkUserExist_username(opts.db, user);
+        const dbRet = auth.checkUserExist_email(opts.db, mail);
         if (!dbRet.success) {
-          console.log("Username or password invalid");
+          console.log("Email or password invalid");
           return reply.status(401).send({ success: false, error: dbRet.error });
         }
 
         if (!dbRet.user) {
           return reply
             .status(401)
-            .send({ success: false, error: "Username or password invalid" });
+            .send({ success: false, error: "Email or password invalid" });
         }
 
         if (dbRet.user) {
@@ -127,10 +127,10 @@ async function authPlugin(
 
           const isValidPassword = await bcrypt.compare(pass, dbUser.password);
           if (!isValidPassword) {
-            console.log("Username or password invalid");
+            console.log("Email or password invalid");
             return reply
               .status(401)
-              .send({ error: "Username or password invalid" });
+              .send({ error: "Email or password invalid" });
           }
 
           if (dbUser.role == "admin") {

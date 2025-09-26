@@ -46,7 +46,12 @@ export default class GameStats {
         .prepare(
           `
             SELECT score,
-                (SELECT COUNT(*) + 1 FROM users WHERE score > u.score) AS rank
+                (
+                  SELECT COUNT(*) + 1
+                  FROM users
+                  WHERE score > u.score
+                     OR (score = u.score AND id < u.id)
+                ) AS rank
             FROM users u
             WHERE id = ?
         `

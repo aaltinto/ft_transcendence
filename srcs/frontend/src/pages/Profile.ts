@@ -35,6 +35,7 @@ declare global {          //* declare "bu şeyy var ama başka yerde tanımland�
     id: number;
     avatar_url: string;
     username: string;
+    display_name: string;
     status: string;
     matches_played: number;
     matches_won: number;
@@ -190,11 +191,27 @@ export async function ProfilePage(
   }
   let friend_status = "none";
   const response = await fetchWithAuth(
-    `https://localhost:8443/user/profile?username=${username}`,
+    `/user/profile?username=${username}`,
     { method: "GET" }
   );
   if (!response.ok) {
-    throw new Error(`Unexpected status: ${response.status}`);
+    app.innerHTML = `
+      <div class="flex items-center justify-center min-h-[60vh]">
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20 shadow-lg max-w-lg w-full text-center">
+          <div class="flex flex-col items-center">
+            <div class="text-6xl mb-4 text-red-400">⚠️</div>
+            <h2 class="text-2xl font-bold text-white mb-2">${response.status == 404 ? "Kullanıcı bulunamadı" : "Profil Bilgileri Yüklenemedi"}</h2>
+            <p class="text-gray-300 mb-4">
+              Profil bilgileri alınırken bir hata oluştu. Lütfen daha sonra tekrar deneyin veya sayfayı yenileyin.
+            </p>
+            <button onclick="location.reload()" class="mt-2 bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
+              Sayfayı Yenile
+            </button>
+          </div>
+        </div>
+      </div>
+    `
+  return;
   }
 
   let offset = 0;
@@ -231,13 +248,14 @@ export async function ProfilePage(
               <!-- Avatar ve Temel Bilgiler -->
               <div class="text-center mb-6">
                 <div id="profileAvatar" class="w-24 h-24 mx-auto bg-gradient-to-br from-purple-500 to-blue-600 rounded-full flex items-center justify-center text-4xl cursor-pointer hover:scale-110 transition-transform duration-200 border-4 border-white/30">
-                  <img src="https://localhost:8443${
+                  <img src="${
                     userProfile.avatar_url || "/uploads/default.jpeg"
                   }" alt="Avatar" class="w-full h-full object-cover rounded-full"/>
                 </div>
                 <h2 class="text-2xl font-bold text-white mt-4">${
-                  userProfile.username
+                  userProfile.display_name || userProfile.username
                 }</h2>
+                <div class="text-gray-400 text-sm mt-1">@${userProfile.username}</div>
                 <div class="flex items-center justify-center space-x-2 mt-2">
                   <span class="w-3 h-3 ${
                     userProfile.status == "online"
@@ -442,8 +460,23 @@ export async function ProfilePage(
   async function renderRecentMatches(userId: number, offset = 0, append = false) {
   const recentMatchesList = document.querySelector("#recentMatchesList") as HTMLElement;
   const response = await fetchWithAuth(
-    `https://localhost:8443/user/statistics/${userId}/recent-matches?limit=5&offset=${offset}`
+    `/user/statistics/${userId}/recent-matches?limit=5&offset=${offset}`
   );
+
+  if (!response.ok) {
+    `<div class="flex flex-col items-center justify-center py-12 bg-white/5 rounded-xl shadow-inner">
+      <h4 class="text-xl font-semibold text-white mb-2">Hiç Son Maç Yok</h4>
+      <p class="text-gray-300 mb-3 text-center max-w-xs">
+        Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
+      </p>
+      <div class="flex items-center space-x-2 text-purple-300">
+        <span class="text-lg">💡</span>
+        <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
+      </div>
+    </div>`;
+    return;
+  }
+
   const recentMatches = await response.json() as { matches: matches[], count: number };
 
   if (!append) {
@@ -812,7 +845,7 @@ qs("#friendsBtn")?.addEventListener("click", () => {
 
           // Upload the file to your backend
           const response = await fetchWithAuth(
-            `https://localhost:8443/image?username=${User.getUsername()}`,
+            `/image?username=${User.getUsername()}`,
             {
               method: "POST",
               body: formData,
@@ -828,7 +861,7 @@ qs("#friendsBtn")?.addEventListener("click", () => {
               "#profileAvatar img"
             ) as HTMLImageElement;
             if (avatarImg && result.url) {
-              avatarImg.src = `https://localhost:8443${result.url}`;
+              avatarImg.src = `${result.url}`;
             }
 
             if (window.showNotification) {
@@ -858,10 +891,6 @@ qs("#friendsBtn")?.addEventListener("click", () => {
     document.body.removeChild(fileInput);
   };
 
-  // qs("#profileAvatar").addEventListener("click", () => {
-  //   console.log("profile avatar");
-  //   window.changeProfileAvatar && window.changeProfileAvatar();
-  // });
   setTimeout(() => {
     const profileAvatar = document.querySelector("#profileAvatar");
     if (profileAvatar) {

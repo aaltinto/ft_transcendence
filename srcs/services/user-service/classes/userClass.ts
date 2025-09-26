@@ -25,7 +25,7 @@ export class userService {
 
    checkUserExist_id(db: db.Database, id: number) {
     if (!id) {
-      return { success: false, error: "id couldn't read" };
+      return { success: false, user: null, error: "id couldn't read" };
     }
     const user = (db
       .prepare("SELECT * FROM users WHERE id = ?")
@@ -81,6 +81,45 @@ export class userService {
     }
 
     return { success: true, error: null };
+  }
+
+  checkUsernameUnique(db: db.Database, username: string) {
+    try {
+      const result = db.prepare(`
+          SELECT id FROM users WHERE display_name = ? OR username = ?
+        `).get(username, username);
+
+      if (result) {
+        return false;
+      }
+      return true;
+
+    } catch (err) {
+      console.error("Error:", err);
+      return false;
+    }
+  }
+
+  changeDisplayName(db: db.Database, display_name: string, userId: number) {
+    if (!display_name || !userId) {
+      return {success: false, error: "Missing information"};
+    }
+    const user = this.checkUserExist_id(db, userId);
+    if (!user.success || !user.user) {
+      return {success: false, error: "User not found"};
+    }
+    try {
+      const result = db.prepare(`
+          UPDATE users SET display_name = ? WHERE id = ?
+        `).run(display_name, userId);
+        if (result.changes == 0){
+          return {success: false, error: "Error while change display name"};
+        }
+        return {success: true, error: null};
+    } catch (err) {
+      console.error("Error:",err);
+      return {success: false, error: `SQL error`};
+    }
   }
 
    userSearch(db: db.Database, searchTerm: string, currentUser: any) {

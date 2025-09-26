@@ -8,18 +8,18 @@ import { JWT } from "../classes/jwt.js";
 async function twoFactorAuth(
   fastify: FastifyInstance,
   opts: { db: Database.Database; jwt: JWT }
-): Promise<void> {
+) {
   let auth = new authService();
   fastify.post(
     "/2fa/request",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const { username } = request.body as { username: string };
+      const { email } = request.body as { email: string };
 
-      const SanitizedUsername: string = xss(username);
+      const Sanitizedemail: string = xss(email);
 
-      const userExist = await auth.checkUserExist_username(
+      const userExist = auth.checkUserExist_email(
         opts.db,
-        SanitizedUsername
+        Sanitizedemail
       );
       if (!userExist.success) {
         return reply
@@ -47,21 +47,21 @@ async function twoFactorAuth(
   fastify.post(
     "/2fa/verify",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const { username, code } = request.body as {
-        username: string;
+      const { email, code } = request.body as {
+        email: string;
         code: string;
       };
 
-      const SanitizedUsername: string = xss(username);
+      const Sanitizedemail: string = xss(email);
       const cleanCode: string = xss(code);
 
-      if (!SanitizedUsername || !cleanCode) {
-        return reply.status(400).send({ error: "Code and username required" });
+      if (!Sanitizedemail || !cleanCode) {
+        return reply.status(400).send({ error: "Code and email required" });
       }
 
-      const userExist = await auth.checkUserExist_username(
+      const userExist = auth.checkUserExist_email(
         opts.db,
-        SanitizedUsername
+        Sanitizedemail
       );
       if (!userExist.success) {
         return reply
@@ -92,6 +92,7 @@ async function twoFactorAuth(
         }
       }
       const userInfo = user as userInfo;
+
       const tokens = auth.login(opts.db, opts.jwt, userInfo);
       if (!tokens.success) {
         return reply.status(500).send({

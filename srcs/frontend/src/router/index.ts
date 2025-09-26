@@ -6,6 +6,8 @@ import { DashboardPage } from "../pages/Dashboard";
 import { GamePage } from "../pages/Game";
 import { ProfilePage } from "../pages/Profile";
 import { ChatPage } from "../pages/Chat";
+import { ForgotPassword } from "../pages/forgetPassword";
+import { GoogleErrorPage } from "../pages/GoogleError";
 import token from "../utils/token";
 import fetchWithAuth from "../utils/fetch";
 import { Navbar, getNavbar } from '../components/Navbar';
@@ -14,13 +16,38 @@ let isAuthenticated = false;
 
 const routes = [
   { path: "/", component: DashboardPage, requiresAuth: true },
+  { path: "/google-error", component: GoogleErrorPage, requiresAuth: false },
   { path: "/game", component: GamePage, requiresAuth: true },
   { path: "/profile", component: ProfilePage, requiresAuth: true },
   { path: "/chat", component: ChatPage, requiresAuth: true },
   { path: "/login", component: LoginPage, requiresAuth: false },
   { path: "/register", component: RegisterPage, requiresAuth: false },
   { path: "/verify-2fa", component: Verify2FAPage, requiresAuth: false },
+  { path: "/forgot-my-password", component: ForgotPassword, requiresAuth: false },
 ];
+
+let intervalId: ReturnType<typeof setInterval> | null = null;
+
+const heartBeat = async () => {
+  try {
+    const response = await fetchWithAuth(
+      "/user/heartbeat",
+      {
+        method: "POST",
+      }
+    );
+    if (!response.ok) {
+      const data = await response.json();
+      if (data.status == 403) {
+        Token.removeToken();
+        isAuthenticated = false;
+      }
+      throw new Error(data.error);
+    }
+  } catch (err) {
+    console.error("failed to ping backend:", err);
+  }
+};
 
 const Token = new token();
 const navbar = document.querySelector<HTMLDivElement>("#navbar")!;
@@ -46,14 +73,37 @@ async function router() {
     navbar.innerHTML = "";
   }
 
-  // Dashboard'un alt yollarını (örn: /chat, /settings) ana rota olarak kabul et
-  const basePath = "/" + (path.split("/")[1] || "");
-  let route = routes.find((r) => r.path === basePath);
+  if (isAuthenticated) {
+    if (!intervalId) {
+      console.log("Heartbeat set interval");
+      heartBeat();
+      intervalId = setInterval(heartBeat, 50000);
+    }
+  } else {
+    if (intervalId) {
+      console.log("Clean interval called");
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+  }
 
-  // Eğer /chat gibi bir alt yol doğrudan girilirse ama ana rotası yoksa,
-  // / rotasını varsayalım (bu da Dashboard'u yükler).
-  if (!route && isAuthenticated && path !== "/login") {
-    route = routes.find((r) => r.path === "/");
+  let route = routes.find((r) => r.path === path);
+
+  if (!route && path.startsWith("/profile/")) {
+    if (isAuthenticated) {
+      const username = path.split("/")[2] || null;
+      ProfilePage(username);
+      Navbar();
+      return;
+    } else {
+      navigateTo("/login");
+      return;
+    }
+  }
+
+  if (!route) {
+    const basePath = "/" + (path.split("/")[1] || "");
+    route = routes.find((r) => r.path === basePath);
   }
 
   if (!route) {
@@ -68,14 +118,7 @@ async function router() {
   }
 
   if (!isAuthenticated && route.requiresAuth) {
-      navigateTo("/login");
-      return;
-  }
-
-  if (path.startsWith("/profile/")) {
-    const username = path.split("/")[2] || null;
-    ProfilePage(username);
-    Navbar();
+    navigateTo("/login");
     return;
   }
 
@@ -94,33 +137,3 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   await router();
 });
-
-const heartBeat = async () => {
-  try {
-    const response = await fetchWithAuth(
-      "https://localhost:8443/user/heartbeat",
-      {
-        method: "POST",
-      }
-    );
-    if (!response.ok) {
-      const data = await response.json();
-      if (data.status == 403) {
-        Token.removeToken();
-        isAuthenticated = false;
-      }
-      throw new Error(data.error);
-    }
-  } catch (err) {
-    console.error("failed to ping backend:", err);
-  }
-};
-let intervalId = null;
-if (isAuthenticated) {
-  intervalId = setInterval(heartBeat, 50000);
-} else {
-  if (intervalId) {
-    clearInterval(intervalId);
-    intervalId = null;
-  }
-}

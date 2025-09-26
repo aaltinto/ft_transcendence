@@ -13,6 +13,7 @@ function initDB() {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT UNIQUE NOT NULL,
       username TEXT UNIQUE NOT NULL,
       display_name TEXT UNIQUE,
       avatar_url TEXT DEFAULT '/uploads/default.jpeg',
@@ -75,10 +76,11 @@ function initDB() {
   const adminExists = db.prepare('SELECT 1 FROM users WHERE username = ?').get('admin');
   if (!adminExists) {
     db.prepare(`
-      INSERT INTO users (username)
-      VALUES (?)
+      INSERT INTO users (username, user_id)
+      VALUES (?, ?)
     `).run(
-      'admin'
+      'admin',
+      'admin_123'
     );
   }
 }

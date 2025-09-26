@@ -42,43 +42,53 @@ function oauth2Google(
       };
 
       if (!code) {
-        return reply.code(400).send("Missing code");
+        const error = encodeURIComponent(
+          "Authorization code not provided by Google. Please try signing in again."
+        );
+        return reply.redirect(`/google-error?error=${error}`);
       }
 
       const accessToken = await oauth2.getToken(code);
       if (!accessToken.success) {
-        return reply.code(400).send("Failed to get access token");
+        const error = encodeURIComponent(
+          "Unable to retrieve access token from Google. Please try again."
+        );
+        return reply.redirect(`/google-error?error=${error}`);
       }
 
       const userInfoRes = await oauth2.getUserInfo(accessToken.token);
       if (!userInfoRes.success || !userInfoRes.userInfo) {
-        return reply.code(400).send("Failed to fetch user info");
+        const error = encodeURIComponent(
+          "We were unable to retrieve your profile information from Google."
+        );
+        return reply.redirect(`/google-error?error=${error}`);
       }
       const userInfo = userInfoRes.userInfo;
-      const existingUser = await auth.checkUserExist_email(
+      const existingUser = auth.checkUserExist_email(
         opts.db,
         userInfo.email
       );
       if (!existingUser.success) {
         console.log(`User couldn't reqistered: ${existingUser.error}`);
-        return reply.status(400).send({
-          success: false,
-          error: `User couldn't reqistered: ${existingUser.error}`,
-        });
+        const error = encodeURIComponent(
+          "We were unable to verify your account information. Please try again later."
+        );
+        return reply.redirect(`/google-error?error=${error}`);
       } else if (!existingUser.user) {
         const status = await oauth2.registerUser(userInfo, opts.db);
         if (!status.success) {
           console.log(status.error);
-          return reply
-            .status(400)
-            .send({ success: false, error: status.error });
-        }
+          const error = encodeURIComponent(
+          "We were unable to complete your registration at this time. Please try again later."
+        );
+        return reply.redirect(`/google-error?error=${error}`);
+      }
       } else if (existingUser.user.method != "google") {
         console.log(existingUser.user.method);
-        return reply.status(400).send({
-          success: false,
-          error: "User already exist sign in via email",
-        });
+        const error = encodeURIComponent(
+          "An account with this email already exists. Please sign in using your email and password instead."
+        );
+        return reply.redirect(`/google-error?error=${error}`);
       }
 
       let user = existingUser.user as userInfo;
@@ -104,7 +114,7 @@ function oauth2Google(
         path: "/auth/refresh",
       });
 
-      const redirect_uri = `https://localhost:8443/`
+      const redirect_uri = `/`
 
       return reply.redirect(redirect_uri);
     }

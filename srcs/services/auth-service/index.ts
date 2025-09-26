@@ -8,6 +8,7 @@ import oauth2Google from "./routes/googleOauth2.js";
 import { JWT } from "./classes/jwt.js";
 import jwtAccess from "./routes/jwt.js";
 import cookie from "@fastify/cookie";
+import userActions from "./routes/userActions.js";
 
 dotenv.config();
 
@@ -28,7 +29,7 @@ app.register(cookie, {
 app.register(authPlugin, { db, jwt: jwtClass });
 app.register(twoFactorAuth, { db, jwt: jwtClass });
 app.register(oauth2Google, { db, jwt: jwtClass });
-
+app.register(userActions, db);
 app.register(jwtAccess, { db, jwt: jwtClass });
 
 setInterval(() => {

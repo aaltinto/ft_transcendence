@@ -23,7 +23,7 @@ consumeQueue('update-link', async (msg: {url: string, username: string}) => {
     }
 });
 
-consumeQueue('user_created', async (msg: {username: string, url?: string}) => {
+consumeQueue('user_created', async (msg: {username: string, user_id: string, url?: string}) => {
     const exists = db.prepare('SELECT * FROM users WHERE username = ?').get(msg.username);
     if (!exists) {
         if (msg.url) {
@@ -41,13 +41,13 @@ consumeQueue('user_created', async (msg: {username: string, url?: string}) => {
 
                 const avatar_url = await response.json() as {url: string};
                 console.log('link to avatar', avatar_url);
-                db.prepare('INSERT INTO users (username, avatar_url) VALUES (?, ?)').run(msg.username, avatar_url.url);
+                db.prepare('INSERT INTO users (username, user_id, display_name, avatar_url) VALUES (?, ?, ?, ?)').run(msg.username, msg.user_id, msg.username, avatar_url.url);
             } catch (err) {
                 console.log ('error on fetch', err);
                 return;
             }
         } else {
-            db.prepare('INSERT INTO users (username) VALUES (?)').run(msg.username);
+            db.prepare('INSERT INTO users (username, display_name, user_id) VALUES (?, ?, ?)').run(msg.username, msg.username, msg.user_id);
         }
         console.log('User created in user service from RabbitMQ:', msg.username);
     }

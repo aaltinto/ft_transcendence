@@ -4,12 +4,7 @@ import { publishQueue } from "./message.js";
 import { userProfile, userService } from "../classes/userClass.js";
 import fp from "fastify-plugin";
 import GameStats from "../classes/stats.js";
-
-declare module "fastify" {
-  interface FastifyRequest {
-    user?: any;
-  }
-}
+import { tokenPayload } from "./onlineStat.js";
 
 function userManagement(
   fastify: FastifyInstance,
@@ -27,7 +22,7 @@ function userManagement(
     async (request: FastifyRequest, reply: FastifyReply) => {
       const {username} = request.query as profileBody;
       console.log("Fetching profile for user:", username);
-        const profileRes = await userClass.getProfile(username, db);
+        const profileRes = userClass.getProfile(username, db);
         if (!profileRes.success || !profileRes.user) {
           return reply.status(404).send("User not found");
         }
@@ -40,12 +35,36 @@ function userManagement(
     }
   );
 
+  fastify.patch("/profile/update-display_name", (request: FastifyRequest, reply: FastifyReply) => {
+    const userData = request.headers["x-user-data"] as string;
+    if (!userData) {
+      return reply.status(403).send("Missing user info");
+    }
+    const { display_name } = request.body as { display_name: string };
+    if (!display_name) {
+      console.log("Missing information");
+      return reply.status(401).send("Missing body");
+    }
+
+    const result = userClass.checkUsernameUnique(db, display_name);
+    if (!result) {
+      return reply.status(401).send(`${display_name} already in use. Choose another name`);
+    }
+    const user = JSON.parse(userData) as tokenPayload
+    const dbResult = userClass.changeDisplayName(db, display_name, user.id);
+    if (!dbResult.success) {
+      console.error("Error:", dbResult.error);
+      return reply.status(500).send("Interval server error. Please try again later.");
+    }
+    return reply.status(200).send("Display name updated successfully");
+  });
+
   fastify.delete(
     "/profile/delete",
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        const user = request.user;
-
+        const userData = request.headers["x-user-data"] as string;
+        const user = JSON.parse(userData) as tokenPayload;
         if (!user || !user.username) {
           return reply.status(400).send({
             error: "Invalid user data in token",
@@ -54,7 +73,7 @@ function userManagement(
         }
 
         const username = user.username;
-        const status = await userClass.deleteUser(db, username);
+        const status = userClass.deleteUser(db, username);
 
         if (!status.success) {
           console.log('failed to delete user', status.error);

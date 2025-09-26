@@ -34,6 +34,7 @@ export class ChatManager {
     return true;
   }
 
+  // Setup WebSocket event listeners
   private setupEventListeners() {
     chatClient.on('WELCOME', (data) => {
       console.log('Chat: Welcome received', data);
@@ -61,6 +62,7 @@ export class ChatManager {
     });
   }
 
+  // Load conversations from API
   async loadConversations() {
     const result = await chatAPI.getConversations();
     if (result.success && result.data) {
@@ -72,26 +74,15 @@ export class ChatManager {
     }
   }
 
+  // Load message history for a conversation
   async loadMessageHistory(otherUserId: number) {
-    console.log(`Loading message history for user ${otherUserId}`);
     const result = await chatAPI.getMessageHistory(otherUserId);
-    console.log('API result:', result);
-    
     if (result.success && result.data) {
-      console.log('Raw messages from API:', result.data);
-      
-      // Sort messages by created_at timestamp (oldest first)
-      const sortedMessages = result.data.sort((a, b) => 
-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-      );
-      
-      console.log('Sorted messages:', sortedMessages);
-      this.messages.set(otherUserId, sortedMessages);
+      this.messages.set(otherUserId, result.data.reverse()); // Reverse to show oldest first
       this.notifyMessagesUpdated(otherUserId);
-    } else {
-      console.log('No messages found or API error:', result.error);
     }
   }
+
   // Search users
   async searchUsers(query: string): Promise<User[]> {
     console.log('ChatManager: searching users with query:', query);
@@ -102,12 +93,13 @@ export class ChatManager {
     }
     return [];
   }
+
   // Start conversation with user
   async startConversation(user: User) {
     this.currentRecipientId = user.id;
     this.users.set(user.id, user);
     
-    // Load message history first and wait for it to complete
+    // Load message history
     await this.loadMessageHistory(user.id);
     
     // Update current conversation
@@ -116,10 +108,7 @@ export class ChatManager {
       this.currentConversationId = conversation.conversation_id;
     }
 
-    // Notify with current messages (now they should be loaded)
-    const currentMessages = this.messages.get(user.id) || [];
-    console.log('Starting conversation with messages:', currentMessages);
-    this.notifyConversationChanged(user, currentMessages);
+    this.notifyConversationChanged(user);
   }
 
   // Send message
@@ -293,20 +282,8 @@ export class ChatManager {
   // Helper methods
   private addMessageToCache(userId: number, message: ChatMessage) {
     const messages = this.messages.get(userId) || [];
-    
-    // Check if message already exists (avoid duplicates)
-    const existingMessage = messages.find(m => m.id === message.id);
-    if (existingMessage) {
-      return;
-    }
-    
-    // Add message and sort by timestamp
     messages.push(message);
-    const sortedMessages = messages.sort((a, b) => 
-      new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-    );
-    
-    this.messages.set(userId, sortedMessages);
+    this.messages.set(userId, messages);
     this.notifyMessagesUpdated(userId);
   }
 
@@ -323,10 +300,9 @@ export class ChatManager {
     }));
   }
 
-  private notifyConversationChanged(user: User, messages?: ChatMessage[]) {
-    const messageList = messages || this.messages.get(user.id) || [];
+  private notifyConversationChanged(user: User) {
     window.dispatchEvent(new CustomEvent('chat:conversationChanged', {
-      detail: { user, messages: messageList }
+      detail: { user, messages: this.messages.get(user.id) || [] }
     }));
   }
 

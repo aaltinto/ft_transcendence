@@ -15,6 +15,7 @@ async function initDB() {
     db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT UNIQUE NOT NULL,
       username TEXT UNIQUE NOT NULL,
       email TEXT UNIQUE NOT NULL,
       password TEXT NOT NULL,
@@ -55,10 +56,11 @@ async function initDB() {
   if (!adminExists) {
     const hashedPassword = await bcrypt.hash("123", 10);
     db.prepare(`
-      INSERT INTO users (username, email, password, role, is_verified)
-      VALUES (?, ?, ?, ?, ?)
+      INSERT INTO users (username, user_id, email, password, role, is_verified)
+      VALUES (?, ?, ?, ?, ?, ?)
     `).run(
-      'admin', 
+      'admin',
+      'admin_123',
       'admin@example.com', 
       hashedPassword,
       'admin', 

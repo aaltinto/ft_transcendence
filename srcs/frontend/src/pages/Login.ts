@@ -2,6 +2,7 @@ import { navigateTo } from "../router";
 import '../styles/LoginRegister.css';
 import user from "../utils/user";
 import token from "../utils/token";
+import { qs } from "../utils/qs";
 
 const User = new user();
 const Token = new token();
@@ -82,13 +83,16 @@ export function LoginPage() {
       <h2 data-lang="loginWelcome">Hoş Geldiniz</h2>
       <form id="loginForm">
         <div class="form-group-modern">
-          <label for="username" data-lang="username">Kullanıcı Adı</label>
-          <input type="text" id="username" name="username" data-lang-placeholder="usernamePlaceholder" placeholder="Kullanıcı adınızı girin" required>
+          <label for="email">Email</label>
+          <input type="text" id="email" name="email" placeholder="Email" required>
         </div>
         <div class="form-group-modern">
           <label for="password" data-lang="password">Şifre</label>
           <input type="password" id="password" name="password" placeholder="••••••••" required>
         </div>
+        <button type="button" id="forgotPasswordBtn" class="forgot-password-btn-modern">
+          Şifreni mi unuttun?
+        </button>
         <button type="submit" class="submit-btn-modern" data-lang="loginButton">Giriş Yap</button>
         <p id="message" class="message-area-modern"></p>
       </form>
@@ -176,9 +180,14 @@ export function LoginPage() {
   const form = document.getElementById('loginForm') as HTMLFormElement;
   const messageElement = document.getElementById('message') as HTMLParagraphElement;
 
+   qs('#forgotPasswordBtn').addEventListener("click", async (e) => {
+    e.preventDefault();
+    navigateTo('/forgot-my-password');
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const username = (document.getElementById('username') as HTMLInputElement).value;
+    const email = (document.getElementById('email') as HTMLInputElement).value;
     const password = (document.getElementById('password') as HTMLInputElement).value;
     messageElement.textContent = '';
     messageElement.className = 'message-area-modern';
@@ -187,7 +196,7 @@ export function LoginPage() {
       const response = await fetch('/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ email, password }),
       });
 
       // Response body'nin boş olup olmadığını kontrol et
@@ -209,7 +218,7 @@ export function LoginPage() {
       }
       
       if (data.message && data.message.includes("Verification message send")) {
-        localStorage.setItem('usernameFor2FA', username);
+        localStorage.setItem('usernameFor2FA', email);
         navigateTo('/verify-2fa');
         return; 
       }

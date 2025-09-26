@@ -4,7 +4,7 @@ import Database from "better-sqlite3";
 import { heartbeatActions } from "../classes/heartbeat.js";
 
 
-interface tokenPayload {
+export interface tokenPayload {
   id: number;
   username: string;
   role: string;
