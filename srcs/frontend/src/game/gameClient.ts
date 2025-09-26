@@ -89,6 +89,7 @@ export default class PongGameClient {
   private pendingMessages: { type: string; data: any }[] = []; // NEW: buffer outgoing
   private isDestroyed: boolean = false; // NEW: track if client is destroyed
   private prevGameState: GameState | null = null; // NEW: Track previous state for score change detection
+  private waitingForOpponent: boolean = false; // NEW: Track waiting for opponent in online mode
 
   constructor(options?: { token?: string }) {
     this.ws = null;
@@ -577,6 +578,7 @@ export default class PongGameClient {
           `Oyuna katıldın (${data.playerId}) 🎮`,
           "success"
         );
+        this.waitingForOpponent = false; // NEW: Clear waiting flag
 
         // Multiplayer için efekt güncelleme loop'u
         if (this.multiplayerEffectLoop) {
@@ -625,6 +627,12 @@ export default class PongGameClient {
         
         this.showConnectionStatus(message, youWon ? "success" : "error");
         this.gameEnded = true;
+        
+        // NEW: Set winner in gameState and render to show on canvas
+        if (this.gameState) {
+          this.gameState.winner = data.winner;
+        }
+        this.render();
         
         // Cleanup multiplayer state so matchmaking can start again immediately
         this.isMultiplayer = false;
@@ -1029,6 +1037,8 @@ export default class PongGameClient {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.sendWebSocketMessage("find_game");
       this.showConnectionStatus("Online oyun aranıyor... 🔍", "info");
+      this.waitingForOpponent = true; // NEW: Set waiting flag
+      this.render(); // NEW: Immediately render the waiting message
     } else {
       console.error(
         "WebSocket not connected. ReadyState:",
@@ -1398,6 +1408,17 @@ export default class PongGameClient {
     skyGradient.addColorStop(1, "#0f0f23");
     this.ctx.fillStyle = skyGradient;
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+    // NEW: Show waiting for opponent message in online mode
+    if (this.waitingForOpponent && this.gameMode === "online") {
+      this.ctx.fillStyle = "#FFFFFF";
+      this.ctx.font = "48px Arial";
+      this.ctx.textAlign = "center";
+      this.ctx.shadowColor = "#FFD700";
+      this.ctx.shadowBlur = 20;
+      this.ctx.fillText("Rakip Aranıyor...", this.canvas.width / 2, this.canvas.height / 2);
+      return;
+    }
 
     // Oyun bittiğinde kazandın/kaybettin mesajını göster
     if (this.gameState && this.gameState.winner) {
@@ -1826,6 +1847,7 @@ export default class PongGameClient {
     this.tournamentId = null;
     this.tournamentBracket = null;
     this.pendingMessages = [];
+    this.waitingForOpponent = false; // NEW: Reset waiting flag
 
     // Clear UI elements if they exist
     try {
@@ -1835,7 +1857,7 @@ export default class PongGameClient {
       if (backBtn) backBtn.remove();
       const tScreen = document.getElementById('tournamentScreen');
       if (tScreen) tScreen.remove();
-      const modeScreen = document.getElementById('modeSelectionScreen');
+     const modeScreen = document.getElementById('modeSelectionScreen');
       if (modeScreen) modeScreen.remove();
     } catch (e) {
       console.log("Error cleaning UI elements:", e);
@@ -1908,6 +1930,7 @@ export default class PongGameClient {
     this.tournamentId = null;
     this.tournamentBracket = null;
     this.pendingMessages = [];
+    this.waitingForOpponent = false; // NEW: Reset waiting flag
 
     // Remove extra UI elements
     const multiplayerBtn = document.getElementById('multiplayerBtn');
