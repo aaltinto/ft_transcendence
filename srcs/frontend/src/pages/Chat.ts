@@ -307,7 +307,7 @@ export async function ChatPage() {
   // Initialize chat functionality
   await initializeChatFunctionality(currentUser.id);
   
-  // Dil güncelleme fonksiyonu
+  // Dil güncelleme fonksiyonu - Chat sayfasında dinamik içerik olduğu için sayfa resetleme gerekiyor
   function updateLanguageDisplay() {
     const lang = window.languages![window.currentLanguage!];
     document.title = lang.title || "Transcendence - Chat";
@@ -331,7 +331,7 @@ export async function ChatPage() {
     });
   }
 
-  // Global window nesnesine ekle ki dışarıdan erişilebilsin
+  // Global window nesnesine ekle ki navbar'dan erişilebilsin
   (window as any).updateChatLanguageDisplay = updateLanguageDisplay;
 
   // Dil güncelleme fonksiyonunu çalıştır
@@ -678,9 +678,9 @@ function displayFriendRequests(requests: any[]) {
     container.innerHTML = `
       <div class="flex items-center justify-center py-12">
         <div class="text-center text-gray-400">
-          <div class="text-4xl mb-3">��</div>
-          <p class="text-base">No friend requests</p>
-          <p class="text-sm text-gray-500 mt-1">New requests will appear here</p>
+          <div class="text-4xl mb-3">📨</div>
+          <p class="text-base">${lang.noFriendRequests || "No friend requests"}</p>
+          <p class="text-sm text-gray-500 mt-1">${lang.newRequestsAppear || "New requests will appear here"}</p>
         </div>
       </div>
     `;

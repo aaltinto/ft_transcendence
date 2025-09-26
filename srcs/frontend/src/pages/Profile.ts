@@ -102,7 +102,16 @@ export async function ProfilePage(
     deleteAccount: "Hesabı Sil",
     cancel: "İptal",
     friendsTitle: "👥 Arkadaşlar",
-    friendshipRequests: "Arkadaşlık İstekleri"
+    friendshipRequests: "Arkadaşlık İstekleri",
+    offline: "çevrimdışı",
+    online: "çevrimiçi",
+    joinDate: "Katılım",
+    noRecentMatch: "Son maç yok",
+    noFriendsYet: "Henüz arkadaşınız yok",
+    noFriendsDescription: "Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!",
+    friendsTipText: "İpucu: Profil sayfalarından arkadaş ekleyebilirsiniz",
+    friendsLabel: "Friends",
+    noFriendRequests: "Hiç arkadaşlık isteğiniz yok."
   });
 
   Object.assign(window.languages.en, {
@@ -127,7 +136,16 @@ export async function ProfilePage(
     deleteAccount: "Delete Account",
     cancel: "Cancel",
     friendsTitle: "👥 Friends",
-    friendshipRequests: "Friendship Requests"
+    friendshipRequests: "Friendship Requests",
+    offline: "offline",
+    online: "online",
+    joinDate: "Joined",
+    noRecentMatch: "No recent match",
+    noFriendsYet: "No friends yet",
+    noFriendsDescription: "Discover other users and start chatting by adding friends!",
+    friendsTipText: "Tip: You can add friends from profile pages",
+    friendsLabel: "Friends",
+    noFriendRequests: "No friend requests."
   });
 
   Object.assign(window.languages.ru, {
@@ -152,7 +170,16 @@ export async function ProfilePage(
     deleteAccount: "Удалить аккаунт",
     cancel: "Отмена",
     friendsTitle: "👥 Друзья",
-    friendshipRequests: "Запросы дружбы"
+    friendshipRequests: "Запросы дружбы",
+    offline: "не в сети",
+    online: "в сети",
+    joinDate: "Присоединился",
+    noRecentMatch: "Нет недавних матчей",
+    noFriendsYet: "Пока нет друзей",
+    noFriendsDescription: "Откройте для себя других пользователей и начните общаться, добавив друзей!",
+    friendsTipText: "Совет: Вы можете добавлять друзей со страниц профилей",
+    friendsLabel: "Друзья",
+    noFriendRequests: "Нет запросов дружбы."
   });
 
   if (!window.currentLanguage) {
@@ -218,11 +245,11 @@ export async function ProfilePage(
                     userProfile.status == "online"
                       ? "text-green-400"
                       : "text-gray-400"
-                  } font-medium">${userProfile.status}</span>
+                  } font-medium"><span data-lang="${userProfile.status}">${userProfile.status}</span></span>
                 </div>
                 <div class="mt-3 text-gray-300">
                   <p class="text-sm">${userProfile.id}</p>
-                  <p class="text-sm">Katılım: ${formattedCreatedDate}</p>
+                  <p class="text-sm"><span data-lang="joinDate">Katılım</span>: ${formattedCreatedDate}</p>
                 </div>
                 
                 <!-- Buton Alanı -->
@@ -394,11 +421,11 @@ export async function ProfilePage(
           <!-- Arkadaş yoksa gösterilecek mesaj -->
           <div id="noFriendsMessage" class="text-center py-12 text-gray-400">
             <div class="text-6xl mb-4">👥</div>
-            <p class="text-xl font-medium mb-3 text-white">Henüz arkadaşınız yok</p>
-            <p class="text-sm text-gray-300 mb-4">Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!</p>
+            <p class="text-xl font-medium mb-3 text-white" data-lang="noFriendsYet">Henüz arkadaşınız yok</p>
+            <p class="text-sm text-gray-300 mb-4" data-lang="noFriendsDescription">Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!</p>
             <div class="flex items-center justify-center space-x-2 text-purple-400">
               <span class="text-sm">💡</span>
-              <span class="text-sm">İpucu: Profil sayfalarından arkadaş ekleyebilirsiniz</span>
+              <span class="text-sm" data-lang="friendsTipText">İpucu: Profil sayfalarından arkadaş ekleyebilirsiniz</span>
             </div>
           </div>
         </div>
@@ -420,7 +447,7 @@ export async function ProfilePage(
     recentMatchesList.innerHTML = "";
   }
   if (recentMatches.count === 0 && !append) {
-    recentMatchesList.innerHTML = "No recent match";
+    recentMatchesList.innerHTML = `<span data-lang="noRecentMatch">No recent match</span>`;
     return;
   }
   recentMatchesList.innerHTML += recentMatches.matches.map(
@@ -684,7 +711,7 @@ qs("#friendsBtn")?.addEventListener("click", () => {
       } else {
         noFriendsMessage.style.display = "none";
         friendListDiv.classList.remove("hidden");
-        friendListDiv.innerHTML = "<div class='text-center text-gray-400 py-8'>Hiç arkadaşlık isteğiniz yok.</div>";
+        friendListDiv.innerHTML = "<div class='text-center text-gray-400 py-8' data-lang='noFriendRequests'>Hiç arkadaşlık isteğiniz yok.</div>";
       }
     }
   };
@@ -699,11 +726,11 @@ qs("#friendsBtn")?.addEventListener("click", () => {
     e.preventDefault();
     if (!friendshipRequests) {
       friendshipRequests = true;
-      friendRequestsBtn.innerHTML = "Friends";
+      friendRequestsBtn.textContent = window.languages?.[window.currentLanguage!]?.friendsLabel || "Friends";
       renderFriendRequests();
     } else {
       friendshipRequests = false;
-      friendRequestsBtn.innerHTML = "Friendship Requests";
+      friendRequestsBtn.textContent = window.languages?.[window.currentLanguage!]?.friendshipRequests || "Friendship Requests";
       renderFriends();
     }
   });
@@ -924,6 +951,40 @@ qs("#friendsBtn")?.addEventListener("click", () => {
     });
   }
 
-  // Dil güncelleme fonksiyonunu çalıştır
+  // Enhanced language update function that includes dynamic content
+  function enhancedUpdateLanguageDisplay() {
+    if (!window.languages || !window.currentLanguage) return;
+    
+    const lang = window.languages[window.currentLanguage];
+    document.title = lang.title || "Transcendence - Profile";
+    
+    // Update data-lang elements
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+
+    // Update placeholders
+    document.querySelectorAll("[data-lang-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-lang-placeholder")!;
+      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
+    });
+    
+    // Update dynamic content that doesn't use data-lang
+    renderRecentMatches(userProfile.id, 0);
+    
+    // Update friends button toggle text if modal is open
+    const friendRequestsBtn = document.getElementById("friendRequestsBtn") as HTMLElement;
+    if (friendRequestsBtn && friendshipRequests) {
+      friendRequestsBtn.textContent = lang.friendsLabel || "Friends";
+    } else if (friendRequestsBtn) {
+      friendRequestsBtn.textContent = lang.friendshipRequests || "Friendship Requests";
+    }
+  }
+
+  // Register this function globally for navbar to call
+  (window as any).updateProfileLanguageDisplay = enhancedUpdateLanguageDisplay;
+
+  // Initial language display
   updateLanguageDisplay();
 }
