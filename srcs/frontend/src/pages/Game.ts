@@ -7,6 +7,7 @@ declare global {
   interface Window {
     updateDebugInfo?: (info: any) => void;
     __authToken?: string; // add global token for game clients
+    __gameClient?: PongGameClient; // NEW: track global game client
   }
 }
 
@@ -22,6 +23,16 @@ export async function GamePage() {
     }
   }
 
+  // NEW: Clean up any existing game client before creating new one
+  if (window.__gameClient) {
+    console.log("Cleaning up existing game client...");
+    try {
+      window.__gameClient.destroy(); // We'll add this method
+    } catch (e) {
+      console.warn("Error cleaning up game client:", e);
+    }
+    window.__gameClient = undefined;
+  }
   // Game sayfası için dil desteği
   if (!window.languages) {
     window.languages = {
@@ -164,53 +175,22 @@ export async function GamePage() {
       <div>Player ID: <span id="playerId">None</span></div>
     </div>
 
-    <!-- Header
-    <div class="relative top-0 left-0 right-0 p-4 z-10">
-      <div class="flex justify-between items-center max-w-6xl mx-auto">
-        <div class="flex items-center space-x-2">
-          <span class="text-2xl">🏓</span>
-          <h1 class="text-2xl font-bold">Transcendence</h1>
-          <span class="text-sm opacity-75">Modern Pong Experience</span>
-        </div>
-        <div class="text-right">
-          <div class="text-sm opacity-75">Hoş geldin, Kullanıcı!</div>
-          <button id="backToDashboard" class="bg-blue-500 hover:bg-blue-600 px-4 py-1 rounded text-sm mt-1 transition-colors">← Dashboard'a Dön</button>
-        </div>
-      </div>
-    </div>  -->
-
     <div class="container mx-auto px-4 pt-20">          
       <div class="max-w-6xl mx-auto">
-        <!-- Game Title -->
-        <div class="text-center mb-8">
-          <h2 class="text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent" data-lang="classicPong">
-            🎮 Klasik Pong
-          </h2>
-          <p class="text-xl opacity-80" data-lang="gameDescription">Nostaljik pinpon oyununu oyna</p>
-        </div>
         
-        <!-- Game Table -->
-        <div class="game-card rounded-2xl p-8 mb-6">
-          <div class="table-container rounded-2xl p-4 relative">
-            <!-- Game Canvas Wrapper -->
-            <div class="canvas-wrapper">
-              <canvas id="gameCanvas" width="800" height="400" class="mx-auto"></canvas>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Score Display -->
-        <div class="text-center mb-8">
+
+        <!-- Local Mode Score Display -->
+        <div class="text-center mb-8" id="localScoreSection">
           <div class="flex justify-center items-center space-x-12">
             <div class="text-center">
-              <div class="text-6xl font-bold text-blue-400 mb-2 drop-shadow-lg" id="player1Score">0</div>
-              <div class="text-xl font-semibold text-blue-300" data-lang="player1">Oyuncu 1</div>
+              <div class="text-6xl font-bold text-red-400 mb-2 drop-shadow-lg" id="player1Score">0</div>
+              <div class="text-xl font-semibold text-red-300" data-lang="player1">Oyuncu 1</div>
               <div class="text-sm opacity-75" data-lang="wsKeysControl">W/S tuşları</div>
             </div>
             <div class="text-4xl opacity-50 font-bold">VS</div>
             <div class="text-center">
-              <div class="text-6xl font-bold text-red-400 mb-2 drop-shadow-lg" id="player2Score">0</div>
-              <div class="text-xl font-semibold text-red-300" data-lang="player2">Oyuncu 2</div>
+              <div class="text-6xl font-bold text-blue-400 mb-2 drop-shadow-lg" id="player2Score">0</div>
+              <div class="text-xl font-semibold text-blue-300" data-lang="player2">Oyuncu 2</div>
               <div class="text-sm opacity-75" data-lang="arrowKeysControl">↑/↓ tuşları</div>
             </div>
           </div>
@@ -229,41 +209,31 @@ export async function GamePage() {
           </button>
         </div>
         
-        <!-- Game Info -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Controls Info -->
-          <div class="game-card rounded-xl p-6">
-            <h3 class="text-2xl font-bold mb-4 text-center text-blue-300" data-lang="controlsTitle">🎮 Kontroller</h3>
-            <div class="space-y-3">
-              <div class="flex justify-between items-center">
-                <span class="font-semibold text-blue-400" data-lang="player1">Oyuncu 1:</span>
-                <div class="flex space-x-2">
-                  <kbd class="bg-blue-800 border border-blue-600 px-3 py-1 rounded shadow-inner text-blue-200">W</kbd>
-                  <kbd class="bg-blue-800 border border-blue-600 px-3 py-1 rounded shadow-inner text-blue-200">S</kbd>
-                </div>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="font-semibold text-red-400" data-lang="player2">Oyuncu 2:</span>
-                <div class="flex space-x-2">
-                  <kbd class="bg-red-800 border border-red-600 px-3 py-1 rounded shadow-inner text-red-200">↑</kbd>
-                  <kbd class="bg-red-800 border border-red-600 px-3 py-1 rounded shadow-inner text-red-200">↓</kbd>
-                </div>
-              </div>
+        <!-- Online Mode Score Display (initially hidden) -->
+        <div class="text-center mb-8" id="onlineScoreSection" style="display: none;">
+          <div class="flex justify-center items-center space-x-12">
+            <div class="text-center">
+              <div class="text-6xl font-bold text-red-400 mb-2 drop-shadow-lg" id="onlinePlayer1Score">0</div>
+              <div class="text-xl font-semibold text-red-300" id="onlinePlayer1Name">Oyuncu 1</div>
+            </div>
+            <div class="text-4xl opacity-50 font-bold">VS</div>
+            <div class="text-center">
+              <div class="text-6xl font-bold text-blue-400 mb-2 drop-shadow-lg" id="onlinePlayer2Score">0</div>
+              <div class="text-xl font-semibold text-blue-300" id="onlinePlayer2Name">Oyuncu 2</div>
             </div>
           </div>
-          
-          <!-- Game Rules -->
-          <div class="game-card rounded-xl p-6">
-            <h3 class="text-2xl font-bold mb-4 text-center text-green-300" data-lang="rulesTitle">📋 Kurallar</h3>
-            <ul class="space-y-2 text-sm">
-              <li class="flex items-center"><span class="mr-2 text-yellow-400">🎯</span> <span data-lang="rule1">İlk 5 puana ulaşan kazanır</span></li>
-              <li class="flex items-center"><span class="mr-2 text-blue-400">⚡</span> <span data-lang="rule2">Paddle ile topun hızını kontrol et</span></li>
-              <li class="flex items-center"><span class="mr-2 text-purple-400">🏓</span> <span data-lang="rule3">Paddle'ın farklı yerlerine çarpma açısını değiştirir</span></li>
-              <li class="flex items-center"><span class="mr-2 text-green-400">⏱️</span> <span data-lang="rule4">Gerçek zamanlı physics engine</span></li>
-            </ul>
-
+        </div>
+        
+        <!-- Game Table -->
+        <div class="game-card rounded-2xl p-8 mb-6">
+          <div class="table-container rounded-2xl p-4 relative">
+            <!-- Game Canvas Wrapper -->
+            <div class="canvas-wrapper">
+              <canvas id="gameCanvas" width="800" height="400" class="mx-auto"></canvas>
+            </div>
           </div>
         </div>
+        
       </div>
     </div>
   `;
@@ -272,6 +242,16 @@ export async function GamePage() {
   const backBtn = document.getElementById('backToDashboard');
   if (backBtn) {
     backBtn.addEventListener('click', () => {
+      // NEW: Clean up game client before navigating away
+      if (window.__gameClient) {
+        console.log("Cleaning up game client before navigation...");
+        try {
+          window.__gameClient.destroy();
+        } catch (e) {
+          console.warn("Error cleaning up game client:", e);
+        }
+        window.__gameClient = undefined;
+      }
       navigateTo('/');
     });
   }
@@ -282,7 +262,7 @@ export async function GamePage() {
     
     const lang = window.languages[window.currentLanguage];
     document.title = lang.title || "Transcendence - Game";
-    
+
     // data-lang attribute'lu elementleri güncelle
     document.querySelectorAll("[data-lang]").forEach((el) => {
       const key = el.getAttribute("data-lang")!;
@@ -294,7 +274,7 @@ export async function GamePage() {
   (window as any).updateGameLanguageDisplay = updateLanguageDisplay;
 
   // Debug info güncelleme fonksiyonları
-  window.updateDebugInfo = function(info: any) {
+  window.updateDebugInfo = function (info: any) {
     Object.keys(info).forEach(key => {
       const element = document.getElementById(key);
       if (element) element.textContent = info[key];
@@ -314,7 +294,8 @@ export async function GamePage() {
     if (!canvas) {
       console.error('gameCanvas not found');
     }
-    new PongGameClient({ token: window.__authToken });
+    const gameClient = new PongGameClient({ token: window.__authToken });
+    window.__gameClient = gameClient; // NEW: Store global reference
   } catch (e) {
     console.error('PongGameClient init error:', e);
   }
@@ -322,3 +303,4 @@ export async function GamePage() {
   // Dil güncelleme fonksiyonunu çalıştır
   updateLanguageDisplay();
 }
+

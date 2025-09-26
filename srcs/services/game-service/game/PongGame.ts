@@ -1,5 +1,6 @@
 interface Player {
   id: string;
+  username?: string; // NEW: Add username field
   paddle: {
     x: number;
     y: number;
@@ -25,6 +26,7 @@ interface GameState {
   ball: Ball;
   isRunning: boolean;
   winner?: string;
+  countdown?: number; // NEW: Add countdown for game start
 }
 
 export class PongGame {
@@ -35,6 +37,7 @@ export class PongGame {
   private gameLoop?: NodeJS.Timeout;
   private stateCallback?: (state: GameState) => void;
   private lastBroadcast: number = 0; // Broadcast throttling için
+  private countdown: number = 0; // NEW: Track countdown
   
   private readonly CANVAS_WIDTH = 800;
   private readonly CANVAS_HEIGHT = 400;
@@ -78,12 +81,13 @@ export class PongGame {
     this.broadcastState();
   }
 
-  addPlayer(): string | null {
+  addPlayer(username?: string): string | null {
     if (this.players.length >= 2) return null;
     
     const playerId = `player${this.players.length + 1}`;
     const player: Player = {
       id: playerId,
+      username: username || `Player ${this.players.length + 1}`, // NEW: Set username
       paddle: {
         x: this.players.length === 0 ? 10 : this.CANVAS_WIDTH - 20,
         y: this.CANVAS_HEIGHT / 2 - this.PADDLE_HEIGHT / 2,
@@ -104,12 +108,22 @@ export class PongGame {
       return;
     }
     
-    this.gameRunning = true;
-    this.gameLoop = setInterval(() => {
-      this.update();
-    }, 1000 / 60);
-    
+    this.countdown = 3;
     this.broadcastState();
+    
+    const countdownInterval = setInterval(() => {
+      this.countdown--;
+      this.broadcastState();
+      
+      if (this.countdown <= 0) {
+        clearInterval(countdownInterval);
+        this.gameRunning = true;
+        this.gameLoop = setInterval(() => {
+          this.update();
+        }, 1000 / 60);
+        this.broadcastState();
+      }
+    }, 1000);
   }
 
   pause() {
@@ -288,7 +302,8 @@ export class PongGame {
       gameId: this.gameId,
       players: this.players,
       ball: this.ball,
-      isRunning: this.gameRunning // gameRunning kullan
+      isRunning: this.gameRunning,
+      countdown: this.countdown > 0 ? this.countdown : undefined // NEW: Include countdown if active
     };
   }
 }
