@@ -213,7 +213,6 @@ export default class PongGameClient {
     // NEW: Show local score display, hide online score display and title
     this.showLocalScoreDisplay();
     this.hideOnlineScoreDisplay();
-    this.showGameTitle();
 
     this.showConnectionStatus("Yerel oyun modu başlatıldı! 🏠", "success");
   }
@@ -237,7 +236,6 @@ export default class PongGameClient {
     // NEW: Show online score display, hide local score display and title
     this.showOnlineScoreDisplay();
     this.hideLocalScoreDisplay();
-    this.hideGameTitle();
 
     // WebSocket bağlantısını başlat
     this.connectWebSocket();
@@ -263,7 +261,6 @@ export default class PongGameClient {
     // NEW: Show online score display for tournament mode too
     this.showOnlineScoreDisplay();
     this.hideLocalScoreDisplay();
-    this.hideGameTitle();
 
     // Ensure WS connection ready
     this.connectWebSocket();
@@ -1666,14 +1663,9 @@ export default class PongGameClient {
   //   }
   // }
 
-  private showGameTitle() {
-    const gameTitleSection = document.getElementById('gameTitleSection');
-    if (gameTitleSection) (gameTitleSection as HTMLElement).style.display = 'block';
-  }
-
-  private hideGameTitle() {
-    const gameTitleSection = document.getElementById('gameTitleSection');
-    if (gameTitleSection) (gameTitleSection as HTMLElement).style.display = 'none';
+  private hideLocalScoreDisplay() {
+    const localScoreSection = document.getElementById('localScoreSection');
+    if (localScoreSection) (localScoreSection as HTMLElement).style.display = 'none';
   }
 
   private showLocalScoreDisplay() {
@@ -1681,19 +1673,14 @@ export default class PongGameClient {
     if (localScoreSection) (localScoreSection as HTMLElement).style.display = 'block';
   }
 
-  private hideLocalScoreDisplay() {
-    const localScoreSection = document.getElementById('localScoreSection');
-    if (localScoreSection) (localScoreSection as HTMLElement).style.display = 'none';
+  private hideOnlineScoreDisplay() {
+    const onlineScoreSection = document.getElementById('onlineScoreSection');
+    if (onlineScoreSection) (onlineScoreSection as HTMLElement).style.display = 'none';
   }
 
   private showOnlineScoreDisplay() {
     const onlineScoreSection = document.getElementById('onlineScoreSection');
     if (onlineScoreSection) (onlineScoreSection as HTMLElement).style.display = 'block';
-  }
-
-  private hideOnlineScoreDisplay() {
-    const onlineScoreSection = document.getElementById('onlineScoreSection');
-    if (onlineScoreSection) (onlineScoreSection as HTMLElement).style.display = 'none';
   }
 
   private showGameInterface() {
@@ -1727,12 +1714,49 @@ export default class PongGameClient {
     backBtn.className = 'bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg';
     backBtn.addEventListener('click', () => this.backToMenu());
 
-    const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
-    if (controls && controls.parentElement) {
-      controls.parentElement.insertBefore(backBtn, controls);
-      (backBtn as HTMLElement).style.margin = '0 auto 1rem auto';
-      (backBtn as HTMLElement).style.display = 'block';
-      (backBtn as HTMLElement).style.textAlign = 'center';
+    // For local mode, move controls and score above the online score section
+    if (window.__gameClient && window.__gameClient.gameMode === 'local') {
+      const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
+      const localScoreSection = document.getElementById('localScoreSection');
+      const onlineScoreSection = document.getElementById('onlineScoreSection');
+      if (!controls || !onlineScoreSection) return;
+      (controls as HTMLElement).style.display = 'flex';
+      
+      if (onlineScoreSection.parentElement) {
+        onlineScoreSection.parentElement.insertBefore(controls, onlineScoreSection);
+        if (localScoreSection) {
+          onlineScoreSection.parentElement.insertBefore(localScoreSection, onlineScoreSection);
+        }
+      }
+    }
+
+    if (this.gameMode === 'online') {
+      // Online mod için multiplayerBtn'ın yanına ekle
+      const multiplayerBtn = document.getElementById('multiplayerBtn');
+      if (multiplayerBtn && multiplayerBtn.parentElement) {
+        multiplayerBtn.parentElement.insertBefore(backBtn, multiplayerBtn);
+        (backBtn as HTMLElement).style.margin = '0 auto 1.5rem auto';
+        (backBtn as HTMLElement).style.display = 'block';
+        (backBtn as HTMLElement).style.textAlign = 'center';
+      }
+    } else if ((this.gameMode as any) === 'tournament') {
+      // Turnuva mod için onlineScoreSection'dan önce ekle
+      const onlineScoreSection = document.getElementById('onlineScoreSection');
+      if (onlineScoreSection && onlineScoreSection.parentElement) {
+        onlineScoreSection.parentElement.insertBefore(backBtn, onlineScoreSection);
+        (backBtn as HTMLElement).style.margin = '0 auto 1.5rem auto';
+        (backBtn as HTMLElement).style.display = 'block';
+        (backBtn as HTMLElement).style.textAlign = 'center';
+      }
+    } else {
+      // Diğer modlar için eski konum
+      const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
+      if (controls && controls.parentElement) {
+        controls.parentElement.insertBefore(backBtn, controls);
+        (backBtn as HTMLElement).style.margin = '0 auto 1rem auto';
+        (backBtn as HTMLElement).style.display = 'block';
+        (backBtn as HTMLElement).style.textAlign = 'center';
+      }
     }
   }
 
@@ -1777,12 +1801,12 @@ export default class PongGameClient {
     // Clear all intervals
     if (this.inputLoop) { 
       clearInterval(this.inputLoop); 
-      this.inputLoop = null; 
+      this.inputLoop = null;
       console.log("Input loop cleared");
     }
     if (this.multiplayerEffectLoop) { 
       clearInterval(this.multiplayerEffectLoop); 
-      this.multiplayerEffectLoop = null; 
+      this.multiplayerEffectLoop = null;
       console.log("Multiplayer effect loop cleared");
     }
     if (this.gameLoop) {
@@ -1844,7 +1868,7 @@ export default class PongGameClient {
         } 
       } catch (e) {
         console.log("Failed to send disconnect message:", e);
-      }
+           }
       
       // Remove event handlers to prevent them from firing
       this.ws.onclose = null;
@@ -1866,8 +1890,7 @@ export default class PongGameClient {
     // Clear all intervals
     if (this.inputLoop) { 
       clearInterval(this.inputLoop); 
-      this.inputLoop = null; 
-      console.log("Input loop cleared");
+      this.inputLoop = null;      console.log("Input loop cleared");
     }
     if (this.multiplayerEffectLoop) { 
       clearInterval(this.multiplayerEffectLoop); 

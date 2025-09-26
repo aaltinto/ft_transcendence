@@ -114,13 +114,7 @@ export async function GamePage() {
 
     <div class="container mx-auto px-4 pt-20">          
       <div class="max-w-6xl mx-auto">
-        <!-- Game Title -->
-        <div class="text-center mb-8">
-          <h2 class="text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent" data-lang="classicPong">
-            🎮 Klasik Pong
-          </h2>
-          <p class="text-xl opacity-80" data-lang="gameDescription">Nostaljik pinpon oyununu oyna</p>
-        </div>
+        
 
         <!-- Online Mode Score Display (initially hidden) -->
         <div class="text-center mb-8" id="onlineScoreSection" style="display: none;">
