@@ -1,5 +1,5 @@
-import { navigateTo } from "../router";
-import fetchWithAuth from "../utils/fetch";
+import { navigateTo } from "../router";   //* Bu importların mantıgı eger süslü parantez ıcınde import edılmısse bır fonksıyon o fonksıyon export ile tanımlanmıstır.
+import fetchWithAuth from "../utils/fetch";   //* fakat burada oldugu gıb suslu olmadan kullanılıyorsa bu fonksıyon export default ile tanımlanmıstır ve boyle tanımlanan fonksıyonlar dosyanın ana fonksıyonu olur. Sen bu fonksıyonu dosyada "function" dıye tanımlarsan bu fonksıyonu baska bır dosyada kullanmak ıstedıgınde fonksıyonun ısmının aynını yazmak zorunda degılsın o dosyada bu fonksıyonun adını "func" yada "ensar" da yapıp kullanabılırsın ve bu export default fonksıyonlar her dosya ıcın sadece bır kere olusturulabılır.
 import { qs, qsa } from "../utils/qs";
 import { searchbar } from "./Searchbar";
 
@@ -74,6 +74,9 @@ export function getNavbar() {
   <button data-langcode="en"
   class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇺🇸
   English</button>
+  <button data-langcode="ru"
+  class="w-full text-left px-2 py-1 text-white hover:bg-white/20 rounded text-sm">🇷🇺
+  Русский</button>
   </div>
   <button id="btn-theme-header"
   class="w-full text-left px-3 py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between">
@@ -226,8 +229,8 @@ export function Navbar() {
   // Language
   let languageOptionsExpanded = false;
   window.toggleLanguageSelector = () => {
-    const options = qs("#languageOptions");
-    const arrow = qs("#languageArrow");
+    const options = qs("#languageOptions");   //* Dil seçenekleri butonunun elementini optionsta tutuyoruz artık.
+    const arrow = qs("#languageArrow");       //* Aynı şekilde dil seçenekleri butonunun yanındaki ok butonunun eşementini arrowda tutuyoruz. artık
     languageOptionsExpanded = !languageOptionsExpanded;
     if (languageOptionsExpanded) {
       options.classList.remove("hidden");
@@ -238,25 +241,25 @@ export function Navbar() {
     }
   };
   // Language change
-  function updateLanguageDisplay() {
+  function updateLanguageDisplay() {    //* Sayfadaki tüm metinleri seçilen dile çevirir.
     const lang = window.languages![window.currentLanguage!];
     document.title = lang.title;
-    qsa("[data-lang]").forEach((el) => {
-      const key = el.getAttribute("data-lang")!;
-      if (lang[key]) el.textContent = lang[key];
+    qsa("[data-lang]").forEach((el) => {    //* forEach arraydeki her elemanı bu fonksiyona sokar.
+      const key = el.getAttribute("data-lang")!;  //* burada kelimenin profil oldugunu dusunelım. Eger tukceyse suan data-lang el turkce sekılıne donsuturucek kelımeyı.
+      if (lang[key]) el.textContent = lang[key];  //* en sonunda da el.textConetente kaydedecegız bu profıl kelımesının turkce halını.
     });
   }
   window.changeLanguage = (code: string) => {
     window.currentLanguage = code;
     updateLanguageDisplay();
-    window.showNotification &&
-      window.showNotification("🌐", window.languages![code].languageOptions);
+    window.showNotification &&  //* Bildirim fonksıyonu varsa ve
+      window.showNotification("🌐", window.languages![code].languageOptions);   //* Bildirimi gösteriyor. Bildirimin o dil için çeviri yaptığını o dilde tanımlıyor. Yani ne oluyor: Kullanıcıya "🌐 Языковые параметры" gibi bir bildirim gösterir
     window.toggleLanguageSelector && window.toggleLanguageSelector();
   };
   // Header language options
   qsa("#languageOptionsHeader button[data-langcode]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      window.changeLanguage!(btn.getAttribute("data-langcode")!);
+      window.changeLanguage!(btn.getAttribute("data-langcode")!);   //* sonlara konulan ! ler bu değerin kesinlikle null olmayacağının garantisini veriyor. window.changeLanguage ise hemen yukarıda tanımlı. getAttribute fonksıyonu da hangı dıl ise (tr, en, ru) o dılde bonduruyor btn kelimesini donduruyor ve changeLanguage fonksıyonunda bu dıl guncellenıyor.
       toggleQuickActionsMenu();
     })
   );
@@ -307,16 +310,6 @@ export function Navbar() {
       e.preventDefault();
       e.stopPropagation();
       navigateTo("/profile");
-      toggleQuickActionsMenu();
-      return;
-    }
-
-    // Help button
-    if (target.id === "btn-help-header" || target.closest("#btn-help-header")) {
-      console.log("Help button clicked via delegation!");
-      e.preventDefault();
-      e.stopPropagation();
-      navigateTo("/help");
       toggleQuickActionsMenu();
       return;
     }

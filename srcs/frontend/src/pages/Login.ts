@@ -9,38 +9,109 @@ const Token = new token();
 export function LoginPage() {
   const app = document.querySelector<HTMLDivElement>('#app')!;
   
+  // Login sayfası için dil desteği
+  if (!window.languages) {
+    window.languages = {
+      tr: {},
+      en: {},
+      ru: {}
+    };
+  }
+
+  // Login sayfası çevirileri
+  Object.assign(window.languages.tr, {
+    loginWelcome: "Hoş Geldiniz",
+    username: "Kullanıcı Adı",
+    usernamePlaceholder: "Kullanıcı adınızı girin",
+    password: "Şifre",
+    loginButton: "Giriş Yap",
+    orText: "Veya",
+    googleLogin: "Google ile Giriş Yap",
+    noAccountText: "Hesabın yok mu?",
+    signUpLink: "Kayıt Ol"
+  });
+
+  Object.assign(window.languages.en, {
+    loginWelcome: "Welcome",
+    username: "Username",
+    usernamePlaceholder: "Enter your username",
+    password: "Password",
+    loginButton: "Login",
+    orText: "Or",
+    googleLogin: "Sign in with Google",
+    noAccountText: "Don't have an account?",
+    signUpLink: "Sign Up"
+  });
+
+  Object.assign(window.languages.ru, {
+    loginWelcome: "Добро пожаловать",
+    username: "Имя пользователя",
+    usernamePlaceholder: "Введите ваше имя пользователя",
+    password: "Пароль",
+    loginButton: "Войти",
+    orText: "Или",
+    googleLogin: "Войти через Google",
+    noAccountText: "Нет аккаунта?",
+    signUpLink: "Зарегистрироваться"
+  });
+
+  if (!window.currentLanguage) {
+    window.currentLanguage = "tr";
+  }
+  
   app.innerHTML = `
     <div class="login-container-modern">
-      <h2>Hoş Geldiniz</h2>
+      <h2 data-lang="loginWelcome">Hoş Geldiniz</h2>
       <form id="loginForm">
         <div class="form-group-modern">
-          <label for="username">Kullanıcı Adı</label>
-          <input type="text" id="username" name="username" placeholder="Kullanıcı adınızı girin" required>
+          <label for="username" data-lang="username">Kullanıcı Adı</label>
+          <input type="text" id="username" name="username" data-lang-placeholder="usernamePlaceholder" placeholder="Kullanıcı adınızı girin" required>
         </div>
         <div class="form-group-modern">
-          <label for="password">Şifre</label>
+          <label for="password" data-lang="password">Şifre</label>
           <input type="password" id="password" name="password" placeholder="••••••••" required>
         </div>
-        <button type="submit" class="submit-btn-modern">Giriş Yap</button>
+        <button type="submit" class="submit-btn-modern" data-lang="loginButton">Giriş Yap</button>
         <p id="message" class="message-area-modern"></p>
       </form>
 
       <div class="divider-modern">
-        <span>Veya</span>
+        <span data-lang="orText">Veya</span>
       </div>
 
       <a href="/auth/login/google" class="google-btn-modern">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path></svg>
-        <span>Google ile Giriş Yap</span>
+        <span data-lang="googleLogin">Google ile Giriş Yap</span>
       </a>
       <p style="margin-top: 1.5rem; color: rgba(255,255,255,0.6);">
-        Hesabın yok mu? <a href="/register" style="color: #fff; font-weight: 500;">Kayıt Ol</a>
+        <span data-lang="noAccountText">Hesabın yok mu?</span> <a href="/register" style="color: #fff; font-weight: 500;" data-lang="signUpLink">Kayıt Ol</a>
       </p>
     </div>
   `;
 
   // Sayfanın body'sine yeni class'ımızı ekliyoruz
   document.body.className = 'modern-body';
+
+  // Dil güncelleme fonksiyonu
+  function updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    document.title = lang.title || "Transcendence - Login";
+    
+    // data-lang attribute'lu elementleri güncelle
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+
+    // Placeholder'ları güncelle
+    document.querySelectorAll("[data-lang-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-lang-placeholder")!;
+      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
+    });
+  }
+
+  // Dil güncelleme fonksiyonunu çalıştır
+  updateLanguageDisplay();
 
   const form = document.getElementById('loginForm') as HTMLFormElement;
   const messageElement = document.getElementById('message') as HTMLParagraphElement;

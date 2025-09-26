@@ -117,11 +117,16 @@ export class ChatController {
     }
 
     public async getConversationHistory(userId: number, otherUserId: number) {
+        console.log(`Getting conversation history between ${userId} and ${otherUserId}`);
         const conversation = chatRepository.findConversationBetweenUsers(userId, otherUserId);
         if (!conversation) {
+            console.log('No conversation found, returning empty array');
             return [];
         }
-        return chatRepository.getMessagesForConversation(conversation.id);
+        console.log(`Found conversation ${conversation.id}`);
+        const messages = chatRepository.getMessagesForConversation(conversation.id);
+        console.log(`Retrieved ${messages.length} messages:`, messages);
+        return messages;
     }
 
     public async blockUser(blockerId: number, blockedId: number) {
@@ -132,6 +137,11 @@ export class ChatController {
     public async unblockUser(blockerId: number, blockedId: number) {
         chatRepository.unblockUser(blockerId, blockedId);
         return { success: true, message: `User ${blockedId} has been unblocked.` };
+    }
+
+    public async getBlockedUsers(userId: number) {
+        const rows = chatRepository.getBlockedUsers(userId);
+        return rows.map(r => r.blocked_id);
     }
 
     private sendMessageToUser(userId: number, message: { type: string, payload: any }) {

@@ -5,7 +5,6 @@ import { Verify2FAPage } from "../pages/Verify2FA";
 import { DashboardPage } from "../pages/Dashboard";
 import { GamePage } from "../pages/Game";
 import { ProfilePage } from "../pages/Profile";
-import { HelpPage } from "../pages/Help";
 import { ChatPage } from "../pages/Chat";
 import token from "../utils/token";
 import fetchWithAuth from "../utils/fetch";
@@ -18,7 +17,6 @@ const routes = [
   { path: "/game", component: GamePage, requiresAuth: true },
   { path: "/profile", component: ProfilePage, requiresAuth: true },
   { path: "/chat", component: ChatPage, requiresAuth: true },
-  { path: "/help", component: HelpPage, requiresAuth: true },
   { path: "/login", component: LoginPage, requiresAuth: false },
   { path: "/register", component: RegisterPage, requiresAuth: false },
   { path: "/verify-2fa", component: Verify2FAPage, requiresAuth: false },

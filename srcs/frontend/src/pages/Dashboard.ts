@@ -35,7 +35,7 @@ export async function DashboardPage() {
   if (!window.languages) {
     window.languages = {
       tr: {
-        title: "Transcendence - Dashboard",
+        title: "Transcendence - Gösterge Paneli",
         welcome: "🎉 HOŞ GELDİN",
         online: "Çevrimiçi",
         quickActions: "Hızlı İşlemler",
@@ -128,9 +128,56 @@ export async function DashboardPage() {
         nightTheme: "Night",
         dayTheme: "Day",
       },
+      ru: {
+        title: "Transcendence - Панель управления",
+        welcome: "🎉 ДОБРО ПОЖАЛОВАТЬ",
+        online: "Онлайн",
+        quickActions: "Быстрые действия",
+        profile: "Профиль",
+        friends: "Друзья",
+        settings: "Настройки",
+        help: "Помощь",
+        languageOptions: "Языковые настройки",
+        logout: "Выйти",
+        dashboard: "Панель управления",
+        gameCenter: "Игровой центр",
+        welcomeTitle: "🎮 Добро пожаловать в игровой центр!",
+        welcomeSubtitle: "Готовы к самому увлекательному опыту игры в пинг-понг?",
+        classicPong: "Классический понг",
+        classicPongDesc: "Играйте в ностальгическую игру пинг-понг",
+        startGame: "Начать игру",
+        multiplayer: "Многопользовательская игра",
+        multiplayerDesc: "Играйте в пинг-понг с друзьями",
+        joinRoom: "Присоединиться к комнате",
+        tournament: "Турнир",
+        tournamentDesc: "Соревнуйтесь за чемпионство",
+        joinTournament: "Присоединиться к турниру",
+        chat: "Чат",
+        chatDesc: "Общайтесь с другими игроками",
+        openChat: "Открыть чат",
+        myStats: "Моя статистика",
+        totalGames: "Всего игр",
+        won: "Выиграно",
+        lost: "Проиграно",
+        winRate: "Процент побед",
+        leaderboard: "Таблица лидеров",
+        recentGames: "Последние игры",
+        showMore: "Показать больше",
+        showLess: "Показать меньше",
+        won_status: "Вы выиграли!",
+        lost_status: "Вы проиграли",
+        vsComputer: "против КомпьютерИИ",
+        vsPongMaster: "против ПонгМастер",
+        vsQuickHit: "против БыстрыйУдар",
+        theme: "Тема",
+        themeOptions: "Настройки темы",
+        defaultTheme: "По умолчанию",
+        nightTheme: "Ночь",
+        dayTheme: "День",
+      },
     };
   }
-  if (!window.currentLanguage) {
+  if (!window.currentLanguage) {    //* mevcut dil yoksa sayfayi türkçe yapıyoruz. Her dil için ayrı ayrı nesneler oluşturuluyor (tr, en, ru).
     window.currentLanguage = "tr";
   }
 

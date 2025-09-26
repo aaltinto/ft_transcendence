@@ -6,7 +6,7 @@ import { chatAPI } from "../utils/chatApi.js";
 import friendsActions from "../utils/friends";
 import { navigateTo } from "../router";
 
-declare global {
+declare global {          //* declare "bu şeyy var ama başka yerde tanımlandı" demek. Compilera "bunu kontrol etme, bana guven" diyoruz. Global zaten global, her dosyadan erişilebilir olmasını saglıyor.
   interface Window {
     editProfile?: () => void;
     saveProfile?: () => void;
@@ -68,6 +68,95 @@ export async function ProfilePage(
 
   if (!username) {
     username = User.getUsername();
+  }
+
+  // Profile sayfası için dil desteği
+  if (!window.languages) {
+    window.languages = {
+      tr: {},
+      en: {},
+      ru: {}
+    };
+  }
+
+  // Profile sayfası çevirileri
+  Object.assign(window.languages.tr, {    //* burada Object.assign sayesınde her seferınde window.languages.tr.editProfile: "✏️ Düzenle", gıbı uzun uzun yazmak yerıne cok daha duzenlı ve okunabılır kılıyor kodu.
+    editProfile: "✏️ Düzenle",
+    friends: "👥 Arkadaşlar",
+    addFriend: "Arkadaş Ekle",
+    removeFriend: "Arkadaşlıktan Çıkar",
+    waiting: "Bekliyor",
+    ranking: "Sıralama",
+    totalScore: "Toplam Puan",
+    gameStatistics: "📊 Oyun İstatistikleri",
+    totalGames: "Toplam Oyun",
+    wins: "Galibiyet",
+    losses: "Mağlubiyet",
+    successRate: "Başarı Oranı",
+    recentMatches: "🎮 Son Maçlar",
+    editProfileTitle: "Profili Düzenle",
+    username: "Kullanıcı Adı",
+    password: "Şifre",
+    newPasswordPlaceholder: "Yeni şifre girin",
+    save: "Kaydet",
+    deleteAccount: "Hesabı Sil",
+    cancel: "İptal",
+    friendsTitle: "👥 Arkadaşlar",
+    friendshipRequests: "Arkadaşlık İstekleri"
+  });
+
+  Object.assign(window.languages.en, {
+    editProfile: "✏️ Edit",
+    friends: "👥 Friends",
+    addFriend: "Add Friend",
+    removeFriend: "Remove Friend",
+    waiting: "Pending",
+    ranking: "Ranking",
+    totalScore: "Total Score",
+    gameStatistics: "📊 Game Statistics",
+    totalGames: "Total Games",
+    wins: "Wins",
+    losses: "Losses",
+    successRate: "Success Rate",
+    recentMatches: "🎮 Recent Matches",
+    editProfileTitle: "Edit Profile",
+    username: "Username",
+    password: "Password",
+    newPasswordPlaceholder: "Enter new password",
+    save: "Save",
+    deleteAccount: "Delete Account",
+    cancel: "Cancel",
+    friendsTitle: "👥 Friends",
+    friendshipRequests: "Friendship Requests"
+  });
+
+  Object.assign(window.languages.ru, {
+    editProfile: "✏️ Редактировать",
+    friends: "👥 Друзья",
+    addFriend: "Добавить в друзья",
+    removeFriend: "Удалить из друзей",
+    waiting: "Ожидание",
+    ranking: "Рейтинг",
+    totalScore: "Общий счет",
+    gameStatistics: "📊 Статистика игр",
+    totalGames: "Всего игр",
+    wins: "Побед",
+    losses: "Поражений",
+    successRate: "Процент успеха",
+    recentMatches: "🎮 Последние матчи",
+    editProfileTitle: "Редактировать профиль",
+    username: "Имя пользователя",
+    password: "Пароль",
+    newPasswordPlaceholder: "Введите новый пароль",
+    save: "Сохранить",
+    deleteAccount: "Удалить аккаунт",
+    cancel: "Отмена",
+    friendsTitle: "👥 Друзья",
+    friendshipRequests: "Запросы дружбы"
+  });
+
+  if (!window.currentLanguage) {
+    window.currentLanguage = "tr";
   }
   let friend_status = "none";
   const response = await fetchWithAuth(
@@ -141,25 +230,25 @@ export async function ProfilePage(
                   ${
                     User.getUsername() === userProfile.username
                       ? `
-                    <button id="editProfileBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
+                    <button id="editProfileBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30" data-lang="editProfile">
                       ✏️ Düzenle
                     </button>
                     <button id="friendsBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-blue-500/30">
-                      👥 Arkadaşlar ${friendsList?.friendsCount}
+                      <span data-lang="friends">👥 Arkadaşlar</span> ${friendsList?.friendsCount}
                     </button>
                   `
                       : `
                     ${
                       friend_status === "none"
-                        ? `<button id="addFriendBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30">
+                        ? `<button id="addFriendBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30" data-lang="addFriend">
                             Arkadaş Ekle
                           </button>`
                         : friend_status === "pending"
-                        ? `<button class="w-full bg-yellow-600 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-yellow-500/30" disabled>
+                        ? `<button class="w-full bg-yellow-600 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-yellow-500/30" disabled data-lang="waiting">
                             Bekliyor
                           </button>`
                         : friend_status === "accepted"
-                        ? `<button id="removeFriendBtn" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-red-500/30">
+                        ? `<button id="removeFriendBtn" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-red-500/30" data-lang="removeFriend">
                             Arkadaşlıktan Çıkar
                           </button>`
                         : ""
@@ -172,7 +261,7 @@ export async function ProfilePage(
               <div class="space-y-4">
                 <div class="bg-white/5 rounded-xl p-4">
                   <div class="flex justify-between items-center">
-                    <span class="text-gray-300">Sıralama</span>
+                    <span class="text-gray-300" data-lang="ranking">Sıralama</span>
                     <span class="text-2xl font-bold text-yellow-500">#${
                       rank.rank
                     }</span>
@@ -180,7 +269,7 @@ export async function ProfilePage(
                 </div>
                 <div class="bg-white/5 rounded-xl p-4">
                   <div class="flex justify-between items-center">
-                    <span class="text-gray-300">Toplam Puan</span>
+                    <span class="text-gray-300" data-lang="totalScore">Toplam Puan</span>
                     <span class="text-2xl font-bold text-purple-400">${
                       rank.score
                     }</span>
@@ -197,26 +286,26 @@ export async function ProfilePage(
             <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
               <h3 class="text-xl font-bold text-white mb-6 flex items-center">
                 <span class="text-2xl mr-3">📊</span>
-                Oyun İstatistikleri
+                <span data-lang="gameStatistics">Oyun İstatistikleri</span>
               </h3>
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="bg-white/5 rounded-xl p-4 text-center">
                   <div class="text-3xl font-bold text-blue-400">${
                     userProfile.matches_played
                   }</div>
-                  <div class="text-gray-300 text-sm">Toplam Oyun</div>
+                  <div class="text-gray-300 text-sm" data-lang="totalGames">Toplam Oyun</div>
                 </div>
                 <div class="bg-white/5 rounded-xl p-4 text-center">
                   <div class="text-3xl font-bold text-green-400">${
                     userProfile.matches_won
                   }</div>
-                  <div class="text-gray-300 text-sm">Galibiyet</div>
+                  <div class="text-gray-300 text-sm" data-lang="wins">Galibiyet</div>
                 </div>
                 <div class="bg-white/5 rounded-xl p-4 text-center">
                   <div class="text-3xl font-bold text-red-400">${
                     userProfile.matches_played - userProfile.matches_won
                   }</div>
-                  <div class="text-gray-300 text-sm">Mağlubiyet</div>
+                  <div class="text-gray-300 text-sm" data-lang="losses">Mağlubiyet</div>
                 </div>
                 <div class="bg-white/5 rounded-xl p-4 text-center">
                   <div class="text-3xl font-bold text-purple-400">${
@@ -225,7 +314,7 @@ export async function ProfilePage(
                       : Math.round((userProfile.matches_won / userProfile.matches_played) *
                         100)
                   }%</div>
-                  <div class="text-gray-300 text-sm">Başarı Oranı</div>
+                  <div class="text-gray-300 text-sm" data-lang="successRate">Başarı Oranı</div>
                 </div>
               </div>
             </div>
@@ -234,7 +323,7 @@ export async function ProfilePage(
             <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
               <h3 class="text-xl font-bold text-white mb-6 flex items-center">
                 <span class="text-2xl mr-3">🎮</span>
-                Son Maçlar
+                <span data-lang="recentMatches">Son Maçlar</span>
               </h3>
               <div class="space-y-3" id="recentMatchesList">
                 
@@ -252,26 +341,26 @@ export async function ProfilePage(
     <!-- Edit Profile Modal -->
     <div id="editProfileModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
       <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-md w-full">
-        <h3 class="text-xl font-bold text-white mb-6">Profili Düzenle</h3>
+        <h3 class="text-xl font-bold text-white mb-6" data-lang="editProfileTitle">Profili Düzenle</h3>
         <div class="space-y-4">
           <div>
-            <label class="block text-gray-300 text-sm mb-2">Kullanıcı Adı</label>
+            <label class="block text-gray-300 text-sm mb-2" data-lang="username">Kullanıcı Adı</label>
             <input id="editUsername" type="text" value="${
               userProfile.username
             }" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
           </div>
           <div>
-            <label class="block text-gray-300 text-sm mb-2">Şifre</label>
-            <input id="editPassword" type="password" placeholder="Yeni şifre girin" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
+            <label class="block text-gray-300 text-sm mb-2" data-lang="password">Şifre</label>
+            <input id="editPassword" type="password" data-lang-placeholder="newPasswordPlaceholder" placeholder="Yeni şifre girin" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
           </div>
           <div class="flex space-x-3 pt-4">
-            <button id="saveProfileBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl transition-colors duration-200">
+            <button id="saveProfileBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl transition-colors duration-200" data-lang="save">
               Kaydet
             </button>
-            <button id="deleteAccountBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200">
+            <button id="deleteAccountBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200" data-lang="deleteAccount">
               Hesabı Sil
             </button>
-            <button id="cancelEditBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200">
+            <button id="cancelEditBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200" data-lang="cancel">
               İptal
             </button>
           </div>
@@ -285,15 +374,15 @@ export async function ProfilePage(
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-xl font-bold text-white flex items-center">
             <span class="text-2xl mr-3">👥</span>
-            Arkadaşlar
+            <span data-lang="friendsTitle">Arkadaşlar</span>
           </h3>
           <button id="closeFriendsBtn" class="text-gray-400 hover:text-white transition-colors duration-200 text-2xl">
             ×
           </button>
           </div>
           <div class="flex justify-end mb-4">
-            <button id="friendRequestsBtn" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1 rounded-xl transition-all duration-200 border border-blue-500/30">
-              Friendship Requests
+            <button id="friendRequestsBtn" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1 rounded-xl transition-all duration-200 border border-blue-500/30" data-lang="friendshipRequests">
+              Arkadaşlık İstekleri
             </button>
           </div>
         <div class="overflow-y-auto max-h-[60vh]">
@@ -816,4 +905,25 @@ qs("#friendsBtn")?.addEventListener("click", () => {
       }
     }
   });
+
+  // Dil güncelleme fonksiyonu
+  function updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    document.title = lang.title || "Transcendence - Profile";
+    
+    // data-lang attribute'lu elementleri güncelle
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+
+    // Placeholder'ları güncelle
+    document.querySelectorAll("[data-lang-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-lang-placeholder")!;
+      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
+    });
+  }
+
+  // Dil güncelleme fonksiyonunu çalıştır
+  updateLanguageDisplay();
 }

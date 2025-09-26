@@ -12,25 +12,84 @@ export function Verify2FAPage() {
     return;
   }
 
+  // Verify2FA sayfası için dil desteği
+  if (!window.languages) {
+    window.languages = {
+      tr: {},
+      en: {},
+      ru: {}
+    };
+  }
+
+  // Verify2FA sayfası çevirileri
+  Object.assign(window.languages.tr, {
+    twoFactorAuth: "İki Faktörlü Doğrulama",
+    emailCodeInfo: "E-posta adresinize gönderilen 6 haneli kodu girin.",
+    verificationCode: "Doğrulama Kodu",
+    codePlaceholder: "123456",
+    verifyAndLogin: "Doğrula ve Giriş Yap"
+  });
+
+  Object.assign(window.languages.en, {
+    twoFactorAuth: "Two-Factor Authentication",
+    emailCodeInfo: "Enter the 6-digit code sent to your email address.",
+    verificationCode: "Verification Code",
+    codePlaceholder: "123456",
+    verifyAndLogin: "Verify and Login"
+  });
+
+  Object.assign(window.languages.ru, {
+    twoFactorAuth: "Двухфакторная аутентификация",
+    emailCodeInfo: "Введите 6-значный код, отправленный на ваш email.",
+    verificationCode: "Код подтверждения",
+    codePlaceholder: "123456",
+    verifyAndLogin: "Подтвердить и войти"
+  });
+
+  if (!window.currentLanguage) {
+    window.currentLanguage = "tr";
+  }
+
   const app = document.querySelector<HTMLDivElement>('#app')!;
   app.innerHTML = `
     <div class="login-container-modern">
-      <h2>İki Faktörlü Doğrulama</h2>
-      <p style="color: rgba(255,255,255,0.7); margin-bottom: 2rem; font-size: 0.9rem;">
+      <h2 data-lang="twoFactorAuth">İki Faktörlü Doğrulama</h2>
+      <p style="color: rgba(255,255,255,0.7); margin-bottom: 2rem; font-size: 0.9rem;" data-lang="emailCodeInfo">
         E-posta adresinize gönderilen 6 haneli kodu girin.
       </p>
       <form id="verifyForm">
         <div class="form-group-modern">
-          <label for="code">Doğrulama Kodu</label>
-          <input type="text" id="code" name="code" placeholder="123456" required maxlength="6" pattern="\\d{6}">
+          <label for="code" data-lang="verificationCode">Doğrulama Kodu</label>
+          <input type="text" id="code" name="code" data-lang-placeholder="codePlaceholder" placeholder="123456" required maxlength="6" pattern="\\d{6}">
         </div>
-        <button type="submit" class="submit-btn-modern">Doğrula ve Giriş Yap</button>
+        <button type="submit" class="submit-btn-modern" data-lang="verifyAndLogin">Doğrula ve Giriş Yap</button>
         <p id="message" class="message-area-modern"></p>
       </form>
     </div>
   `;
 
   document.body.className = 'modern-body';
+
+  // Dil güncelleme fonksiyonu
+  function updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    document.title = lang.title || "Transcendence - 2FA";
+    
+    // data-lang attribute'lu elementleri güncelle
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+
+    // Placeholder'ları güncelle
+    document.querySelectorAll("[data-lang-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-lang-placeholder")!;
+      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
+    });
+  }
+
+  // Dil güncelleme fonksiyonunu çalıştır
+  updateLanguageDisplay();
 
   const form = document.getElementById('verifyForm') as HTMLFormElement;
   const messageElement = document.getElementById('message') as HTMLParagraphElement;

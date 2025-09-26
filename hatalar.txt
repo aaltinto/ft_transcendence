@@ -16,4 +16,4 @@ TO-DO:
     STATIC-SERVICE
 
 YAPILDI:
-    
+        

@@ -42,4 +42,11 @@ export function registerRestApiRoutes(app: FastifyInstance, controller: ChatCont
         const result = await controller.unblockUser(user.id, parseInt(userIdToUnblock));
         reply.send(result);
     });
+
+    // Get blocked users for current user
+    app.get('/blocked', async (request: FastifyRequest, reply: FastifyReply) => {
+        const user = request.user as { id: number };
+        const ids = await controller.getBlockedUsers(user.id);
+        reply.send({ success: true, data: ids });
+    });
 }
