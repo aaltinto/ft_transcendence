@@ -9,7 +9,7 @@
   --card-border: rgba(255, 255, 255, 0.18);
   --card-bg-1: rgba(255, 255, 255, 0.10);
   --card-bg-2: rgba(255, 255, 255, 0.05);
-  --navbar-height: 80px; /* Navbar yüksekliği */
+  --navbar-height: 70px; /* Navbar yüksekliği */
 }
 
 /* Body padding for fixed navbar */
