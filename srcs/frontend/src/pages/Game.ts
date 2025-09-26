@@ -116,43 +116,18 @@ export async function GamePage() {
       <div class="max-w-6xl mx-auto">
         
 
-        <!-- Online Mode Score Display (initially hidden) -->
-        <div class="text-center mb-8" id="onlineScoreSection" style="display: none;">
-          <div class="flex justify-center items-center space-x-12">
-            <div class="text-center">
-              <div class="text-6xl font-bold text-blue-400 mb-2 drop-shadow-lg" id="onlinePlayer1Score">0</div>
-              <div class="text-xl font-semibold text-blue-300" id="onlinePlayer1Name">Oyuncu 1</div>
-            </div>
-            <div class="text-4xl opacity-50 font-bold">VS</div>
-            <div class="text-center">
-              <div class="text-6xl font-bold text-red-400 mb-2 drop-shadow-lg" id="onlinePlayer2Score">0</div>
-              <div class="text-xl font-semibold text-red-300" id="onlinePlayer2Name">Oyuncu 2</div>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Game Table -->
-        <div class="game-card rounded-2xl p-8 mb-6">
-          <div class="table-container rounded-2xl p-4 relative">
-            <!-- Game Canvas Wrapper -->
-            <div class="canvas-wrapper">
-              <canvas id="gameCanvas" width="800" height="400" class="mx-auto"></canvas>
-            </div>
-          </div>
-        </div>
-        
         <!-- Local Mode Score Display -->
         <div class="text-center mb-8" id="localScoreSection">
           <div class="flex justify-center items-center space-x-12">
             <div class="text-center">
-              <div class="text-6xl font-bold text-blue-400 mb-2 drop-shadow-lg" id="player1Score">0</div>
-              <div class="text-xl font-semibold text-blue-300" data-lang="player1">Oyuncu 1</div>
+              <div class="text-6xl font-bold text-red-400 mb-2 drop-shadow-lg" id="player1Score">0</div>
+              <div class="text-xl font-semibold text-red-300" data-lang="player1">Oyuncu 1</div>
               <div class="text-sm opacity-75" data-lang="wsKeysControl">W/S tuşları</div>
             </div>
             <div class="text-4xl opacity-50 font-bold">VS</div>
             <div class="text-center">
-              <div class="text-6xl font-bold text-red-400 mb-2 drop-shadow-lg" id="player2Score">0</div>
-              <div class="text-xl font-semibold text-red-300" data-lang="player2">Oyuncu 2</div>
+              <div class="text-6xl font-bold text-blue-400 mb-2 drop-shadow-lg" id="player2Score">0</div>
+              <div class="text-xl font-semibold text-blue-300" data-lang="player2">Oyuncu 2</div>
               <div class="text-sm opacity-75" data-lang="arrowKeysControl">↑/↓ tuşları</div>
             </div>
           </div>
@@ -169,6 +144,31 @@ export async function GamePage() {
           <button id="resetBtn" class="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg" data-lang="resetGame">
             🔄 Yeniden Başlat
           </button>
+        </div>
+        
+        <!-- Online Mode Score Display (initially hidden) -->
+        <div class="text-center mb-8" id="onlineScoreSection" style="display: none;">
+          <div class="flex justify-center items-center space-x-12">
+            <div class="text-center">
+              <div class="text-6xl font-bold text-red-400 mb-2 drop-shadow-lg" id="onlinePlayer1Score">0</div>
+              <div class="text-xl font-semibold text-red-300" id="onlinePlayer1Name">Oyuncu 1</div>
+            </div>
+            <div class="text-4xl opacity-50 font-bold">VS</div>
+            <div class="text-center">
+              <div class="text-6xl font-bold text-blue-400 mb-2 drop-shadow-lg" id="onlinePlayer2Score">0</div>
+              <div class="text-xl font-semibold text-blue-300" id="onlinePlayer2Name">Oyuncu 2</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Game Table -->
+        <div class="game-card rounded-2xl p-8 mb-6">
+          <div class="table-container rounded-2xl p-4 relative">
+            <!-- Game Canvas Wrapper -->
+            <div class="canvas-wrapper">
+              <canvas id="gameCanvas" width="800" height="400" class="mx-auto"></canvas>
+            </div>
+          </div>
         </div>
         
       </div>
