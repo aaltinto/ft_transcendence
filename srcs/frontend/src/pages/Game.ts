@@ -58,7 +58,28 @@ export async function GamePage() {
     rule1: "İlk 5 puana ulaşan kazanır",
     rule2: "Paddle ile topun hızını kontrol et",
     rule3: "Paddle'ın farklı yerlerine çarpma açısını değiştirir",
-    rule4: "Gerçek zamanlı physics engine"
+    rule4: "Gerçek zamanlı physics engine",
+    // Game mode selection
+    gameModeSelection: "🎮 Oyun Modu Seçin",
+    localGameMode: "🏠 Yerel Oyun (2 Kişi)",
+    localGameDesc: "Aynı bilgisayarda arkadaşınla oyna",
+    onlineGameMode: "🌐 Online Oyun",
+    onlineGameDesc: "İnternette rastgele rakiple oyna",
+    tournamentMode: "🏆 Turnuva Modu", 
+    tournamentModeDesc: "4 veya 8 kişilik tek eleme turnuva",
+    backToMenu: "Ana Menü",
+    findOpponent: "Rakip Ara",
+    // Tournament center
+    tournamentCenter: "🏆 Turnuva Merkezi",
+    copyId: "ID Kopyala",
+    leaveTournament: "Ayrıl",
+    create4Tournament: "4 Kişilik Turnuva Oluştur",
+    create8Tournament: "8 Kişilik Turnuva Oluştur",
+    find4Tournament: "🔍 4'lü Turnuva Bul",
+    find8Tournament: "🔍 8'li Turnuva Bul",
+    tournamentIdPlaceholder: "Turnuva ID girin",
+    joinTournament: "Katıl",
+    participants: "Katılımcılar"
   });
 
   Object.assign(window.languages.en, {
@@ -76,7 +97,28 @@ export async function GamePage() {
     rule1: "First to 5 points wins",
     rule2: "Control ball speed with paddle",
     rule3: "Different paddle positions change bounce angle",
-    rule4: "Real-time physics engine"
+    rule4: "Real-time physics engine",
+    // Game mode selection
+    gameModeSelection: "🎮 Select Game Mode",
+    localGameMode: "🏠 Local Game (2 Players)",
+    localGameDesc: "Play with your friend on same computer",
+    onlineGameMode: "🌐 Online Game",
+    onlineGameDesc: "Play with random opponent online",
+    tournamentMode: "🏆 Tournament Mode",
+    tournamentModeDesc: "4 or 8 player single elimination tournament",
+    backToMenu: "Main Menu",
+    findOpponent: "Find Opponent",
+    // Tournament center
+    tournamentCenter: "🏆 Tournament Center",
+    copyId: "Copy ID",
+    leaveTournament: "Leave",
+    create4Tournament: "Create 4-Player Tournament",
+    create8Tournament: "Create 8-Player Tournament",
+    find4Tournament: "🔍 Find 4-Player Tournament",
+    find8Tournament: "🔍 Find 8-Player Tournament",
+    tournamentIdPlaceholder: "Enter Tournament ID",
+    joinTournament: "Join",
+    participants: "Participants"
   });
 
   Object.assign(window.languages.ru, {
@@ -94,7 +136,28 @@ export async function GamePage() {
     rule1: "Первый до 5 очков выигрывает",
     rule2: "Управляйте скоростью мяча с помощью ракетки",
     rule3: "Разные позиции ракетки меняют угол отскока",
-    rule4: "Физический движок в реальном времени"
+    rule4: "Физический движок в реальном времени",
+    // Game mode selection
+    gameModeSelection: "🎮 Выберите игровой режим",
+    localGameMode: "🏠 Локальная игра (2 игрока)",
+    localGameDesc: "Играйте с другом на одном компьютере",
+    onlineGameMode: "🌐 Онлайн игра",
+    onlineGameDesc: "Играйте с случайным противником онлайн",
+    tournamentMode: "🏆 Турнирный режим",
+    tournamentModeDesc: "Турнир на выбывание на 4 или 8 игроков",
+    backToMenu: "Главное меню",
+    findOpponent: "Найти противника",
+    // Tournament center
+    tournamentCenter: "🏆 Турнирный центр",
+    copyId: "Копировать ID",
+    leaveTournament: "Покинуть",
+    create4Tournament: "Создать турнир на 4 игрока",
+    create8Tournament: "Создать турнир на 8 игроков", 
+    find4Tournament: "🔍 Найти турнир на 4 игрока",
+    find8Tournament: "🔍 Найти турнир на 8 игроков",
+    tournamentIdPlaceholder: "Введите ID турнира",
+    joinTournament: "Присоединиться",
+    participants: "Участники"
   });
 
   if (!window.currentLanguage) {
@@ -195,7 +258,9 @@ export async function GamePage() {
 
   // Dil güncelleme fonksiyonu
   function updateLanguageDisplay() {
-    const lang = window.languages![window.currentLanguage!];
+    if (!window.languages || !window.currentLanguage) return;
+    
+    const lang = window.languages[window.currentLanguage];
     document.title = lang.title || "Transcendence - Game";
 
     // data-lang attribute'lu elementleri güncelle
@@ -204,6 +269,9 @@ export async function GamePage() {
       if (lang[key]) el.textContent = lang[key];
     });
   }
+
+  // Register this function globally for navbar to call
+  (window as any).updateGameLanguageDisplay = updateLanguageDisplay;
 
   // Debug info güncelleme fonksiyonları
   window.updateDebugInfo = function (info: any) {

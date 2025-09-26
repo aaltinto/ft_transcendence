@@ -147,21 +147,23 @@ export default class PongGameClient {
     const modeScreen = document.createElement("div");
     modeScreen.id = "modeSelectionScreen";
     modeScreen.className = "text-center mb-8";
+    const lang = window.languages?.[window.currentLanguage!] || {};
+    
     modeScreen.innerHTML = `
       <div class="game-card rounded-2xl p-8 max-w-md mx-auto">
-        <h3 class="text-3xl font-bold mb-6 text-center text-purple-300">🎮 Oyun Modu Seçin</h3>
+        <h3 class="text-3xl font-bold mb-6 text-center text-purple-300">${lang.gameModeSelection || "🎮 Oyun Modu Seçin"}</h3>
         <div class="space-y-4">
           <button id="localModeBtn" class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
-            🏠 Yerel Oyun (2 Kişi)
-            <div class="text-sm opacity-75 mt-1">Aynı bilgisayarda arkadaşınla oyna</div>
+            ${lang.localGameMode || "🏠 Yerel Oyun (2 Kişi)"}
+            <div class="text-sm opacity-75 mt-1">${lang.localGameDesc || "Aynı bilgisayarda arkadaşınla oyna"}</div>
           </button>
           <button id="onlineModeBtn" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
-            🌐 Online Oyun
-            <div class="text-sm opacity-75 mt-1">İnternette rastgele rakiple oyna</div>
+            ${lang.onlineGameMode || "🌐 Online Oyun"}
+            <div class="text-sm opacity-75 mt-1">${lang.onlineGameDesc || "İnternette rastgele rakiple oyna"}</div>
           </button>
           <button id="tournamentModeBtn" class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
-            🏆 Turnuva Modu
-            <div class="text-sm opacity-75 mt-1">4 veya 8 kişilik tek eleme turnuva</div>
+            ${lang.tournamentMode || "🏆 Turnuva Modu"}
+            <div class="text-sm opacity-75 mt-1">${lang.tournamentModeDesc || "4 veya 8 kişilik tek eleme turnuva"}</div>
           </button>
         </div>
       </div>
@@ -279,33 +281,35 @@ export default class PongGameClient {
     const wrapper = document.createElement('div');
     wrapper.id = 'tournamentScreen';
     wrapper.className = 'text-center mb-8';
+    const lang = window.languages?.[window.currentLanguage!] || {};
+    
     wrapper.innerHTML = `
       <div class="game-card rounded-2xl p-6 max-w-5xl mx-auto">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-2xl font-bold text-indigo-300">🏆 Turnuva Merkezi</h3>
+          <h3 class="text-2xl font-bold text-indigo-300">${lang.tournamentCenter || "🏆 Turnuva Merkezi"}</h3>
           <div class="space-x-2">
-            <button id="copyTournamentIdBtn" class="px-3 py-2 rounded bg-gray-700 hover:bg-gray-600 text-sm">ID Kopyala</button>
-            <button id="leaveTournamentBtn" class="px-3 py-2 rounded bg-red-600 hover:bg-red-500 text-sm">Ayrıl</button>
+            <button id="copyTournamentIdBtn" class="px-3 py-2 rounded bg-gray-700 hover:bg-gray-600 text-sm">${lang.copyId || "ID Kopyala"}</button>
+            <button id="leaveTournamentBtn" class="px-3 py-2 rounded bg-red-600 hover:bg-red-500 text-sm">${lang.leaveTournament || "Ayrıl"}</button>
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div class="space-y-2">
-            <button id="create4Btn" class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 px-6 py-3 rounded-lg font-semibold">4 Kişilik Turnuva Oluştur</button>
-            <button id="create8Btn" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-6 py-3 rounded-lg font-semibold">8 Kişilik Turnuva Oluştur</button>
-            <button id="find4Btn" class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-6 py-3 rounded-lg font-semibold">🔍 4'lü Turnuva Bul</button>
-            <button id="find8Btn" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 px-6 py-3 rounded-lg font-semibold">🔍 8'li Turnuva Bul</button>
+            <button id="create4Btn" class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 px-6 py-3 rounded-lg font-semibold">${lang.create4Tournament || "4 Kişilik Turnuva Oluştur"}</button>
+            <button id="create8Btn" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-6 py-3 rounded-lg font-semibold">${lang.create8Tournament || "8 Kişilik Turnuva Oluştur"}</button>
+            <button id="find4Btn" class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-6 py-3 rounded-lg font-semibold">${lang.find4Tournament || "🔍 4'lü Turnuva Bul"}</button>
+            <button id="find8Btn" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 px-6 py-3 rounded-lg font-semibold">${lang.find8Tournament || "🔍 8'li Turnuva Bul"}</button>
           </div>
           <div class="space-y-2 md:col-span-2">
             <div class="flex items-center space-x-2">
-              <input id="tournamentIdInput" placeholder="Turnuva ID girin" class="flex-1 px-3 py-2 rounded bg-gray-800 border border-gray-700" />
-              <button id="joinTournamentBtn" class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 px-6 py-2 rounded-lg font-semibold">Katıl</button>
+              <input id="tournamentIdInput" placeholder="${lang.tournamentIdPlaceholder || "Turnuva ID girin"}" class="flex-1 px-3 py-2 rounded bg-gray-800 border border-gray-700" />
+              <button id="joinTournamentBtn" class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 px-6 py-2 rounded-lg font-semibold">${lang.joinTournament || "Katıl"}</button>
             </div>
             <div class="text-sm opacity-75" id="currentTournamentInfo"></div>
           </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div id="participantsPanel" class="lg:col-span-1 bg-gray-800/60 border border-gray-700 rounded p-3">
-            <div class="font-semibold text-indigo-300 mb-2">Katılımcılar</div>
+            <div class="font-semibold text-indigo-300 mb-2">${lang.participants || "Katılımcılar"}</div>
             <ul id="participantsList" class="space-y-1 text-sm"></ul>
           </div>
           <div id="tournamentBracket" class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4"></div>
@@ -1025,6 +1029,19 @@ export default class PongGameClient {
   }
 
   findMultiplayerGame() {
+    // Disable button temporarily
+    const findBtn = document.querySelector('button') as HTMLButtonElement; // Adjust selector as needed
+    const lang = window.languages?.[window.currentLanguage!] || {};
+    const findOpponentText = lang.findOpponent || 'Rakip Ara';
+    if (findBtn && findBtn.textContent?.includes(findOpponentText.replace('🔍 ', ''))) {
+      findBtn.disabled = true;
+      findBtn.textContent = 'Aranıyor...';
+      setTimeout(() => {
+        findBtn.disabled = false;
+        findBtn.textContent = lang.findOpponent || '🔍 Rakip Ara';
+      }, 3000);
+    }
+    
     console.log("Finding multiplayer game...");
     
     // Don't disable the button permanently, just show status
@@ -1653,7 +1670,8 @@ export default class PongGameClient {
       if (!multiplayerBtn) {
         multiplayerBtn = document.createElement('button');
         multiplayerBtn.id = 'multiplayerBtn';
-        multiplayerBtn.textContent = '🔍 Rakip Ara';
+        const lang = window.languages?.[window.currentLanguage!] || {};
+        multiplayerBtn.textContent = lang.findOpponent || '🔍 Rakip Ara';
         multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
         multiplayerBtn.addEventListener('click', () => this.findMultiplayerGame());
         
@@ -1729,9 +1747,11 @@ export default class PongGameClient {
     const existing = document.getElementById('backToMenuBtn');
     if (existing) existing.remove();
 
+    const lang = window.languages?.[window.currentLanguage!] || {};
+    
     const backBtn = document.createElement('button');
     backBtn.id = 'backToMenuBtn';
-    backBtn.textContent = '← Ana Menü';
+    backBtn.textContent = `← ${lang.backToMenu || "Ana Menü"}`;
     backBtn.className = 'bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg';
     backBtn.addEventListener('click', () => this.backToMenu());
 

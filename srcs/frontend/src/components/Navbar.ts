@@ -21,7 +21,7 @@ export function getNavbar() {
   <!-- User Search Component -->
   <div class="user-search-container relative flex-1 max-w-md right-5">
   <div class="relative">
-  <input type="text" id="userSearchInput" placeholder="Kullanıcı ara..."
+  <input type="text" id="userSearchInput" placeholder="Kullanıcı ara..." data-lang-placeholder="searchUsers"
   class="user-search-input w-full bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl px-4 py-2 pr-10 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
   autocomplete="off">
   <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
@@ -107,6 +107,37 @@ export function getNavbar() {
 }
 
 export function Navbar() {
+  // Navbar için dil desteği ekle
+  if (!window.languages) {
+    window.languages = {
+      tr: {},
+      en: {},
+      ru: {}
+    };
+  }
+
+  // Navbar çevirileri - sadece eksik olanları ekle
+  if (!window.languages.tr.searchUsers) {
+    Object.assign(window.languages.tr, {
+      searchUsers: "Kullanıcı ara..."
+    });
+  }
+
+  if (!window.languages.en.searchUsers) {
+    Object.assign(window.languages.en, {
+      searchUsers: "Search users..."
+    });
+  }
+
+  if (!window.languages.ru.searchUsers) {
+    Object.assign(window.languages.ru, {
+      searchUsers: "Поиск пользователей..."
+    });
+  }
+
+  if (!window.currentLanguage) {
+    window.currentLanguage = "tr";
+  }
 
   const homeLogoBtn = qs("#homeLogoBtn");
   if (homeLogoBtn) {
@@ -248,10 +279,35 @@ export function Navbar() {
       const key = el.getAttribute("data-lang")!;  //* burada kelimenin profil oldugunu dusunelım. Eger tukceyse suan data-lang el turkce sekılıne donsuturucek kelımeyı.
       if (lang[key]) el.textContent = lang[key];  //* en sonunda da el.textConetente kaydedecegız bu profıl kelımesının turkce halını.
     });
+    
+    // Placeholder çevirilerini güncelle
+    qsa("[data-lang-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-lang-placeholder")!;
+      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
+    });
   }
   window.changeLanguage = (code: string) => {
     window.currentLanguage = code;
     updateLanguageDisplay();
+    
+    // Call page-specific language updates for dynamic content
+    if ((window as any).updateDashboardLanguageDisplay) {
+      (window as any).updateDashboardLanguageDisplay();
+    }
+    if ((window as any).updateProfileLanguageDisplay) {
+      (window as any).updateProfileLanguageDisplay();
+    }
+    if ((window as any).updateGameLanguageDisplay) {
+      (window as any).updateGameLanguageDisplay();
+    }
+    
+    // Chat sayfası için özel resetleme sistemi (dinamik içerik nedeniyle)
+    if ((window as any).resetChatPageForLanguage) {
+      (window as any).resetChatPageForLanguage();
+    } else if ((window as any).updateChatLanguageDisplay) {
+      (window as any).updateChatLanguageDisplay();
+    }
+    
     window.showNotification &&  //* Bildirim fonksıyonu varsa ve
       window.showNotification("🌐", window.languages![code].languageOptions);   //* Bildirimi gösteriyor. Bildirimin o dil için çeviri yaptığını o dilde tanımlıyor. Yani ne oluyor: Kullanıcıya "🌐 Языковые параметры" gibi bir bildirim gösterir
     window.toggleLanguageSelector && window.toggleLanguageSelector();

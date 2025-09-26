@@ -385,6 +385,28 @@ export async function DashboardPage() {
     console.log("Open chat button NOT found!");
   }
 
+  // Language update function for dynamic content
+  function updateLanguageDisplay() {
+    if (!window.languages || !window.currentLanguage) return;
+    
+    const lang = window.languages[window.currentLanguage];
+    
+    // Update page title
+    document.title = lang.title;
+    
+    // Update all data-lang elements
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+    
+    // Update dynamic leaderboard content
+    renderLeaderboard(3, 0);
+  }
+
+  // Register updateLanguageDisplay globally for navbar to call
+  (window as any).updateDashboardLanguageDisplay = updateLanguageDisplay;
+
   // Load saved theme
   const savedTheme = localStorage.getItem("theme") || "default";
   console.log("Loading saved theme:", savedTheme);
