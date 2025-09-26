@@ -32,77 +32,78 @@ export async function GamePage() {
       console.warn("Error cleaning up game client:", e);
     }
     window.__gameClient = undefined;
-    // Game sayfası için dil desteği
-    if (!window.languages) {
-      window.languages = {
-        tr: {},
-        en: {},
-        ru: {}
-      };
-    }
+  }
+  // Game sayfası için dil desteği
+  if (!window.languages) {
+    window.languages = {
+      tr: {},
+      en: {},
+      ru: {}
+    };
+  }
 
-    // Game sayfası çevirileri
-    Object.assign(window.languages.tr, {
-      classicPong: "🎮 Klasik Pong",
-      gameDescription: "Nostaljik pinpon oyununu oyna",
-      player1: "Oyuncu 1",
-      player2: "Oyuncu 2",
-      wsKeysControl: "W/S tuşları",
-      arrowKeysControl: "↑/↓ tuşları",
-      startGame: "🚀 Oyuna Başla",
-      pauseGame: "⏸️ Duraklat",
-      resetGame: "🔄 Yeniden Başlat",
-      controlsTitle: "🎮 Kontroller",
-      rulesTitle: "📋 Kurallar",
-      rule1: "İlk 5 puana ulaşan kazanır",
-      rule2: "Paddle ile topun hızını kontrol et",
-      rule3: "Paddle'ın farklı yerlerine çarpma açısını değiştirir",
-      rule4: "Gerçek zamanlı physics engine"
-    });
+  // Game sayfası çevirileri
+  Object.assign(window.languages.tr, {
+    classicPong: "🎮 Klasik Pong",
+    gameDescription: "Nostaljik pinpon oyununu oyna",
+    player1: "Oyuncu 1",
+    player2: "Oyuncu 2",
+    wsKeysControl: "W/S tuşları",
+    arrowKeysControl: "↑/↓ tuşları",
+    startGame: "🚀 Oyuna Başla",
+    pauseGame: "⏸️ Duraklat",
+    resetGame: "🔄 Yeniden Başlat",
+    controlsTitle: "🎮 Kontroller",
+    rulesTitle: "📋 Kurallar",
+    rule1: "İlk 5 puana ulaşan kazanır",
+    rule2: "Paddle ile topun hızını kontrol et",
+    rule3: "Paddle'ın farklı yerlerine çarpma açısını değiştirir",
+    rule4: "Gerçek zamanlı physics engine"
+  });
 
-    Object.assign(window.languages.en, {
-      classicPong: "🎮 Classic Pong",
-      gameDescription: "Play the nostalgic ping pong game",
-      player1: "Player 1",
-      player2: "Player 2",
-      wsKeysControl: "W/S keys",
-      arrowKeysControl: "↑/↓ keys",
-      startGame: "🚀 Start Game",
-      pauseGame: "⏸️ Pause",
-      resetGame: "🔄 Reset",
-      controlsTitle: "🎮 Controls",
-      rulesTitle: "📋 Rules",
-      rule1: "First to 5 points wins",
-      rule2: "Control ball speed with paddle",
-      rule3: "Different paddle positions change bounce angle",
-      rule4: "Real-time physics engine"
-    });
+  Object.assign(window.languages.en, {
+    classicPong: "🎮 Classic Pong",
+    gameDescription: "Play the nostalgic ping pong game",
+    player1: "Player 1",
+    player2: "Player 2",
+    wsKeysControl: "W/S keys",
+    arrowKeysControl: "↑/↓ keys",
+    startGame: "🚀 Start Game",
+    pauseGame: "⏸️ Pause",
+    resetGame: "🔄 Reset",
+    controlsTitle: "🎮 Controls",
+    rulesTitle: "📋 Rules",
+    rule1: "First to 5 points wins",
+    rule2: "Control ball speed with paddle",
+    rule3: "Different paddle positions change bounce angle",
+    rule4: "Real-time physics engine"
+  });
 
-    Object.assign(window.languages.ru, {
-      classicPong: "🎮 Классический понг",
-      gameDescription: "Играйте в ностальгическую игру пинг-понг",
-      player1: "Игрок 1",
-      player2: "Игрок 2",
-      wsKeysControl: "Клавиши W/S",
-      arrowKeysControl: "Клавиши ↑/↓",
-      startGame: "🚀 Начать игру",
-      pauseGame: "⏸️ Пауза",
-      resetGame: "🔄 Сброс",
-      controlsTitle: "🎮 Управление",
-      rulesTitle: "📋 Правила",
-      rule1: "Первый до 5 очков выигрывает",
-      rule2: "Управляйте скоростью мяча с помощью ракетки",
-      rule3: "Разные позиции ракетки меняют угол отскока",
-      rule4: "Физический движок в реальном времени"
-    });
+  Object.assign(window.languages.ru, {
+    classicPong: "🎮 Классический понг",
+    gameDescription: "Играйте в ностальгическую игру пинг-понг",
+    player1: "Игрок 1",
+    player2: "Игрок 2",
+    wsKeysControl: "Клавиши W/S",
+    arrowKeysControl: "Клавиши ↑/↓",
+    startGame: "🚀 Начать игру",
+    pauseGame: "⏸️ Пауза",
+    resetGame: "🔄 Сброс",
+    controlsTitle: "🎮 Управление",
+    rulesTitle: "📋 Правила",
+    rule1: "Первый до 5 очков выигрывает",
+    rule2: "Управляйте скоростью мяча с помощью ракетки",
+    rule3: "Разные позиции ракетки меняют угол отскока",
+    rule4: "Физический движок в реальном времени"
+  });
 
-    if (!window.currentLanguage) {
-      window.currentLanguage = "tr";
-    }
+  if (!window.currentLanguage) {
+    window.currentLanguage = "tr";
+  }
 
-    const app = document.querySelector<HTMLDivElement>('#app')!;
+  const app = document.querySelector<HTMLDivElement>('#app')!;
 
-    app.innerHTML = `
+  app.innerHTML = `
     <!-- Debug Info -->
     <div class="debug-info" id="debugInfo">
       <div>WebSocket Status: <span id="wsStatus">Disconnected</span></div>
@@ -215,64 +216,64 @@ export async function GamePage() {
     </div>
   `;
 
-    // Event listeners
-    const backBtn = document.getElementById('backToDashboard');
-    if (backBtn) {
-      backBtn.addEventListener('click', () => {
-        // NEW: Clean up game client before navigating away
-        if (window.__gameClient) {
-          console.log("Cleaning up game client before navigation...");
-          try {
-            window.__gameClient.destroy();
-          } catch (e) {
-            console.warn("Error cleaning up game client:", e);
-          }
-          window.__gameClient = undefined;
+  // Event listeners
+  const backBtn = document.getElementById('backToDashboard');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      // NEW: Clean up game client before navigating away
+      if (window.__gameClient) {
+        console.log("Cleaning up game client before navigation...");
+        try {
+          window.__gameClient.destroy();
+        } catch (e) {
+          console.warn("Error cleaning up game client:", e);
         }
-        navigateTo('/');
-      });
-    }
-
-    // Dil güncelleme fonksiyonu
-    function updateLanguageDisplay() {
-      const lang = window.languages![window.currentLanguage!];
-      document.title = lang.title || "Transcendence - Game";
-
-      // data-lang attribute'lu elementleri güncelle
-      document.querySelectorAll("[data-lang]").forEach((el) => {
-        const key = el.getAttribute("data-lang")!;
-        if (lang[key]) el.textContent = lang[key];
-      });
-    }
-
-    // Debug info güncelleme fonksiyonları
-    window.updateDebugInfo = function (info: any) {
-      Object.keys(info).forEach(key => {
-        const element = document.getElementById(key);
-        if (element) element.textContent = info[key];
-      });
-    };
-
-    // After ensuring/refreshing token, set a global and keep a local reference
-    const finalToken = Token.getToken();
-    if (finalToken) {
-      window.__authToken = finalToken;
-    }
-
-    // Instantiate TS client directly
-    try {
-      // Ensure canvas exists before instantiation
-      const canvas = document.getElementById('gameCanvas');
-      if (!canvas) {
-        console.error('gameCanvas not found');
+        window.__gameClient = undefined;
       }
-      const gameClient = new PongGameClient({ token: window.__authToken });
-      window.__gameClient = gameClient; // NEW: Store global reference
-    } catch (e) {
-      console.error('PongGameClient init error:', e);
-    }
-
-    // Dil güncelleme fonksiyonunu çalıştır
-    updateLanguageDisplay();
+      navigateTo('/');
+    });
   }
+
+  // Dil güncelleme fonksiyonu
+  function updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    document.title = lang.title || "Transcendence - Game";
+
+    // data-lang attribute'lu elementleri güncelle
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+  }
+
+  // Debug info güncelleme fonksiyonları
+  window.updateDebugInfo = function (info: any) {
+    Object.keys(info).forEach(key => {
+      const element = document.getElementById(key);
+      if (element) element.textContent = info[key];
+    });
+  };
+
+  // After ensuring/refreshing token, set a global and keep a local reference
+  const finalToken = Token.getToken();
+  if (finalToken) {
+    window.__authToken = finalToken;
+  }
+
+  // Instantiate TS client directly
+  try {
+    // Ensure canvas exists before instantiation
+    const canvas = document.getElementById('gameCanvas');
+    if (!canvas) {
+      console.error('gameCanvas not found');
+    }
+    const gameClient = new PongGameClient({ token: window.__authToken });
+    window.__gameClient = gameClient; // NEW: Store global reference
+  } catch (e) {
+    console.error('PongGameClient init error:', e);
+  }
+
+  // Dil güncelleme fonksiyonunu çalıştır
+  updateLanguageDisplay();
 }
+
