@@ -171,41 +171,6 @@ export async function GamePage() {
           </button>
         </div>
         
-        <!-- Game Info -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Controls Info -->
-          <div class="game-card rounded-xl p-6">
-            <h3 class="text-2xl font-bold mb-4 text-center text-blue-300" data-lang="controlsTitle">🎮 Kontroller</h3>
-            <div class="space-y-3">
-              <div class="flex justify-between items-center">
-                <span class="font-semibold text-blue-400" data-lang="player1">Oyuncu 1:</span>
-                <div class="flex space-x-2">
-                  <kbd class="bg-blue-800 border border-blue-600 px-3 py-1 rounded shadow-inner text-blue-200">W</kbd>
-                  <kbd class="bg-blue-800 border border-blue-600 px-3 py-1 rounded shadow-inner text-blue-200">S</kbd>
-                </div>
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="font-semibold text-red-400" data-lang="player2">Oyuncu 2:</span>
-                <div class="flex space-x-2">
-                  <kbd class="bg-red-800 border border-red-600 px-3 py-1 rounded shadow-inner text-red-200">↑</kbd>
-                  <kbd class="bg-red-800 border border-red-600 px-3 py-1 rounded shadow-inner text-red-200">↓</kbd>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Game Rules -->
-          <div class="game-card rounded-xl p-6">
-            <h3 class="text-2xl font-bold mb-4 text-center text-green-300" data-lang="rulesTitle">📋 Kurallar</h3>
-            <ul class="space-y-2 text-sm">
-              <li class="flex items-center"><span class="mr-2 text-yellow-400">🎯</span> <span data-lang="rule1">İlk 5 puana ulaşan kazanır</span></li>
-              <li class="flex items-center"><span class="mr-2 text-blue-400">⚡</span> <span data-lang="rule2">Paddle ile topun hızını kontrol et</span></li>
-              <li class="flex items-center"><span class="mr-2 text-purple-400">🏓</span> <span data-lang="rule3">Paddle'ın farklı yerlerine çarpma açısını değiştirir</span></li>
-              <li class="flex items-center"><span class="mr-2 text-green-400">⏱️</span> <span data-lang="rule4">Gerçek zamanlı physics engine</span></li>
-            </ul>
-
-          </div>
-        </div>
       </div>
     </div>
   `;
