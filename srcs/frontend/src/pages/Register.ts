@@ -75,7 +75,7 @@ export function RegisterPage() {
       </form>
 
       <p style="margin-top: 1.5rem; color: rgba(255,255,255,0.6);">
-        <span data-lang="alreadyHaveAccount">Zaten bir hesabın var mı?</span> <a href="/login" style="color: #fff; font-weight: 500;" data-lang="loginLink">Giriş Yap</a>
+        <span data-lang="alreadyHaveAccount">Zaten bir hesabın var mı?</span> <a href="/login" data-link style="color: #fff; font-weight: 500;" data-lang="loginLink">Giriş Yap</a>
       </p>
     </div>
   `;
