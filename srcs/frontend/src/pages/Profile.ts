@@ -1,12 +1,13 @@
 // import { navigateTo } from "../router";
 import user from "../utils/user";
 import fetchWithAuth from "../utils/fetch";
-import "../styles/Dashboard.css"; // Mevcut stil dosyasını kullanıyoruz
+import "../styles/Dashboard.css";
 import { chatAPI } from "../utils/chatApi.js";
 import friendsActions from "../utils/friends";
 import { navigateTo } from "../router";
+import { qs } from "../utils/qs";
 
-declare global {          //* declare "bu şeyy var ama başka yerde tanımlandı" demek. Compilera "bunu kontrol etme, bana guven" diyoruz. Global zaten global, her dosyadan erişilebilir olmasını saglıyor.
+declare global {
   interface Window {
     editProfile?: () => void;
     saveProfile?: () => void;
@@ -90,12 +91,12 @@ export async function ProfilePage(
     waiting: "Bekliyor",
     ranking: "Sıralama",
     totalScore: "Toplam Puan",
-    gameStatistics: "📊 Oyun İstatistikleri",
+    gameStatistics: "Oyun İstatistikleri",
     totalGames: "Toplam Oyun",
     wins: "Galibiyet",
     losses: "Mağlubiyet",
     successRate: "Başarı Oranı",
-    recentMatches: "🎮 Son Maçlar",
+    recentMatches: "Son Maçlar",
     editProfileTitle: "Profili Düzenle",
     username: "Kullanıcı Adı",
     password: "Şifre",
@@ -454,46 +455,35 @@ export async function ProfilePage(
     </div>
   `;
 
-  // Helper function
-  const qs = (sel: string) => document.querySelector(sel) as HTMLElement;
-
   async function renderRecentMatches(userId: number, offset = 0, append = false) {
-  const recentMatchesList = document.querySelector("#recentMatchesList") as HTMLElement;
-  const response = await fetchWithAuth(
-    `/user/statistics/${userId}/recent-matches?limit=5&offset=${offset}`
-  );
-
-  if (!response.ok) {
-    `<div class="flex flex-col items-center justify-center py-12 bg-white/5 rounded-xl shadow-inner">
+  const errorMsg = `<div class="flex flex-col items-center justify-center py-12 bg-white/5 rounded-xl shadow-inner">
       <h4 class="text-xl font-semibold text-white mb-2">Hiç Son Maç Yok</h4>
       <p class="text-gray-300 mb-3 text-center max-w-xs">
-        Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
+      Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
       </p>
       <div class="flex items-center space-x-2 text-purple-300">
-        <span class="text-lg">💡</span>
-        <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
+      <span class="text-lg">💡</span>
+      <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
       </div>
-    </div>`;
-    return;
-  }
+      </div>`;
+  try {
 
-  const recentMatches = await response.json() as { matches: matches[], count: number };
+    const response = await fetchWithAuth(
+      `/user/statistics/${userId}/recent-matches?limit=5&offset=${offset}`
+    );
+    
+    if (!response.ok) {
+      recentMatchesList.innerHTML = errorMsg;
+      return;
+    }
+    const recentMatches = await response.json() as { matches: matches[], count: number };
+  
 
   if (!append) {
     recentMatchesList.innerHTML = "";
   }
   if (recentMatches.count === 0 && !append) {
-    recentMatchesList.innerHTML = `
-    <div class="flex flex-col items-center justify-center py-12 bg-white/5 rounded-xl shadow-inner">
-      <h4 class="text-xl font-semibold text-white mb-2">Hiç Son Maç Yok</h4>
-      <p class="text-gray-300 mb-3 text-center max-w-xs">
-        Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
-      </p>
-      <div class="flex items-center space-x-2 text-purple-300">
-        <span class="text-lg">💡</span>
-        <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
-      </div>
-    </div>`;
+    recentMatchesList.innerHTML = errorMsg;
     return;
   }
   recentMatchesList.innerHTML += recentMatches.matches.map(
@@ -539,6 +529,9 @@ export async function ProfilePage(
         Daha Fazla Göster
       </button>`
     }
+  }
+  } catch (err) {
+    recentMatchesList.innerHTML = errorMsg;
   }
 }
 
@@ -914,29 +907,8 @@ qs("#friendsBtn")?.addEventListener("click", () => {
     }
   }, 100);
 
-  // Recent matches toggle
-  let recentMatchesExpanded = false;
-  window.toggleRecentMatches = () => {
-    const extendedMatches = qs("#extendedRecentMatches");
-    const toggleBtn = qs("#recentMatchesToggle");
-
-    recentMatchesExpanded = !recentMatchesExpanded;
-
-    if (recentMatchesExpanded) {
-      extendedMatches.classList.remove("hidden");
-      toggleBtn.textContent = "Daha Az Göster";
-    } else {
-      extendedMatches.classList.add("hidden");
-      toggleBtn.textContent = "Daha Fazla Göster";
-    }
-  };
-
-  qs("#recentMatchesToggle").addEventListener("click", () => {
-    window.toggleRecentMatches && window.toggleRecentMatches();
-  });
-
   // Modal close on outside click
-  qs("#editProfileModal").addEventListener("click", (e) => {
+  qs("#editProfileModal")?.addEventListener("click", (e) => {
     if (e.target === qs("#editProfileModal")) {
       const modal = qs("#editProfileModal");
       modal.classList.add("hidden");
