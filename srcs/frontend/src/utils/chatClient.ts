@@ -1,5 +1,5 @@
 import tokenClass from './token.js';
-import { host } from '../router/index.js';
+import { getApiBaseUrl } from '../router/index.js';
 
 // Chat message types
 export interface ChatMessage {
@@ -104,7 +104,10 @@ export class ChatClient {
       console.log('🔍 Token for WebSocket (first 100 chars):', token.substring(0, 100));
       console.log('🔍 Token parts:', token.split('.').length);
       
-      const wsUrl = `ws://${host}:3000/chat-ws/?token=${encodeURIComponent(token)}`;
+      // API base URL'ini al ve WebSocket URL'ini oluştur
+      const apiBaseUrl = getApiBaseUrl();
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = apiBaseUrl.replace(/^https?:/, protocol) + '/chat-ws/?token=' + encodeURIComponent(token);
       console.log('🔌 WebSocket URL:', wsUrl);
       
       this.ws = new WebSocket(wsUrl);

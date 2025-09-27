@@ -21,7 +21,7 @@ crt:
 	openssl genrsa -out srcs/services/web-server/certs/server.key 2048
 
 	# Generate certificate signing request
-	openssl req -new -key srcs/services/web-server/certs/server.key -out srcs/services/web-server/certs/server.csr -subj "/CN=localhost/O=Transcendence/C=TR"
+	openssl req -new -key srcs/services/web-server/certs/server.key -out srcs/services/web-server/certs/server.csr -subj "/CN=192.168.1.101/O=Transcendence/C=TR"
 
 	# Generate self-signed certificate
 	openssl x509 -req -in srcs/services/web-server/certs/server.csr -signkey srcs/services/web-server/certs/server.key -out srcs/services/web-server/certs/server.crt -days 365
