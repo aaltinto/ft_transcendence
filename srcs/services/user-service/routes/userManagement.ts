@@ -67,7 +67,7 @@ function userManagement(
         const user = JSON.parse(userData) as tokenPayload;
         if (!user || !user.username) {
           return reply.status(400).send({
-            error: "Invalid user data in token",
+            error: "Unable to identify the user",
             message: "Unable to identify user from authentication token",
           });
         }

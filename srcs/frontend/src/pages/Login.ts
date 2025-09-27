@@ -186,54 +186,73 @@ export function LoginPage() {
   });
 
   form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = (document.getElementById('email') as HTMLInputElement).value;
-    const password = (document.getElementById('password') as HTMLInputElement).value;
-    messageElement.textContent = '';
-    messageElement.className = 'message-area-modern';
+  e.preventDefault();
+  const email = (document.getElementById('email') as HTMLInputElement).value;
+  const password = (document.getElementById('password') as HTMLInputElement).value;
+  messageElement.textContent = '';
+  messageElement.className = 'message-area-modern';
 
-    try {
-      const response = await fetch('/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
+  // Get the submit button
+  const submitBtn = form.querySelector('.submit-btn-modern') as HTMLButtonElement;
 
-      // Response body'nin boş olup olmadığını kontrol et
-      const responseText = await response.text();
-      if (!responseText) {
-        throw new Error('Sunucudan boş yanıt alındı.');
-      }
+  // Disable button and show spinner
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = `
+    <span class="flex items-center justify-center">
+      <svg class="animate-spin h-5 w-5 mr-2 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+      </svg>
+      <span>Giriş Yapılıyor...</span>
+    </span>
+  `;
 
-      let data;
-      try {
-        data = JSON.parse(responseText);
-      } catch (parseError) {
-        console.error('JSON parse hatası:', responseText);
-        throw new Error('Sunucudan geçersiz yanıt alındı.');
-      }
+  try {
+    const response = await fetch('/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
 
-      if (!response.ok) {
-        throw new Error(data.error || 'Giriş işlemi başarısız.');
-      }
-      
-      if (data.message && data.message.includes("Verification message send")) {
-        localStorage.setItem('emailFor2FA', email);
-        navigateTo('/verify-2fa');
-        return; 
-      }
-
-      if (data.accessToken) {
-        User.setUsername(data.user.username);
-        User.setId(data.user.id);
-        Token.setToken(data.accessToken);
-        document.body.className = '';
-        navigateTo('/');
-      }
-
-    } catch (error: any) {
-      messageElement.textContent = error.message;
-      messageElement.classList.add('error-message');
+    const responseText = await response.text();
+    if (!responseText) {
+      throw new Error('Sunucudan boş yanıt alındı.');
     }
-  });
+
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (parseError) {
+      console.error('JSON parse hatası:', responseText);
+      throw new Error('Sunucudan geçersiz yanıt alındı.');
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Giriş işlemi başarısız.');
+    }
+    
+    if (data.message && data.message.includes("Verification message send")) {
+      localStorage.setItem('emailFor2FA', email);
+      document.body.className = '';
+      navigateTo('/verify-2fa');
+      return; 
+    }
+
+    if (data.accessToken) {
+      User.setUsername(data.user.username);
+      User.setId(data.user.id);
+      Token.setToken(data.accessToken);
+      document.body.className = '';
+      navigateTo('/');
+    }
+
+  } catch (error: any) {
+    messageElement.textContent = error.message;
+    messageElement.classList.add('error-message');
+  } finally {
+    // Re-enable button and restore text
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = window.languages[window.currentLanguage!].loginButton || "Giriş Yap";
+  }
+});
 }
