@@ -184,26 +184,26 @@ export async function DashboardPage() {
   app.innerHTML = `
   <div class="dashboard-layout relative z-10 h-screen">
     <div class="flex flex-col overflow-hidden w-full" id="mainContent">
-      <main class="flex-1 overflow-y-auto bg-white/5 backdrop-blur-lg p-4 md:p-8">
+      <main class="flex-1 overflow-y-auto bg-white/5 backdrop-blur-lg p-3 sm:p-4 md:p-6 lg:p-8">
         <div class="page-hero">
           <h1 class="page-title animate-fade-in" data-lang="welcomeTitle">🎮 Oyun Merkezine Hoş Geldin!</h1>
           <p class="page-subtitle" data-lang="welcomeSubtitle">En eğlenceli pinpon deneyimi için hazır mısın?</p>
         </div>
         <div class="cards-grid">
-          <div class="game-card rounded-2xl p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-start">
+          <div class="game-card rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-start">
             <div class="text-center">
-              <div class="text-4xl md:text-5xl mb-4 animate-bounce-slow">🏓</div>
-              <h3 class="text-lg md:text-xl font-bold text-white mb-3" data-lang="classicPong">Klasik Pong</h3>
-              <p class="text-blue-200 mb-4 text-sm md:text-base" data-lang="classicPongDesc">Nostaljik pinpon oyununu oyna</p>
-              <button class="btn btn-primary" data-lang="startGame">Oyuna Başla</button>
+              <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-2 sm:mb-3 md:mb-4 animate-bounce-slow">🏓</div>
+              <h3 class="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-white mb-2 sm:mb-3" data-lang="classicPong">Klasik Pong</h3>
+              <p class="text-blue-200 mb-3 sm:mb-4 text-xs sm:text-sm md:text-base leading-tight" data-lang="classicPongDesc">Nostaljik pinpon oyununu oyna</p>
+              <button class="btn btn-primary text-xs sm:text-sm md:text-base px-3 sm:px-4 py-2 sm:py-2.5" data-lang="startGame">Oyuna Başla</button>
             </div>
           </div>
-          <div class="game-card rounded-2xl p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-chat">
+          <div class="game-card rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-chat">
             <div class="text-center">
-              <div class="text-4xl md:text-5xl mb-4 animate-pulse">💬</div>
-              <h3 class="text-lg md:text-xl font-bold text-white mb-3" data-lang="chat">Sohbet</h3>
-              <p class="text-blue-200 mb-4 text-sm md:text-base" data-lang="chatDesc">Diğer oyuncularla sohbet et</p>
-              <button class="btn btn-pink" data-lang="openChat">Sohbeti Aç</button>
+              <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-2 sm:mb-3 md:mb-4">💬</div>
+              <h3 class="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-white mb-2 sm:mb-3" data-lang="chat">Sohbet</h3>
+              <p class="text-blue-200 mb-3 sm:mb-4 text-xs sm:text-sm md:text-base leading-tight" data-lang="chatDesc">Diğer oyuncularla sohbet et</p>
+              <button class="btn btn-pink text-xs sm:text-sm md:text-base px-3 sm:px-4 py-2 sm:py-2.5" data-lang="openChat">Sohbeti Aç</button>
             </div>
           </div>
         </div>
