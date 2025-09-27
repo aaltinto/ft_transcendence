@@ -1,12 +1,14 @@
 // import { navigateTo } from "../router";
 import user from "../utils/user";
 import fetchWithAuth from "../utils/fetch";
-import "../styles/Dashboard.css"; // Mevcut stil dosyasını kullanıyoruz
+import "../styles/Dashboard.css";
 import { chatAPI } from "../utils/chatApi.js";
 import friendsActions from "../utils/friends";
 import { navigateTo } from "../router";
+import { qs } from "../utils/qs";
+import token from "../utils/token";
 
-declare global {          //* declare "bu şeyy var ama başka yerde tanımlandı" demek. Compilera "bunu kontrol etme, bana guven" diyoruz. Global zaten global, her dosyadan erişilebilir olmasını saglıyor.
+declare global {
   interface Window {
     editProfile?: () => void;
     saveProfile?: () => void;
@@ -45,12 +47,12 @@ declare global {          //* declare "bu şeyy var ama başka yerde tanımland�
 
   interface matches {
     player1: {
-        id: number;
-        username: string;
+      id: number;
+      username: string;
     } | null;
     player2: {
-        id: number;
-        username: string;
+      id: number;
+      username: string;
     } | null;
     gameId: number;
     player_id_1: number;
@@ -58,9 +60,10 @@ declare global {          //* declare "bu şeyy var ama başka yerde tanımland�
     score_p_1: number;
     score_p_2: number;
     played_at: Date;
-}
+  }
 }
 const User = new user();
+const Token = new token();
 const friends = new friendsActions();
 export async function ProfilePage(
   username: string | null = User.getUsername()
@@ -76,12 +79,13 @@ export async function ProfilePage(
     window.languages = {
       tr: {},
       en: {},
-      ru: {}
+      ru: {},
     };
   }
 
   // Profile sayfası çevirileri
-  Object.assign(window.languages.tr, {    //* burada Object.assign sayesınde her seferınde window.languages.tr.editProfile: "✏️ Düzenle", gıbı uzun uzun yazmak yerıne cok daha duzenlı ve okunabılır kılıyor kodu.
+  Object.assign(window.languages.tr, {
+    //* burada Object.assign sayesınde her seferınde window.languages.tr.editProfile: "✏️ Düzenle", gıbı uzun uzun yazmak yerıne cok daha duzenlı ve okunabılır kılıyor kodu.
     title: "Transcendence - Profil",
     editProfile: "✏️ Düzenle",
     friends: "👥 Arkadaşlar",
@@ -90,12 +94,12 @@ export async function ProfilePage(
     waiting: "Bekliyor",
     ranking: "Sıralama",
     totalScore: "Toplam Puan",
-    gameStatistics: "📊 Oyun İstatistikleri",
+    gameStatistics: "Oyun İstatistikleri",
     totalGames: "Toplam Oyun",
     wins: "Galibiyet",
     losses: "Mağlubiyet",
     successRate: "Başarı Oranı",
-    recentMatches: "🎮 Son Maçlar",
+    recentMatches: "Son Maçlar",
     editProfileTitle: "Profili Düzenle",
     username: "Kullanıcı Adı",
     password: "Şifre",
@@ -110,10 +114,11 @@ export async function ProfilePage(
     joinDate: "Katılım",
     noRecentMatch: "Son maç yok",
     noFriendsYet: "Henüz arkadaşınız yok",
-    noFriendsDescription: "Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!",
+    noFriendsDescription:
+      "Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!",
     friendsTipText: "İpucu: Profil sayfalarından arkadaş ekleyebilirsiniz",
     friendsLabel: "Friends",
-    noFriendRequests: "Hiç arkadaşlık isteğiniz yok."
+    noFriendRequests: "Hiç arkadaşlık isteğiniz yok.",
   });
 
   Object.assign(window.languages.en, {
@@ -145,10 +150,11 @@ export async function ProfilePage(
     joinDate: "Joined",
     noRecentMatch: "No recent match",
     noFriendsYet: "No friends yet",
-    noFriendsDescription: "Discover other users and start chatting by adding friends!",
+    noFriendsDescription:
+      "Discover other users and start chatting by adding friends!",
     friendsTipText: "Tip: You can add friends from profile pages",
     friendsLabel: "Friends",
-    noFriendRequests: "No friend requests."
+    noFriendRequests: "No friend requests.",
   });
 
   Object.assign(window.languages.ru, {
@@ -180,27 +186,31 @@ export async function ProfilePage(
     joinDate: "Присоединился",
     noRecentMatch: "Нет недавних матчей",
     noFriendsYet: "Пока нет друзей",
-    noFriendsDescription: "Откройте для себя других пользователей и начните общаться, добавив друзей!",
+    noFriendsDescription:
+      "Откройте для себя других пользователей и начните общаться, добавив друзей!",
     friendsTipText: "Совет: Вы можете добавлять друзей со страниц профилей",
     friendsLabel: "Друзья",
-    noFriendRequests: "Нет запросов дружбы."
+    noFriendRequests: "Нет запросов дружбы.",
   });
 
   if (!window.currentLanguage) {
-    window.currentLanguage = "tr";
+    window.currentLanguage = localStorage.getItem('language') || "tr";
   }
   let friend_status = "none";
-  const response = await fetchWithAuth(
-    `/user/profile?username=${username}`,
-    { method: "GET" }
-  );
+  const response = await fetchWithAuth(`/user/profile?username=${username}`, {
+    method: "GET",
+  });
   if (!response.ok) {
     app.innerHTML = `
       <div class="flex items-center justify-center min-h-[60vh]">
         <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20 shadow-lg max-w-lg w-full text-center">
           <div class="flex flex-col items-center">
             <div class="text-6xl mb-4 text-red-400">⚠️</div>
-            <h2 class="text-2xl font-bold text-white mb-2">${response.status == 404 ? "Kullanıcı bulunamadı" : "Profil Bilgileri Yüklenemedi"}</h2>
+            <h2 class="text-2xl font-bold text-white mb-2">${
+              response.status == 404
+                ? "Kullanıcı bulunamadı"
+                : "Profil Bilgileri Yüklenemedi"
+            }</h2>
             <p class="text-gray-300 mb-4">
               Profil bilgileri alınırken bir hata oluştu. Lütfen daha sonra tekrar deneyin veya sayfayı yenileyin.
             </p>
@@ -210,15 +220,15 @@ export async function ProfilePage(
           </div>
         </div>
       </div>
-    `
-  return;
+    `;
+    return;
   }
 
   let offset = 0;
   let count = 0;
   const data = await response.json();
   const userProfile = data.user as userProfile;
-  const rank = data.rank as {score: number, rank: number};
+  const rank = data.rank as { score: number; rank: number };
   const createdDate = new Date(userProfile.created_at);
   const formattedCreatedDate = createdDate.toLocaleDateString("tr-TR", {
     year: "numeric",
@@ -228,7 +238,10 @@ export async function ProfilePage(
   if (User.getUsername() != userProfile.username) {
     const userId = User.getId();
     if (userId) {
-      friend_status = await friends.getFriendshipStatus(Number(userId), String(userProfile.id))
+      friend_status = await friends.getFriendshipStatus(
+        Number(userId),
+        String(userProfile.id)
+      );
     }
   }
   console.log("Friends status:", friend_status);
@@ -255,7 +268,9 @@ export async function ProfilePage(
                 <h2 class="text-2xl font-bold text-white mt-4">${
                   userProfile.display_name || userProfile.username
                 }</h2>
-                <div class="text-gray-400 text-sm mt-1">@${userProfile.username}</div>
+                <div class="text-gray-400 text-sm mt-1">@${
+                  userProfile.username
+                }</div>
                 <div class="flex items-center justify-center space-x-2 mt-2">
                   <span class="w-3 h-3 ${
                     userProfile.status == "online"
@@ -266,7 +281,9 @@ export async function ProfilePage(
                     userProfile.status == "online"
                       ? "text-green-400"
                       : "text-gray-400"
-                  } font-medium"><span data-lang="${userProfile.status}">${userProfile.status}</span></span>
+                  } font-medium"><span data-lang="${userProfile.status}">${
+    userProfile.status
+  }</span></span>
                 </div>
                 <div class="mt-3 text-gray-300">
                   <p class="text-sm">${userProfile.id}</p>
@@ -300,7 +317,7 @@ export async function ProfilePage(
                             Arkadaşlıktan Çıkar
                           </button>`
                         : ""
-                      }
+                    }
                   `
                   }
                 </div>
@@ -359,8 +376,11 @@ export async function ProfilePage(
                   <div class="text-3xl font-bold text-purple-400">${
                     userProfile.matches_played == 0
                       ? 0
-                      : Math.round((userProfile.matches_won / userProfile.matches_played) *
-                        100)
+                      : Math.round(
+                          (userProfile.matches_won /
+                            userProfile.matches_played) *
+                            100
+                        )
                   }%</div>
                   <div class="text-gray-300 text-sm" data-lang="successRate">Başarı Oranı</div>
                 </div>
@@ -388,32 +408,6 @@ export async function ProfilePage(
 
     <!-- Edit Profile Modal -->
     <div id="editProfileModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-      <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-md w-full">
-        <h3 class="text-xl font-bold text-white mb-6" data-lang="editProfileTitle">Profili Düzenle</h3>
-        <div class="space-y-4">
-          <div>
-            <label class="block text-gray-300 text-sm mb-2" data-lang="username">Kullanıcı Adı</label>
-            <input id="editUsername" type="text" value="${
-              userProfile.username
-            }" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
-          </div>
-          <div>
-            <label class="block text-gray-300 text-sm mb-2" data-lang="password">Şifre</label>
-            <input id="editPassword" type="password" data-lang-placeholder="newPasswordPlaceholder" placeholder="Yeni şifre girin" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
-          </div>
-          <div class="flex space-x-3 pt-4">
-            <button id="saveProfileBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl transition-colors duration-200" data-lang="save">
-              Kaydet
-            </button>
-            <button id="deleteAccountBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200" data-lang="deleteAccount">
-              Hesabı Sil
-            </button>
-            <button id="cancelEditBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200" data-lang="cancel">
-              İptal
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- Friends Modal -->
@@ -454,50 +448,45 @@ export async function ProfilePage(
     </div>
   `;
 
-  // Helper function
-  const qs = (sel: string) => document.querySelector(sel) as HTMLElement;
-
-  async function renderRecentMatches(userId: number, offset = 0, append = false) {
-  const recentMatchesList = document.querySelector("#recentMatchesList") as HTMLElement;
-  const response = await fetchWithAuth(
-    `/user/statistics/${userId}/recent-matches?limit=5&offset=${offset}`
-  );
-
-  if (!response.ok) {
-    `<div class="flex flex-col items-center justify-center py-12 bg-white/5 rounded-xl shadow-inner">
+  async function renderRecentMatches(
+    userId: number,
+    offset = 0,
+    append = false
+  ) {
+    const errorMsg = `<div class="flex flex-col items-center justify-center py-12 bg-white/5 rounded-xl shadow-inner">
       <h4 class="text-xl font-semibold text-white mb-2">Hiç Son Maç Yok</h4>
       <p class="text-gray-300 mb-3 text-center max-w-xs">
-        Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
+      Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
       </p>
       <div class="flex items-center space-x-2 text-purple-300">
-        <span class="text-lg">💡</span>
-        <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
+      <span class="text-lg">💡</span>
+      <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
       </div>
-    </div>`;
-    return;
-  }
+      </div>`;
+    try {
+      const response = await fetchWithAuth(
+        `/user/statistics/${userId}/recent-matches?limit=5&offset=${offset}`
+      );
 
-  const recentMatches = await response.json() as { matches: matches[], count: number };
+      if (!response.ok) {
+        recentMatchesList.innerHTML = errorMsg;
+        return;
+      }
+      const recentMatches = (await response.json()) as {
+        matches: matches[];
+        count: number;
+      };
 
-  if (!append) {
-    recentMatchesList.innerHTML = "";
-  }
-  if (recentMatches.count === 0 && !append) {
-    recentMatchesList.innerHTML = `
-    <div class="flex flex-col items-center justify-center py-12 bg-white/5 rounded-xl shadow-inner">
-      <h4 class="text-xl font-semibold text-white mb-2">Hiç Son Maç Yok</h4>
-      <p class="text-gray-300 mb-3 text-center max-w-xs">
-        Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
-      </p>
-      <div class="flex items-center space-x-2 text-purple-300">
-        <span class="text-lg">💡</span>
-        <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
-      </div>
-    </div>`;
-    return;
-  }
-  recentMatchesList.innerHTML += recentMatches.matches.map(
-    (match) => `
+      if (!append) {
+        recentMatchesList.innerHTML = "";
+      }
+      if (recentMatches.count === 0 && !append) {
+        recentMatchesList.innerHTML = errorMsg;
+        return;
+      }
+      recentMatchesList.innerHTML += recentMatches.matches
+        .map(
+          (match) => `
       <div class="bg-white/5 rounded-xl p-4 flex justify-between items-center hover:bg-white/10 transition-colors duration-200">
         <div class="flex items-center space-x-4">
           <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-xl">
@@ -513,39 +502,52 @@ export async function ProfilePage(
         </div>
         <div class="text-right">
           <div class="font-bold ${
-            (match.player_id_1 == userId && match.score_p_1 > match.score_p_2) || (match.player_id_2 == userId && match.score_p_2 > match.score_p_1) ? "text-green-400" : "text-red-400"
+            (match.player_id_1 == userId &&
+              match.score_p_1 > match.score_p_2) ||
+            (match.player_id_2 == userId && match.score_p_2 > match.score_p_1)
+              ? "text-green-400"
+              : "text-red-400"
           }">
-            ${(match.player_id_1 == userId && match.score_p_1 > match.score_p_2) || (match.player_id_2 == userId && match.score_p_2 > match.score_p_1) ? "GALİBİYET" : "MAĞLUBİYET"}
+            ${
+              (match.player_id_1 == userId &&
+                match.score_p_1 > match.score_p_2) ||
+              (match.player_id_2 == userId && match.score_p_2 > match.score_p_1)
+                ? "GALİBİYET"
+                : "MAĞLUBİYET"
+            }
           </div>
-          <div class="text-gray-300 text-sm">${
-            new Date(match.played_at).toLocaleDateString("tr-TR", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          }</div>
+          <div class="text-gray-300 text-sm">${new Date(
+            match.played_at
+          ).toLocaleDateString("tr-TR", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}</div>
         </div>
       </div>`
-  ).join("");
-  count += recentMatches.matches.length;
-  const recentMatchesShowMore = qs("#showMore");
-  if (recentMatchesShowMore) {
-    recentMatchesShowMore.innerHTML = "";
-    if (recentMatches.count > count) {
-      recentMatchesShowMore.innerHTML = `
+        )
+        .join("");
+      count += recentMatches.matches.length;
+      const recentMatchesShowMore = qs("#showMore");
+      if (recentMatchesShowMore) {
+        recentMatchesShowMore.innerHTML = "";
+        if (recentMatches.count > count) {
+          recentMatchesShowMore.innerHTML = `
       <button id="recentMatchesToggle" class="btn bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-xl transition-all duration-200">
         Daha Fazla Göster
-      </button>`
+      </button>`;
+        }
+      }
+    } catch (err) {
+      recentMatchesList.innerHTML = errorMsg;
     }
   }
-}
-
 
   const recentMatchesList = qs("#recentMatchesList");
   if (recentMatchesList) {
-   await renderRecentMatches(userProfile.id, offset);
+    await renderRecentMatches(userProfile.id, offset);
   }
 
   const recentMatchesToggle = qs("#recentMatchesToggle");
@@ -559,8 +561,101 @@ export async function ProfilePage(
   // Edit profile button
   window.editProfile = () => {
     const modal = qs("#editProfileModal");
+    if (!modal) {
+      return;
+    }
     modal.classList.remove("hidden");
     modal.classList.add("flex");
+    modal.innerHTML = `
+    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-md w-full">
+        <h3 class="text-xl font-bold text-white mb-6" data-lang="editProfileTitle">Profili Düzenle</h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-gray-300 text-sm mb-2" data-lang="username">Kullanıcı Adı</label>
+            <input id="editUsername" type="text" value="${userProfile.username}" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
+          </div>
+          <div>
+            <label class="block text-gray-300 text-sm mb-2" data-lang="password">Şifre</label>
+            <input id="editPassword" type="password" data-lang-placeholder="newPasswordPlaceholder" placeholder="Yeni şifre girin" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
+          </div>
+          <div id="editMessage" class="text-center text-sm text-red-400 my-3" ></div>
+          <div class="flex space-x-3 pt-4">
+            <button id="saveProfileBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl transition-colors duration-200" data-lang="save">
+              Kaydet
+            </button>
+            <button id="deleteAccountBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200" data-lang="deleteAccount">
+              Hesabı Sil
+            </button>
+            <button id="cancelEditBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200" data-lang="cancel">
+              İptal
+            </button>
+          </div>
+        </div>
+      </div>`;
+
+    const message = qs("#editMessage") as HTMLElement;
+
+    qs("#saveProfileBtn")?.addEventListener("click", () => {
+      window.saveProfile && window.saveProfile();
+    });
+
+    qs("#deleteAccountBtn")?.addEventListener("click", () => {
+      // Create confirmation modal
+      const confirmModal = document.createElement("div");
+      confirmModal.className =
+        "fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4";
+      confirmModal.innerHTML = `
+    <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-sm w-full text-center">
+      <div class="text-4xl mb-3 text-red-400">⚠️</div>
+      <h4 class="text-xl font-bold text-white mb-2">Hesabı Sil</h4>
+      <p class="text-gray-300 mb-4">Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!</p>
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button id="confirmDeleteBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200">Evet, Sil</button>
+        <button id="cancelDeleteBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200">İptal</button>
+      </div>
+    </div>
+  `;
+      document.body.appendChild(confirmModal);
+
+      // Cancel button
+      confirmModal
+        .querySelector("#cancelDeleteBtn")
+        ?.addEventListener("click", () => {
+          document.body.removeChild(confirmModal);
+        });
+
+      // Confirm delete button
+      confirmModal
+        .querySelector("#confirmDeleteBtn")
+        ?.addEventListener("click", async () => {
+          document.body.removeChild(confirmModal);
+          try {
+            const response = await fetchWithAuth('/user/profile/delete', {
+              method: "DELETE"
+            });
+            const data = await response.json();
+            if (!response.ok) {
+              message.innerHTML = data.error;
+              return;
+            }
+          } catch (err) {
+            console.log(err);
+            message.innerHTML = "Server error"
+          }
+          const modal = qs("#editProfileModal");
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          Token.removeToken();
+          navigateTo("/login");
+        });
+    });
+
+    // Cancel edit
+    qs("#cancelEditBtn")?.addEventListener("click", () => {
+      const modal = qs("#editProfileModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
   };
 
   qs("#editProfileBtn")?.addEventListener("click", () => {
@@ -568,21 +663,24 @@ export async function ProfilePage(
   });
 
   qs("#removeFriendBtn")?.addEventListener("click", async () => {
-  try {
-    const userId = User.getId();
-    if (userId) {
-      const success = await friends.removeFriend(Number(userId), String(userProfile.id));
-      if (success && window.showNotification) {
-        window.showNotification("✅", "Arkadaşlıktan çıkarıldı!");
-        ProfilePage(userProfile.username);
+    try {
+      const userId = User.getId();
+      if (userId) {
+        const success = await friends.removeFriend(
+          Number(userId),
+          String(userProfile.id)
+        );
+        if (success && window.showNotification) {
+          window.showNotification("✅", "Arkadaşlıktan çıkarıldı!");
+          ProfilePage(userProfile.username);
+        }
+      }
+    } catch (error) {
+      if (window.showNotification) {
+        window.showNotification("❌", "Arkadaşlıktan çıkarılamadı!");
       }
     }
-  } catch (error) {
-    if (window.showNotification) {
-      window.showNotification("❌", "Arkadaşlıktan çıkarılamadı!");
-    }
-  }
-});
+  });
 
   // Add friend button
   qs("#addFriendBtn")?.addEventListener("click", async () => {
@@ -624,163 +722,191 @@ export async function ProfilePage(
 
   let friendshipRequests = false;
   // Friends button
-qs("#friendsBtn")?.addEventListener("click", () => {
-  const modal = qs("#friendsModal");
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-  const friendListDiv = document.getElementById("friendsList");
-  const noFriendsMessage = document.getElementById("noFriendsMessage");
-  const friendRequestsBtn = document.getElementById("friendRequestsBtn");
+  qs("#friendsBtn")?.addEventListener("click", () => {
+    const modal = qs("#friendsModal");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    const friendListDiv = document.getElementById("friendsList");
+    const noFriendsMessage = document.getElementById("noFriendsMessage");
+    const friendRequestsBtn = document.getElementById("friendRequestsBtn");
 
-  // Helper to render friends
-  const renderFriends = () => {
-    if (friendListDiv && noFriendsMessage) {
-      if (
-        (friendsList.friends && friendsList.friends.length > 0) ||
-        (friendsList.pendingRequests && friendsList.pendingRequests.length > 0)
-      ) {
-        noFriendsMessage.style.display = "none";
-        friendListDiv.classList.remove("hidden");
-        friendListDiv.innerHTML = "";
-        if (friendsList.pendingRequests) {
-          friendListDiv.innerHTML += friendsList.pendingRequests
-            .map((friend) => friends.renderFriendRow(friend, "pending"))
-            .join("");
-        }
-        if (friendsList.friends) {
-          friendListDiv.innerHTML += friendsList.friends
-            .map((friend) => friends.renderFriendRow(friend, "accepted"))
-            .join("");
-        }
-        setTimeout(() => {
-          // Line click (except button)
-          document
-            .querySelectorAll("#friendsList > div[data-friend-id]")
-            .forEach((el) => {
-              el.addEventListener("click", (e) => {
-                if (
-                  (e.target as HTMLElement).classList.contains(
-                    "remove-friend-btn"
+    // Helper to render friends
+    const renderFriends = () => {
+      if (friendListDiv && noFriendsMessage) {
+        if (
+          (friendsList.friends && friendsList.friends.length > 0) ||
+          (friendsList.pendingRequests &&
+            friendsList.pendingRequests.length > 0)
+        ) {
+          noFriendsMessage.style.display = "none";
+          friendListDiv.classList.remove("hidden");
+          friendListDiv.innerHTML = "";
+          if (friendsList.pendingRequests) {
+            friendListDiv.innerHTML += friendsList.pendingRequests
+              .map((friend) => friends.renderFriendRow(friend, "pending"))
+              .join("");
+          }
+          if (friendsList.friends) {
+            friendListDiv.innerHTML += friendsList.friends
+              .map((friend) => friends.renderFriendRow(friend, "accepted"))
+              .join("");
+          }
+          setTimeout(() => {
+            // Line click (except button)
+            document
+              .querySelectorAll("#friendsList > div[data-friend-id]")
+              .forEach((el) => {
+                el.addEventListener("click", (e) => {
+                  if (
+                    (e.target as HTMLElement).classList.contains(
+                      "remove-friend-btn"
+                    )
                   )
-                )
-                  return;
-                const friendUsername = (el as HTMLElement).getAttribute(
-                  "data-friend-username"
+                    return;
+                  const friendUsername = (el as HTMLElement).getAttribute(
+                    "data-friend-username"
+                  );
+                  navigateTo(`/profile/${friendUsername}`);
+                });
+              });
+            // Remove button click
+            document.querySelectorAll(".remove-friend-btn").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                const friendId = (btn as HTMLElement).getAttribute(
+                  "data-friend-id"
                 );
-                navigateTo(`/profile/${friendUsername}`);
+                if (friendId) {
+                  const success = await friends.removeFriend(
+                    userProfile.id,
+                    friendId
+                  );
+                  if (success) {
+                    const updateList = await friends.getFriendsList(
+                      userProfile.id
+                    );
+                    if (updateList) {
+                      friendsList = updateList;
+                      renderFriends();
+                    }
+                  }
+                } else {
+                  console.error("Error: friend id couldn't found");
+                }
+                // TODO: Remove friend logic
+                console.log("Remove clicked, friend id:", friendId);
               });
             });
-          // Remove button click
-          document.querySelectorAll(".remove-friend-btn").forEach((btn) => {
-            btn.addEventListener("click", async (e) => {
-              e.stopPropagation();
-              const friendId = (btn as HTMLElement).getAttribute(
-                "data-friend-id"
-              );
-              if (friendId) {
-                const success = await friends.removeFriend(userProfile.id, friendId);
-                if (success) {
-                  const updateList = await friends.getFriendsList(userProfile.id);
-                  if (updateList) {
-                    friendsList = updateList;
-                    renderFriends();
-                  }
-                }
-              } else {
-                console.error("Error: friend id couldn't found");
-              }
-              // TODO: Remove friend logic
-              console.log("Remove clicked, friend id:", friendId);
-            });
-          });
-        }, 0);
-      } else {
-        noFriendsMessage.style.display = "";
-        friendListDiv.classList.add("hidden");
-        friendListDiv.innerHTML = "";
+          }, 0);
+        } else {
+          noFriendsMessage.style.display = "";
+          friendListDiv.classList.add("hidden");
+          friendListDiv.innerHTML = "";
+        }
       }
-    }
-  };
+    };
 
-  // Helper to render friendship requests
-  const renderFriendRequests = () => {
-    if (friendListDiv && noFriendsMessage) {
-      if (friendsList.friendsRequests && friendsList.friendsRequests.length > 0) {
-        noFriendsMessage.style.display = "none";
-        friendListDiv.classList.remove("hidden");
-        friendListDiv.innerHTML = friendsList.friendsRequests
-          .map((friend) => friends.renderFriendRow(friend, "requests"))
-          .join("");
-        setTimeout(() => {
-          // Accept/Decline button events
-          document.querySelectorAll(".accept-friend-btn").forEach((btn) => {
-            btn.addEventListener("click", async (e) => {
-              e.stopPropagation();
-              // TODO: Accept friend logic
-              const friendId = (btn as HTMLElement).getAttribute("data-friend-id");
-              console.log("Accept clicked, friend id:", friendId);
-              if (friendId) {
-                const success = await friends.acceptFriendship(userProfile.id, friendId);
-                if (success) {
-                  const updateList = await friends.getFriendsList(userProfile.id);
-                  if (updateList) {
-                    friendsList = updateList;
-                    renderFriendRequests();
+    // Helper to render friendship requests
+    const renderFriendRequests = () => {
+      if (friendListDiv && noFriendsMessage) {
+        if (
+          friendsList.friendsRequests &&
+          friendsList.friendsRequests.length > 0
+        ) {
+          noFriendsMessage.style.display = "none";
+          friendListDiv.classList.remove("hidden");
+          friendListDiv.innerHTML = friendsList.friendsRequests
+            .map((friend) => friends.renderFriendRow(friend, "requests"))
+            .join("");
+          setTimeout(() => {
+            // Accept/Decline button events
+            document.querySelectorAll(".accept-friend-btn").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                // TODO: Accept friend logic
+                const friendId = (btn as HTMLElement).getAttribute(
+                  "data-friend-id"
+                );
+                console.log("Accept clicked, friend id:", friendId);
+                if (friendId) {
+                  const success = await friends.acceptFriendship(
+                    userProfile.id,
+                    friendId
+                  );
+                  if (success) {
+                    const updateList = await friends.getFriendsList(
+                      userProfile.id
+                    );
+                    if (updateList) {
+                      friendsList = updateList;
+                      renderFriendRequests();
+                    }
                   }
+                } else {
+                  console.log("Error: Couldn't find friend id");
                 }
-              } else {
-                console.log("Error: Couldn't find friend id");
-              }
+              });
             });
-          });
-          document.querySelectorAll(".decline-friend-btn").forEach((btn) => {
-            btn.addEventListener("click", async (e) => {
-              e.stopPropagation();
-              // TODO: Decline friend logic
-              const friendId = (btn as HTMLElement).getAttribute("data-friend-id");
-              console.log("Decline clicked, friend id:", friendId);
-              if (friendId) {
-                const success = await friends.removeFriend(userProfile.id, friendId);
-                if (success) {
-                  const updateList = await friends.getFriendsList(userProfile.id);
-                  if (updateList) {
-                    friendsList = updateList;
-                    renderFriendRequests();
+            document.querySelectorAll(".decline-friend-btn").forEach((btn) => {
+              btn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                // TODO: Decline friend logic
+                const friendId = (btn as HTMLElement).getAttribute(
+                  "data-friend-id"
+                );
+                console.log("Decline clicked, friend id:", friendId);
+                if (friendId) {
+                  const success = await friends.removeFriend(
+                    userProfile.id,
+                    friendId
+                  );
+                  if (success) {
+                    const updateList = await friends.getFriendsList(
+                      userProfile.id
+                    );
+                    if (updateList) {
+                      friendsList = updateList;
+                      renderFriendRequests();
+                    }
                   }
+                } else {
+                  console.log("Error: Couldn't find friend id");
                 }
-              } else {
-                console.log("Error: Couldn't find friend id");
-              }
+              });
             });
-          });
-        }, 0);
-      } else {
-        noFriendsMessage.style.display = "none";
-        friendListDiv.classList.remove("hidden");
-        friendListDiv.innerHTML = "<div class='text-center text-gray-400 py-8' data-lang='noFriendRequests'>Hiç arkadaşlık isteğiniz yok.</div>";
+          }, 0);
+        } else {
+          noFriendsMessage.style.display = "none";
+          friendListDiv.classList.remove("hidden");
+          friendListDiv.innerHTML =
+            "<div class='text-center text-gray-400 py-8' data-lang='noFriendRequests'>Hiç arkadaşlık isteğiniz yok.</div>";
+        }
       }
-    }
-  };
+    };
 
-  // Default: show friends
-  if (!friendshipRequests) {
-    renderFriends();
-  }
-
-  // Toggle between friends and requests
-  friendRequestsBtn?.addEventListener("click", (e) => {
-    e.preventDefault();
+    // Default: show friends
     if (!friendshipRequests) {
-      friendshipRequests = true;
-      friendRequestsBtn.textContent = window.languages?.[window.currentLanguage!]?.friendsLabel || "Friends";
-      renderFriendRequests();
-    } else {
-      friendshipRequests = false;
-      friendRequestsBtn.textContent = window.languages?.[window.currentLanguage!]?.friendshipRequests || "Friendship Requests";
       renderFriends();
     }
+
+    // Toggle between friends and requests
+    friendRequestsBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (!friendshipRequests) {
+        friendshipRequests = true;
+        friendRequestsBtn.textContent =
+          window.languages?.[window.currentLanguage!]?.friendsLabel ||
+          "Friends";
+        renderFriendRequests();
+      } else {
+        friendshipRequests = false;
+        friendRequestsBtn.textContent =
+          window.languages?.[window.currentLanguage!]?.friendshipRequests ||
+          "Friendship Requests";
+        renderFriends();
+      }
+    });
   });
-});
   // Save profile
   window.saveProfile = () => {
     const modal = qs("#editProfileModal");
@@ -801,35 +927,6 @@ qs("#friendsBtn")?.addEventListener("click", () => {
       window.showNotification("✅", "Profil başarıyla güncellendi!");
     }
   };
-
-  qs("#saveProfileBtn").addEventListener("click", () => {
-    window.saveProfile && window.saveProfile();
-  });
-
-  // Delete account button
-  qs("#deleteAccountBtn")?.addEventListener("click", () => {
-    // Sadece tasarım - backend bağlantısı yok
-    const confirmDelete = confirm(
-      "Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!"
-    );
-
-    if (confirmDelete) {
-      console.log("Hesap silme onaylandı - sadece frontend demo");
-      if (window.showNotification) {
-        window.showNotification(
-          "⚠️",
-          "Hesap silme işlemi (demo) - Backend bağlantısı yok!"
-        );
-      }
-    }
-  });
-
-  // Cancel edit
-  qs("#cancelEditBtn").addEventListener("click", () => {
-    const modal = qs("#editProfileModal");
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
-  });
 
   // Change avatar
   window.changeProfileAvatar = async () => {
@@ -914,29 +1011,8 @@ qs("#friendsBtn")?.addEventListener("click", () => {
     }
   }, 100);
 
-  // Recent matches toggle
-  let recentMatchesExpanded = false;
-  window.toggleRecentMatches = () => {
-    const extendedMatches = qs("#extendedRecentMatches");
-    const toggleBtn = qs("#recentMatchesToggle");
-
-    recentMatchesExpanded = !recentMatchesExpanded;
-
-    if (recentMatchesExpanded) {
-      extendedMatches.classList.remove("hidden");
-      toggleBtn.textContent = "Daha Az Göster";
-    } else {
-      extendedMatches.classList.add("hidden");
-      toggleBtn.textContent = "Daha Fazla Göster";
-    }
-  };
-
-  qs("#recentMatchesToggle").addEventListener("click", () => {
-    window.toggleRecentMatches && window.toggleRecentMatches();
-  });
-
   // Modal close on outside click
-  qs("#editProfileModal").addEventListener("click", (e) => {
+  qs("#editProfileModal")?.addEventListener("click", (e) => {
     if (e.target === qs("#editProfileModal")) {
       const modal = qs("#editProfileModal");
       modal.classList.add("hidden");
@@ -979,7 +1055,7 @@ qs("#friendsBtn")?.addEventListener("click", () => {
   function updateLanguageDisplay() {
     const lang = window.languages![window.currentLanguage!];
     document.title = lang.title || "Transcendence - Profile";
-    
+
     // data-lang attribute'lu elementleri güncelle
     document.querySelectorAll("[data-lang]").forEach((el) => {
       const key = el.getAttribute("data-lang")!;

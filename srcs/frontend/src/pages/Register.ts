@@ -54,7 +54,7 @@ export function RegisterPage() {
   });
 
   if (!window.currentLanguage) {
-    window.currentLanguage = "tr";
+    window.currentLanguage = localStorage.getItem('language') || "tr";
   }
 
   app.innerHTML = `
@@ -179,6 +179,20 @@ export function RegisterPage() {
     messageElement.textContent = "";
     messageElement.className = "message-area-modern";
 
+    const submitBtn = form.querySelector('.submit-btn-modern') as HTMLButtonElement;
+
+  // Disable button and show spinner
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = `
+    <span class="flex items-center justify-center">
+      <svg class="animate-spin h-5 w-5 mr-2 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+      </svg>
+      <span>Kayıt Yapılıyor...</span>
+    </span>
+  `;
+
     try {
       const response = await fetch("/auth/register", {
         method: "POST",
@@ -208,12 +222,16 @@ export function RegisterPage() {
       messageElement.classList.add("success-message");
 
       setTimeout(() => {
-        localStorage.setItem('usernameFor2FA', username);
+        localStorage.setItem('emailFor2FA', username);
         navigateTo("/verify-2fa");
       }, 3000);
     } catch (error: any) {
       messageElement.textContent = error.message;
       messageElement.classList.add("error-message");
-    }
-  });
+    } finally {
+    // Re-enable button and restore text
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = window.languages[window.currentLanguage!].loginButton || "Giriş Yap";
+  }
+});
 }

@@ -178,7 +178,7 @@ export async function DashboardPage() {
     };
   }
   if (!window.currentLanguage) {    //* mevcut dil yoksa sayfayi türkçe yapıyoruz. Her dil için ayrı ayrı nesneler oluşturuluyor (tr, en, ru).
-    window.currentLanguage = "tr";
+    window.currentLanguage = localStorage.getItem('language') || "tr";
   }
 
   app.innerHTML = `

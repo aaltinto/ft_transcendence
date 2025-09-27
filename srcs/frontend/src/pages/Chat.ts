@@ -136,7 +136,7 @@ export async function ChatPage() {
   });
 
   if (!window.currentLanguage) {
-    window.currentLanguage = "tr";
+    window.currentLanguage = localStorage.getItem('language') || "tr";
   }
 
   const app = document.querySelector<HTMLDivElement>('#app')!

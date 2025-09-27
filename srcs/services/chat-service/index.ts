@@ -17,14 +17,11 @@ const jwtValidator = new JWTValidator();
 
 app.register(cors, { origin: '*' });
 
-// JWT Authentication middleware for REST API routes
 app.addHook('preHandler', async (request, reply) => {
-    // Skip auth for WebSocket connections (handled separately)
     if (request.headers.upgrade === 'websocket') {
         return;
     }
-    
-    // JWT verification via x-user-data header (from API Gateway)
+
     const userData = request.headers['x-user-data'] as string;
     if (!userData) {
         return reply.status(401).send({ error: 'Authentication required' });
@@ -45,24 +42,15 @@ const chatController = new ChatController(connectionManager);
 
 registerRestApiRoutes(app, chatController);
 
-// WebSocket endpoint for real-time chat with authentication
 app.register(async function (fastify: any) {
     fastify.get('/', { websocket: true }, async (connection: any, req: any) => {
-        console.log('New WebSocket connection attempt');
-        console.log('🔍 Connection object keys:', Object.keys(connection));
-        console.log('🔍 Connection socket:', !!connection.socket);
 
         try {
-            // Extract token from query params (API Gateway proxy style)
             const url = req.url || '';
             const urlParams = new URLSearchParams(url.split('?')[1] || '');
             const token = urlParams.get('token');
 
-            console.log('🔍 WebSocket auth - URL:', url);
-            console.log('🔍 WebSocket auth - Token received:', token ? token.substring(0, 100) + '...' : 'null');
-
             if (!token) {
-                console.log('❌ WebSocket auth - No token provided');
                 connection.socket.send(JSON.stringify({ 
                     type: 'authentication_required', 
                     error: 'Authentication token required' 
@@ -71,13 +59,9 @@ app.register(async function (fastify: any) {
                 return;
             }
 
-            // Validate token using lightweight validator
-            console.log('🔍 WebSocket auth - Validating token...');
             const authResult = await jwtValidator.validateToken(token);
-            console.log('🔍 WebSocket auth - Validation result:', authResult);
             
             if (!authResult.valid || !authResult.decoded) {
-                console.log('❌ WebSocket auth - Token validation failed:', authResult.error);
                 connection.socket.send(JSON.stringify({ 
                     type: 'authentication_error', 
                     error: authResult.error || 'Invalid token' 
@@ -87,18 +71,15 @@ app.register(async function (fastify: any) {
             }
 
             const user = authResult.decoded as { id: number, username: string };
+                        
+            const previousConnectionCount = connectionManager.addUserConnection(user.id, connection.socket);
             
-            // Add connection to manager
-            connectionManager.addUserConnection(user.id, connection.socket);
-            
-            // Send welcome message
             connection.socket.send(JSON.stringify({ 
                 type: 'WELCOME', 
                 message: `Hello ${user.username}!`,
                 authenticated: true
             }));
 
-            // Handle incoming messages
             connection.socket.on('message', (message: Buffer) => {
                 try {
                     const data = JSON.parse(message.toString());
@@ -108,13 +89,11 @@ app.register(async function (fastify: any) {
                 }
             });
 
-            // Handle disconnection
             connection.socket.on('close', () => {
                 connectionManager.removeUserConnection(user.id, connection.socket);
                 console.log(`User ${user.username} disconnected from chat`);
             });
 
-            // Handle errors
             connection.socket.on('error', (error: Error) => {
                 console.error('WebSocket error for user:', user.username, error);
                 connectionManager.removeUserConnection(user.id, connection.socket);

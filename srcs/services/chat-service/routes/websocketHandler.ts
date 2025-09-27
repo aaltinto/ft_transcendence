@@ -20,6 +20,8 @@ export function handleWebSocketMessage(
         const parsedMessage: IncomingMessage = JSON.parse(message);
         const { type, payload } = parsedMessage;
 
+        console.log(`📨 Received WebSocket message from user ${user.id} (${user.username}):`, { type, payload });
+
         switch (type) {
             case 'PRIVATE_MESSAGE':
                 chatController.handlePrivateMessage(user.id, payload as PrivateMessagePayload);

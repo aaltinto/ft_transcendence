@@ -2,7 +2,10 @@ import Fastify from 'fastify';
 import dotenv from 'dotenv';
 import proxy from '@fastify/http-proxy';
 import cookie from '@fastify/cookie'
-import { serviceEndpoints, gatewayClass, requiresJWT } from './classes/gateway_logic.js';
+import {
+    serviceEndpoints, 
+    gatewayClass, 
+    requiresJWT } from './classes/gateway_logic.js';
 import rate_limit from '@fastify/rate-limit';
 
 dotenv.config();
