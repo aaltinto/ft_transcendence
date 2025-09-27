@@ -54,7 +54,7 @@ export function RegisterPage() {
   });
 
   if (!window.currentLanguage) {
-    window.currentLanguage = "tr";
+    window.currentLanguage = localStorage.getItem('language') || "tr";
   }
 
   app.innerHTML = `

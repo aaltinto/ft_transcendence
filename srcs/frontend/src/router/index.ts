@@ -14,24 +14,19 @@ import { Navbar, getNavbar } from '../components/Navbar';
 
 let isAuthenticated = false;
 
-// Dinamik host belirleme fonksiyonu - farklı cihazlardan erişim için
 export function getHost(): string {
   return window.location.hostname;
 }
 
-// API URL'leri için base URL
 export function getApiBaseUrl(): string {
   const protocol = window.location.protocol;
   const hostname = window.location.hostname;
   const port = window.location.port;
   
-  // Nginx üzerinden erişim (8080/8443) ise, nginx proxy'sini kullan
   if (port === '8080' || port === '8443') {
-    // Nginx zaten API Gateway'e proxy yapacak, mevcut host'u kullan
     return `${protocol}//${window.location.host}`;
   }
   
-  // Doğrudan erişimde API Gateway port'unu kullan
   return `${protocol}//${hostname}:3000`;
 }
 
