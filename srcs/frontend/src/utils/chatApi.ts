@@ -340,6 +340,47 @@ export class ChatAPI {
       return { success: false, error: 'Network error' };
     }
   }
+
+  // NEW: Game invite functions
+  async sendGameInvite(recipientId: number, gameMode: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const response = await fetchWithAuth(`${this.baseUrl}/game-invite`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipientId, gameMode })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        return { success: false, error: error.error || 'Failed to send game invite' };
+      }
+
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to send game invite:', error);
+      return { success: false, error: 'Network error' };
+    }
+  }
+
+  async respondToGameInvite(inviteId: string, accepted: boolean): Promise<{ success: boolean; error?: string }> {
+    try {
+      const response = await fetchWithAuth(`${this.baseUrl}/game-invite/${inviteId}/respond`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accepted })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        return { success: false, error: error.error || 'Failed to respond to game invite' };
+      }
+
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to respond to game invite:', error);
+      return { success: false, error: 'Network error' };
+    }
+  }
 }
 
 // Singleton instance

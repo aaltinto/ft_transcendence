@@ -415,6 +415,87 @@ function setupMobileResponsiveness() {
   }
 }
 
+// NEW: Add missing function definitions
+function showEmptyState() {
+  const emptyState = document.getElementById('emptyState');
+  const chatHeader = document.getElementById('chatHeader');
+  const messagesArea = document.getElementById('messagesArea');
+  const messageInput = document.getElementById('messageInput');
+
+  if (emptyState) emptyState.classList.remove('hidden');
+  if (chatHeader) chatHeader.classList.add('hidden');
+  if (messagesArea) messagesArea.classList.add('hidden');
+  if (messageInput) messageInput.classList.add('hidden');
+
+  currentChatUser = null;
+}
+
+function showChatArea(user: User) {
+  const emptyState = document.getElementById('emptyState');
+  const chatHeader = document.getElementById('chatHeader');
+  const messagesArea = document.getElementById('messagesArea');
+  const messageInput = document.getElementById('messageInput');
+
+  if (emptyState) emptyState.classList.add('hidden');
+  if (chatHeader) chatHeader.classList.remove('hidden');
+  if (messagesArea) messagesArea.classList.remove('hidden');
+  if (messageInput) messageInput.classList.remove('hidden');
+
+  const recipientName = document.getElementById('recipientName');
+  const recipientAvatar = document.getElementById('recipientAvatar') as HTMLImageElement;
+  const recipientStatus = document.getElementById('recipientStatus');
+  const recipientStatusText = document.getElementById('recipientStatusText');
+
+  if (recipientName) recipientName.textContent = user.username;
+  if (recipientAvatar) {
+    recipientAvatar.src = user.avatar_url || '';
+    recipientAvatar.alt = user.username;
+  }
+  if (recipientStatus) {
+    recipientStatus.className = `absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white dark:border-gray-800 ${user.status === 'online' ? 'bg-green-500' : 'bg-gray-400'}`;
+  }
+  if (recipientStatusText) {
+    const lang = window.languages![window.currentLanguage!];
+    recipientStatusText.textContent = user.status === 'online' ? (lang.online || 'Online') : (lang.offline || 'Offline');
+  }
+
+  // Load and display messages
+  const messages = chatManager.getMessages(user.id);
+  console.log('Messages in cache for user', user.id, ':', messages);
+  
+  if (messages && messages.length > 0) {
+    console.log('Displaying cached messages');
+    displayMessages(messages);
+  } else {
+    console.log('No cached messages, loading from API');
+    // Load from API and display when ready
+    chatManager.loadMessageHistory(user.id).then(() => {
+      const loadedMessages = chatManager.getMessages(user.id);
+      console.log('Loaded messages from API:', loadedMessages);
+      if (loadedMessages && loadedMessages.length > 0) {
+        displayMessages(loadedMessages);
+      }
+    });
+  }
+
+  const btn = document.getElementById('blockUserBtn');
+  if (btn) {
+    const isBlocked = locallyBlockedUserIds.has(user.id);
+    btn.setAttribute('title', isBlocked ? 'Unblock User' : 'Block User');
+  }
+}
+
+function showTypingIndicator(isTyping: boolean) {
+  const typingIndicator = document.getElementById('typingIndicator');
+  if (typingIndicator) {
+    if (isTyping) {
+      typingIndicator.classList.remove('hidden');
+    } else {
+      typingIndicator.classList.add('hidden');
+    }
+  }
+}
+
 function setupChatFunctionality() {
   const sendBtn = document.getElementById('sendBtn');
   const messageTextarea = document.getElementById('messageTextarea') as HTMLTextAreaElement;
@@ -478,75 +559,32 @@ function setupChatEventListeners() {
       showTypingIndicator(isTyping);
     }
   });
-}
 
-function showChatArea(user: User) {
-  const emptyState = document.getElementById('emptyState');
-  const chatHeader = document.getElementById('chatHeader');
-  const messagesArea = document.getElementById('messagesArea');
-  const messageInput = document.getElementById('messageInput');
-
-  if (emptyState) emptyState.classList.add('hidden');
-  if (chatHeader) chatHeader.classList.remove('hidden');
-  if (messagesArea) messagesArea.classList.remove('hidden');
-  if (messageInput) messageInput.classList.remove('hidden');
-
-  const recipientName = document.getElementById('recipientName');
-  const recipientAvatar = document.getElementById('recipientAvatar') as HTMLImageElement;
-  const recipientStatus = document.getElementById('recipientStatus');
-  const recipientStatusText = document.getElementById('recipientStatusText');
-
-  if (recipientName) recipientName.textContent = user.username;
-  if (recipientAvatar) {
-    recipientAvatar.src = user.avatar_url || '';
-    recipientAvatar.alt = user.username;
-  }
-  if (recipientStatus) {
-    recipientStatus.className = `absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white dark:border-gray-800 ${user.status === 'online' ? 'bg-green-500' : 'bg-gray-400'}`;
-  }
-  if (recipientStatusText) {
-    const lang = window.languages![window.currentLanguage!];
-    recipientStatusText.textContent = user.status === 'online' ? (lang.online || 'Online') : (lang.offline || 'Offline');
-  }
-
-  // Load and display messages
-  const messages = chatManager.getMessages(user.id);
-  console.log('Messages in cache for user', user.id, ':', messages);
-  
-  if (messages && messages.length > 0) {
-    console.log('Displaying cached messages');
-    displayMessages(messages);
-  } else {
-    console.log('No cached messages, loading from API');
-    // Load from API and display when ready
-    chatManager.loadMessageHistory(user.id).then(() => {
-      const loadedMessages = chatManager.getMessages(user.id);
-      console.log('Loaded messages from API:', loadedMessages);
-      if (loadedMessages && loadedMessages.length > 0) {
-        displayMessages(loadedMessages);
-      }
-    });
-  }
-
-  const btn = document.getElementById('blockUserBtn');
-  if (btn) {
-    const isBlocked = locallyBlockedUserIds.has(user.id);
-    btn.setAttribute('title', isBlocked ? 'Unblock User' : 'Block User');
+  // NEW: Game invite button event listener
+  const gameInviteBtn = document.getElementById('gameInviteBtn');
+  if (gameInviteBtn) {
+    gameInviteBtn.addEventListener('click', () => sendGameInviteToCurrentUser());
   }
 }
 
-function showEmptyState() {
-  const emptyState = document.getElementById('emptyState');
-  const chatHeader = document.getElementById('chatHeader');
-  const messagesArea = document.getElementById('messagesArea');
-  const messageInput = document.getElementById('messageInput');
+// NEW: Send game invite to current chat user
+async function sendGameInviteToCurrentUser() {
+  if (!currentChatUser) {
+    chatNotifications.showInAppNotification('Önce bir kullanıcı seçin', 'error');
+    return;
+  }
 
-  if (emptyState) emptyState.classList.remove('hidden');
-  if (chatHeader) chatHeader.classList.add('hidden');
-  if (messagesArea) messagesArea.classList.add('hidden');
-  if (messageInput) messageInput.classList.add('hidden');
-
-  currentChatUser = null;
+  try {
+    const result = await chatAPI.sendGameInvite(currentChatUser.id, 'online');
+    if (result.success) {
+      chatNotifications.showInAppNotification('Oyun daveti gönderildi', 'success');
+    } else {
+      chatNotifications.showInAppNotification(result.error || 'Davet gönderilemedi', 'error');
+    }
+  } catch (error) {
+    console.error('Error sending game invite:', error);
+    chatNotifications.showInAppNotification('Bir hata oluştu', 'error');
+  }
 }
 
 function displayMessages(messages: any[]) {
@@ -578,6 +616,35 @@ function displayMessages(messages: any[]) {
     const prevMessage = index > 0 ? messages[index - 1] : null;
     const showTime = !prevMessage || 
       (new Date(message.created_at).getTime() - new Date(prevMessage.created_at).getTime()) > 5 * 60 * 1000; // 5 minutes
+    
+    // NEW: Handle game invite messages
+    if (message.message_type === 'game_invite') {
+      const lang = window.languages![window.currentLanguage!];
+      return `
+        <div class="flex ${isOwn ? 'justify-end' : 'justify-start'} mb-2">
+          <div class="max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${isOwn ? 'bg-purple-500 text-white' : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white'} shadow-sm border-l-4 border-purple-400">
+            <div class="flex items-center space-x-2 mb-2">
+              <span class="text-2xl">🏓</span>
+              <span class="font-semibold">Oyun Daveti</span>
+            </div>
+            <p class="text-sm mb-3">${message.content}</p>
+            ${!isOwn ? `
+              <div class="flex space-x-2">
+                <button onclick="acceptGameInvite('${message.id}')" 
+                        class="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-lg transition-colors">
+                  ${lang.accept || 'Kabul Et'}
+                </button>
+                <button onclick="declineGameInvite('${message.id}')" 
+                        class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-lg transition-colors">
+                  ${lang.reject || 'Reddet'}
+                </button>
+              </div>
+            ` : ''}
+            ${showTime ? `<p class="text-xs mt-2 ${isOwn ? 'text-purple-100' : 'text-gray-500 dark:text-gray-400'}">${messageTime}</p>` : ''}
+          </div>
+        </div>
+      `;
+    }
     
     if (message.message_type === 'file' || message.message_type === 'image' || message.message_type === 'document') {
       return `
@@ -611,17 +678,38 @@ function displayMessages(messages: any[]) {
   }, 100);
 }
 
-
-function showTypingIndicator(isTyping: boolean) {
-  const typingIndicator = document.getElementById('typingIndicator');
-  if (typingIndicator) {
-    if (isTyping) {
-      typingIndicator.classList.remove('hidden');
+// NEW: Game invite response handlers
+(window as any).acceptGameInvite = async (inviteId: string) => {
+  try {
+    const result = await chatAPI.respondToGameInvite(inviteId, true);
+    if (result.success) {
+      chatNotifications.showInAppNotification('Oyun daveti kabul edildi! Oyun sayfasına yönlendiriliyorsunuz...', 'success');
+      // NEW: Navigate to game page with friend mode parameter
+      setTimeout(() => {
+        navigateTo('/game?mode=friend');
+      }, 2000);
     } else {
-      typingIndicator.classList.add('hidden');
+      chatNotifications.showInAppNotification(result.error || 'Davet kabul edilemedi', 'error');
     }
+  } catch (error) {
+    console.error('Error accepting game invite:', error);
+    chatNotifications.showInAppNotification('Bir hata oluştu', 'error');
   }
-}
+};
+
+(window as any).declineGameInvite = async (inviteId: string) => {
+  try {
+    const result = await chatAPI.respondToGameInvite(inviteId, false);
+    if (result.success) {
+      chatNotifications.showInAppNotification('Oyun daveti reddedildi', 'info');
+    } else {
+      chatNotifications.showInAppNotification(result.error || 'Davet reddedilemedi', 'error');
+    }
+  } catch (error) {
+    console.error('Error declining game invite:', error);
+    chatNotifications.showInAppNotification('Bir hata oluştu', 'error');
+  }
+};
 
 // API Functions
 async function loadFriendRequests() {
@@ -839,7 +927,7 @@ async function displayBlockedUsers(blockedUserIds: number[] = []) {
       <div class="flex items-center justify-center py-8">
         <div class="text-center text-gray-400">
           <div class="text-4xl mb-3">❌</div>
-          <p class="text-base">Kullanıcı detayları yüklenemedi</p>
+          <p class="text-base">Kullanıcı detayları yükленемedi</p>
         </div>
       </div>
     `;

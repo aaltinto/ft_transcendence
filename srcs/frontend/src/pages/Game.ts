@@ -2,6 +2,8 @@ import { navigateTo } from "../router";
 import '../styles/Game.css';
 import PongGameClient from "../game/gameClient";
 import tokenClass from "../utils/token";
+import '../utils/gameInviteHandlers.js'; // NEW: Import game invite handlers
+import { chatAPI } from "../utils/chatApi";
 
 declare global {
   interface Window {
@@ -23,11 +25,15 @@ export async function GamePage() {
     }
   }
 
+  // NEW: Check for URL parameters to auto-start specific mode
+  const urlParams = new URLSearchParams(window.location.search);
+  const autoMode = urlParams.get('mode');
+
   // NEW: Clean up any existing game client before creating new one
   if (window.__gameClient) {
     console.log("Cleaning up existing game client...");
     try {
-      window.__gameClient.destroy(); // We'll add this method
+      window.__gameClient.destroy();
     } catch (e) {
       console.warn("Error cleaning up game client:", e);
     }
@@ -59,12 +65,13 @@ export async function GamePage() {
     rule2: "Paddle ile topun hızını kontrol et",
     rule3: "Paddle'ın farklı yerlerine çarpma açısını değiştirir",
     rule4: "Gerçek zamanlı physics engine",
-    // Game mode selection
     gameModeSelection: "🎮 Oyun Modu Seçin",
     localGameMode: "🏠 Yerel Oyun (2 Kişi)",
     localGameDesc: "Aynı bilgisayarda arkadaşınla oyna",
     onlineGameMode: "🌐 Online Oyun",
     onlineGameDesc: "İnternette rastgele rakiple oyna",
+    playWithFriend: "👥 Arkadaşınla Oyna", // NEW
+    playWithFriendDesc: "Online arkadaşlarınla özel oyun", // NEW
     tournamentMode: "🏆 Turnuva Modu", 
     tournamentModeDesc: "4 veya 8 kişilik tek eleme turnuva",
     backToMenu: "Ana Menü",
@@ -79,7 +86,16 @@ export async function GamePage() {
     find8Tournament: "🔍 8'li Turnuva Bul",
     tournamentIdPlaceholder: "Turnuva ID girin",
     joinTournament: "Katıl",
-    participants: "Katılımcılar"
+    participants: "Katılımcılar",
+    // NEW: Friend game modal
+    selectFriendTitle: "Arkadaş Seç",
+    noOnlineFriends: "Online arkadaş yok",
+    noOnlineFriendsDesc: "Şu anda online olan arkadaşınız bulunmuyor",
+    inviteFriend: "Davet Gönder",
+    inviteSent: "Davet Gönderildi",
+    waitingResponse: "Cevap bekleniyor...",
+    cancel: "İptal",
+    close: "Kapat"
   });
 
   Object.assign(window.languages.en, {
@@ -104,6 +120,8 @@ export async function GamePage() {
     localGameDesc: "Play with your friend on same computer",
     onlineGameMode: "🌐 Online Game",
     onlineGameDesc: "Play with random opponent online",
+    playWithFriend: "👥 Play with Friend", // NEW
+    playWithFriendDesc: "Private game with online friends", // NEW
     tournamentMode: "🏆 Tournament Mode",
     tournamentModeDesc: "4 or 8 player single elimination tournament",
     backToMenu: "Main Menu",
@@ -118,7 +136,16 @@ export async function GamePage() {
     find8Tournament: "🔍 Find 8-Player Tournament",
     tournamentIdPlaceholder: "Enter Tournament ID",
     joinTournament: "Join",
-    participants: "Participants"
+    participants: "Participants",
+    // NEW: Friend game modal
+    selectFriendTitle: "Select Friend",
+    noOnlineFriends: "No online friends",
+    noOnlineFriendsDesc: "None of your friends are currently online",
+    inviteFriend: "Send Invite",
+    inviteSent: "Invite Sent",
+    waitingResponse: "Waiting for response...",
+    cancel: "Cancel",
+    close: "Close"
   });
 
   Object.assign(window.languages.ru, {
@@ -143,6 +170,8 @@ export async function GamePage() {
     localGameDesc: "Играйте с другом на одном компьютере",
     onlineGameMode: "🌐 Онлайн игра",
     onlineGameDesc: "Играйте с случайным противником онлайн",
+    playWithFriend: "👥 Играть с другом", // NEW
+    playWithFriendDesc: "Приватная игра с друзьями онлайн", // NEW
     tournamentMode: "🏆 Турнирный режим",
     tournamentModeDesc: "Турнир на выбывание на 4 или 8 игроков",
     backToMenu: "Главное меню",
@@ -157,7 +186,16 @@ export async function GamePage() {
     find8Tournament: "🔍 Найти турнир на 8 игроков",
     tournamentIdPlaceholder: "Введите ID турнира",
     joinTournament: "Присоединиться",
-    participants: "Участники"
+    participants: "Участники",
+    // NEW: Friend game modal
+    selectFriendTitle: "Выберите друга",
+    noOnlineFriends: "Нет друзей онлайн",
+    noOnlineFriendsDesc: "Сейчас никто из ваших друзей не в сети",
+    inviteFriend: "Отправить приглашение",
+    inviteSent: "Приглашение отправлено",
+    waitingResponse: "Ожидание ответа...",
+    cancel: "Отмена",
+    close: "Закрыть"
   });
 
   if (!window.currentLanguage) {
@@ -234,6 +272,43 @@ export async function GamePage() {
           </div>
         </div>
         
+        <!-- Arkadaşlarla Oyna Butonu (Yeni) -->
+        <div class="flex justify-center mb-8">
+          <button id="playWithFriendBtn" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg" data-lang="playWithFriend">
+            👥 Arkadaşınla Oyna
+          </button>
+        </div>
+        
+        <!-- Arkadaş Seçim Modali (Yeni) -->
+        <div id="friendSelectModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+          <div class="modal-overlay absolute inset-0 bg-black opacity-50"></div>
+          <div class="modal-container bg-white rounded-lg shadow-lg z-10 overflow-auto max-h-full">
+            <!-- Modal Başlık -->
+            <div class="modal-header px-6 py-4 border-b">
+              <h2 class="text-2xl font-semibold" data-lang="selectFriendTitle">Arkadaş Seç</h2>
+              <button id="closeModalBtn" class="text-gray-500 hover:text-gray-700">
+                &times;
+              </button>
+            </div>
+            <!-- Modal İçerik -->
+            <div class="modal-content p-6">
+              <p class="text-gray-600 mb-4" data-lang="noOnlineFriendsDesc">Şu anda online olan arkadaşınız bulunmuyor</p>
+              
+              <!-- Arkadaş Listesi -->
+              <div id="friendList" class="space-y-4">
+                <!-- Arkadaşlar buraya yüklenecek -->
+              </div>
+              
+              <!-- Davet Gönder Butonu -->
+              <div class="mt-4">
+                <button id="sendInviteBtn" class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 px-4 py-2 rounded-lg font-semibold text-white transition-all duration-200 transform hover:scale-105 shadow-lg" data-lang="inviteFriend">
+                  Davet Gönder
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
       </div>
     </div>
   `;
@@ -254,6 +329,200 @@ export async function GamePage() {
       }
       navigateTo('/');
     });
+  }
+
+  // Arkadaşlarla Oyna butonuna tıklandığında
+  const playWithFriendBtn = document.getElementById('playWithFriendBtn');
+  if (playWithFriendBtn) {
+    playWithFriendBtn.addEventListener('click', async () => {
+      const modal = document.getElementById('friendSelectModal');
+      if (modal) {
+        // Arkadaş listesini yükle
+        await loadFriendsForGame();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    });
+  }
+
+  // Modali kapatma butonuna tıklandığında
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  if (closeModalBtn) {
+    closeModalBtn.addEventListener('click', () => {
+      const modal = document.getElementById('friendSelectModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+  }
+
+  // Modal dışına tıklandığında kapatma
+  const modal = document.getElementById('friendSelectModal');
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+  }
+
+  // Davet gönder butonuna tıklandığında
+  const sendInviteBtn = document.getElementById('sendInviteBtn');
+  if (sendInviteBtn) {
+    sendInviteBtn.addEventListener('click', async () => {
+      const selectedFriendId = (document.querySelector('input[name="friend"]:checked') as HTMLInputElement)?.value;
+      if (!selectedFriendId) {
+        alert(window.languages?.[window.currentLanguage!]?.selectFriendFirst || "Lütfen bir arkadaş seçin");
+        return;
+      }
+      
+      // Arkadaşa oyun daveti gönder
+      await sendGameInviteToFriend(parseInt(selectedFriendId));
+    });
+  }
+
+  // Arkadaş listesini yükleme fonksiyonu
+  async function loadFriendsForGame() {
+    const friendList = document.getElementById('friendList');
+    const lang = window.languages?.[window.currentLanguage!] || {};
+    
+    if (!friendList) return;
+    
+    try {
+      // DÜZELTME: Chat API'sini doğru şekilde kullan
+      const result = await chatAPI.getFriends();
+      
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to load friends');
+      }
+      
+      const friends = result.data || [];
+      
+      // Sadece online arkadaşları filtrele
+      const onlineFriends = friends.filter((friend: any) => friend.status === 'online');
+      
+      if (onlineFriends.length === 0) {
+        friendList.innerHTML = `
+          <div class="text-center py-8">
+            <div class="text-4xl mb-3">😴</div>
+            <p class="text-gray-600 font-medium">${lang.noOnlineFriends || 'Online arkadaş yok'}</p>
+            <p class="text-sm text-gray-500 mt-1">${lang.noOnlineFriendsDesc || 'Şu anda online olan arkadaşınız bulunmuyor'}</p>
+          </div>
+        `;
+        
+        // Davet butonunu devre dışı bırak
+        const inviteBtn = document.getElementById('sendInviteBtn') as HTMLButtonElement;
+        if (inviteBtn) inviteBtn.disabled = true;
+      } else {
+        friendList.innerHTML = onlineFriends.map((friend: any) => `
+          <div class="flex items-center p-3 border rounded-lg hover:bg-gray-50 transition-colors">
+            <input type="radio" name="friend" value="${friend.id}" id="friend-${friend.id}" class="mr-3">
+            <label for="friend-${friend.id}" class="flex items-center space-x-3 cursor-pointer flex-1">
+              <div class="relative">
+                <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                  ${friend.avatar_url ? 
+                    `<img src="${friend.avatar_url}" class="w-10 h-10 rounded-full object-cover">` : 
+                    friend.username.charAt(0).toUpperCase()
+                  }
+                </div>
+                <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+              </div>
+              <div>
+                <div class="font-medium text-gray-900">${friend.username}</div>
+                <div class="text-sm text-green-500">${lang.online || 'Online'}</div>
+              </div>
+            </label>
+          </div>
+        `).join('');
+        
+        // Davet butonunu etkinleştir
+        const inviteBtn = document.getElementById('sendInviteBtn') as HTMLButtonElement;
+        if (inviteBtn) inviteBtn.disabled = false;
+      }
+    } catch (error) {
+      console.error('Error loading friends:', error);
+      friendList.innerHTML = `
+        <div class="text-center py-8">
+          <div class="text-4xl mb-3">❌</div>
+          <p class="text-gray-600 font-medium">Arkadaş listesi yüklenemedi</p>
+          <p class="text-sm text-gray-500 mt-1">Lütfen daha sonra tekrar deneyin</p>
+        </div>
+      `;
+    }
+  }
+
+  // Arkadaşa oyun daveti gönderme fonksiyonu
+  async function sendGameInviteToFriend(friendId: number) {
+    const lang = window.languages?.[window.currentLanguage!] || {};
+    
+    try {
+      // DÜZELTME: Chat API'sini doğru şekilde kullan
+      const result = await chatAPI.sendGameInvite(friendId, 'online');
+      
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to send game invite');
+      }
+      
+      // Modal'ı kapat
+      const modal = document.getElementById('friendSelectModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      
+      // Başarı mesajı göster
+      showGameNotification(
+        lang.inviteSent || 'Davet Gönderildi',
+        lang.waitingResponse || 'Cevap bekleniyor...',
+        'success'
+      );
+      
+    } catch (error) {
+      console.error('Error sending game invite:', error);
+      showGameNotification(
+        'Hata',
+        'Oyun daveti gönderilemedi',
+        'error'
+      );
+    }
+  }
+
+  // Bildirim gösterme fonksiyonu
+  function showGameNotification(title: string, message: string, type: 'success' | 'error' | 'info' = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-50 max-w-sm w-full bg-white rounded-lg shadow-lg border-l-4 ${
+      type === 'success' ? 'border-green-500' : 
+      type === 'error' ? 'border-red-500' : 'border-blue-500'
+    } p-4`;
+    
+    notification.innerHTML = `
+      <div class="flex">
+        <div class="flex-shrink-0">
+          ${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}
+        </div>
+        <div class="ml-3">
+          <p class="text-sm font-medium text-gray-900">${title}</p>
+          <p class="text-sm text-gray-500 mt-1">${message}</p>
+        </div>
+        <div class="ml-auto pl-3">
+          <button onclick="this.parentElement.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+            <span class="sr-only">Kapat</span>
+            ×
+          </button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // 5 saniye sonra otomatik kaldır
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.remove();
+      }
+    }, 5000);
   }
 
   // Dil güncelleme fonksiyonu
@@ -295,7 +564,20 @@ export async function GamePage() {
       console.error('gameCanvas not found');
     }
     const gameClient = new PongGameClient({ token: window.__authToken });
-    window.__gameClient = gameClient; // NEW: Store global reference
+    window.__gameClient = gameClient;
+
+    // NEW: Auto-start mode based on URL parameter
+    if (autoMode === 'friend') {
+      console.log('Auto-starting friend game mode from URL parameter');
+      // Remove the parameter from URL
+      window.history.replaceState({}, document.title, '/game');
+      // Start online mode directly (friend games use online mode)
+      setTimeout(() => {
+        if (window.__gameClient) {
+          window.__gameClient.startOnlineMode();
+        }
+      }, 1000);
+    }
   } catch (e) {
     console.error('PongGameClient init error:', e);
   }

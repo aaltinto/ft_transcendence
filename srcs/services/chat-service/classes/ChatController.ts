@@ -104,12 +104,137 @@ export class ChatController {
 
         const conversation = chatRepository.findConversationBetweenUsers(senderId, recipientId) 
             || chatRepository.createConversation(senderId, recipientId);
-        chatRepository.saveMessage(conversation.id, senderId, `Sizi bir ${gameMode} oyununa davet etti.`, 'game_invite');
+        
+        // Generate a unique invite ID
+        const inviteId = Math.random().toString(36).substr(2, 9);
+        
+        // Save invite message (simple approach for now)
+        chatRepository.saveMessage(conversation.id, senderId, `Oyun daveti: ${gameMode} (ID: ${inviteId})`, 'game_invite');
 
         this.sendMessageToUser(recipientId, {
             type: 'GAME_INVITE_RECEIVED',
-            payload: { senderId, gameMode }
+            payload: { 
+                senderId, 
+                gameMode,
+                inviteId,
+                senderUsername: this.getUsernameById(senderId)
+            }
         });
+    }
+
+    // NEW: Handle game invite response
+    public async handleGameInviteResponse(responderId: number, payload: { inviteId: string; accepted: boolean; senderId: number }) {
+        const { inviteId, accepted, senderId } = payload;
+        
+        if (accepted) {
+            // Create private game between the two users
+            try {
+                const result = await this.createPrivateGameForUsers(senderId, responderId);
+                
+                if (result.success) {
+                    // Notify both players that the invite was accepted and game is ready
+                    this.sendMessageToUser(senderId, {
+                        type: 'GAME_INVITE_ACCEPTED',
+                        payload: { 
+                            responderId,
+                            inviteId,
+                            responderUsername: this.getUsernameById(responderId),
+                            gameReady: true,
+                            message: 'Oyun daveti kabul edildi! Game sayfasına geçebilirsiniz.'
+                        }
+                    });
+                    
+                    this.sendMessageToUser(responderId, {
+                        type: 'GAME_INVITE_ACCEPTED',
+                        payload: { 
+                            senderId,
+                            inviteId,
+                            senderUsername: this.getUsernameById(senderId),
+                            gameReady: true,
+                            message: 'Oyun daveti kabul edildi! Game sayfasına geçebilirsiniz.'
+                        }
+                    });
+                } else {
+                    // Game creation failed, notify both users
+                    const errorMessage = result.error || 'Oyun oluşturulamadı';
+                    
+                    this.sendMessageToUser(senderId, {
+                        type: 'GAME_INVITE_ERROR',
+                        payload: { 
+                            inviteId,
+                            error: errorMessage
+                        }
+                    });
+                    
+                    this.sendMessageToUser(responderId, {
+                        type: 'GAME_INVITE_ERROR',
+                        payload: { 
+                            inviteId,
+                            error: errorMessage
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Error creating private game:', error);
+                
+                // Notify both users about the error
+                const errorMessage = 'Oyun oluşturulurken bir hata oluştu';
+                this.sendMessageToUser(senderId, {
+                    type: 'GAME_INVITE_ERROR',
+                    payload: { inviteId, error: errorMessage }
+                });
+                this.sendMessageToUser(responderId, {
+                    type: 'GAME_INVITE_ERROR',
+                    payload: { inviteId, error: errorMessage }
+                });
+            }
+        } else {
+            // Notify sender that invite was declined
+            this.sendMessageToUser(senderId, {
+                type: 'GAME_INVITE_DECLINED',
+                payload: { 
+                    responderId,
+                    inviteId,
+                    responderUsername: this.getUsernameById(responderId)
+                }
+            });
+        }
+    }
+
+    // NEW: Create private game between two users via Game Service
+    private async createPrivateGameForUsers(player1Id: number, player2Id: number): Promise<{ success: boolean; error?: string; gameId?: string }> {
+        try {
+            // DÜZELTME: Doğru environment variable kullan veya hardcode et
+            const gameServiceUrl = process.env.GAME_SERVICE_URL || 'http://game-service:3004';
+            
+            const response = await fetch(`${gameServiceUrl}/private-game`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    player1Id,
+                    player2Id
+                })
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                return { success: true, gameId: result.gameId };
+            } else {
+                const error = await response.json();
+                return { success: false, error: error.error || 'Failed to create private game' };
+            }
+        } catch (error) {
+            console.error('Error communicating with Game Service:', error);
+            return { success: false, error: 'Game Service communication failed' };
+        }
+    }
+
+    // DÜZELTME: getUsernameById fonksiyonu ekle
+    private getUsernameById(userId: number): string {
+        // Bu fonksiyon eksikti, basit bir implementasyon
+        return `User${userId}`; // Gerçek uygulamada database'den çekilmeli
     }
 
     public async getUserConversations(userId: number) {

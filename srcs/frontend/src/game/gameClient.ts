@@ -220,30 +220,66 @@ export default class PongGameClient {
     this.showConnectionStatus("Yerel oyun modu başlatıldı! 🏠", "success");
   }
 
-  startOnlineMode() {
-    this.gameMode = "online";
-    this.isMultiplayer = true;
-    this.gameEnded = false;
-    this.myPlayerIdAtMatch = null;
+  // NEW: Public method to start online mode (for external calls)
+  public startOnlineMode() {
+    console.log('Public startOnlineMode called');
+    if (this.gameMode === 'menu') {
+      this.gameMode = "online";
+      this.isMultiplayer = true;
+      this.gameEnded = false;
+      this.myPlayerIdAtMatch = null;
 
-    // Mod seçim ekranını kaldır
-    const modeScreen = document.getElementById("modeSelectionScreen");
-    if (modeScreen) {
-      modeScreen.remove();
+      // Remove mode selection screen if it exists
+      const modeScreen = document.getElementById("modeSelectionScreen");
+      if (modeScreen) {
+        modeScreen.remove();
+      }
+
+      // Show game interface
+      this.showGameInterface();
+      this.addBackToMenuButton();
+
+      // Show online score display, hide local score display
+      this.showOnlineScoreDisplay();
+      this.hideLocalScoreDisplay();
+
+      // Connect WebSocket and start finding game
+      this.connectWebSocket();
+      this.showConnectionStatus("Online arkadaş oyunu başlatılıyor... 🌐", "info");
+      
+      // Auto-find game after connection is established
+      setTimeout(() => {
+        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+          this.findMultiplayerGame();
+        }
+      }, 1500);
     }
-
-    // Game UI'ını göster
-    this.showGameInterface();
-    this.addBackToMenuButton();
-
-    // NEW: Show online score display, hide local score display and title
-    this.showOnlineScoreDisplay();
-    this.hideLocalScoreDisplay();
-
-    // WebSocket bağlantısını başlat
-    this.connectWebSocket();
-    this.showConnectionStatus("Online moda geçiliyor... 🌐", "info");
   }
+
+  // startOnlineMode() {
+  //   this.gameMode = "online";
+  //   this.isMultiplayer = true;
+  //   this.gameEnded = false;
+  //   this.myPlayerIdAtMatch = null;
+
+  //   // Mod seçim ekranını kaldır
+  //   const modeScreen = document.getElementById("modeSelectionScreen");
+  //   if (modeScreen) {
+  //     modeScreen.remove();
+  //   }
+
+  //   // Game UI'ını göster
+  //   this.showGameInterface();
+  //   this.addBackToMenuButton();
+
+  //   // NEW: Show online score display, hide local score display and title
+  //   this.showOnlineScoreDisplay();
+  //   this.hideLocalScoreDisplay();
+
+  //   // WebSocket bağlantısını başlat
+  //   this.connectWebSocket();
+  //   this.showConnectionStatus("Online moda geçiliyor... 🌐", "info");
+  // }
 
   startTournamentMode() {
     this.gameMode = "tournament" as any;
@@ -1793,7 +1829,7 @@ export default class PongGameClient {
       // Diğer modlar için eski konum
       const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
       if (controls && controls.parentElement) {
-        controls.parentElement.insertBefore(backBtn, controls);
+               controls.parentElement.insertBefore(backBtn, controls);
         (backBtn as HTMLElement).style.margin = '0 auto 1rem auto';
         (backBtn as HTMLElement).style.display = 'block';
         (backBtn as HTMLElement).style.textAlign = 'center';

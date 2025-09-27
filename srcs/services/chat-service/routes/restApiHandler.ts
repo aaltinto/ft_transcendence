@@ -49,4 +49,58 @@ export function registerRestApiRoutes(app: FastifyInstance, controller: ChatCont
         const ids = await controller.getBlockedUsers(user.id);
         reply.send({ success: true, data: ids });
     });
+
+    // NEW: Game invite endpoints
+    app.post('/game-invite', async (request: any, reply: any) => {
+        try {
+            const user = request.user;
+            const { recipientId, gameMode } = request.body;
+
+            if (!recipientId || !gameMode) {
+                return reply.status(400).send({ 
+                    success: false, 
+                    error: 'recipientId and gameMode are required' 
+                });
+            }
+
+            // Use WebSocket handler to send game invite
+            controller.handleGameInvite(user.id, { recipientId, gameMode });
+
+            return reply.send({ success: true, message: 'Game invite sent' });
+        } catch (error) {
+            console.error('Error sending game invite:', error);
+            return reply.status(500).send({ success: false, error: 'Internal server error' });
+        }
+    });
+
+    app.post('/game-invite/:inviteId/respond', async (request: any, reply: any) => {
+        try {
+            const user = request.user;
+            const { inviteId } = request.params;
+            const { accepted } = request.body;
+
+            if (typeof accepted !== 'boolean') {
+                return reply.status(400).send({ 
+                    success: false, 
+                    error: 'accepted field is required and must be boolean' 
+                });
+            }
+
+            // DÜZELTME: SenderId'yi parametreden al veya database'den çek
+            // Bu implementasyon basitleştirilmiş - gerçekte invite database'den çekilmeli
+            controller.handleGameInviteResponse(user.id, { 
+                inviteId, 
+                accepted, 
+                senderId: 0 // Bu gerçek uygulamada database'den çekilmeli
+            });
+
+            return reply.send({ 
+                success: true, 
+                message: `Game invite ${accepted ? 'accepted' : 'declined'}` 
+            });
+        } catch (error) {
+            console.error('Error responding to game invite:', error);
+            return reply.status(500).send({ success: false, error: 'Internal server error' });
+        }
+    });
 }

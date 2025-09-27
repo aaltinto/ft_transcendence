@@ -32,15 +32,17 @@ export interface User {
 }
 
 // WebSocket message events
-type ChatEventType = 
-  | 'WELCOME'
+export type ChatEventType = 
+  | 'WELCOME' 
   | 'NEW_PRIVATE_MESSAGE' 
-  | 'NEW_FILE_MESSAGE'
+  | 'NEW_FILE_MESSAGE' 
   | 'TYPING_STARTED' 
   | 'TYPING_STOPPED' 
   | 'ERROR'
-  | 'GAME_INVITE_RECEIVED'
-  | 'NOTIFICATION';
+  | 'GAME_INVITE_RECEIVED'  // NEW: Add game invite events
+  | 'GAME_INVITE_ACCEPTED'  // NEW
+  | 'GAME_INVITE_DECLINED'  // NEW  
+  | 'GAME_INVITE_ERROR';    // NEW
 
 export interface ChatEvent {
   type: ChatEventType;
@@ -69,7 +71,7 @@ export class ChatClient {
     const eventTypes: ChatEventType[] = [
       'WELCOME', 'NEW_PRIVATE_MESSAGE', 'NEW_FILE_MESSAGE', 
       'TYPING_STARTED', 'TYPING_STOPPED', 'ERROR', 
-      'GAME_INVITE_RECEIVED', 'NOTIFICATION'
+      'GAME_INVITE_RECEIVED'
     ];
     
     eventTypes.forEach(type => {
