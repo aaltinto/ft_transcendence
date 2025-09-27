@@ -146,10 +146,20 @@ export class ChatController {
 
     private sendMessageToUser(userId: number, message: { type: string, payload: any }) {
         const connections = this.connectionManager.getUserConnections(userId);
+        console.log(`📤 Attempting to send message to user ${userId}. Connections found: ${connections?.size || 0}`);
+        
         if (connections && connections.size > 0) {
             const outgoingMessage = JSON.stringify(message);
-            connections.forEach(connection => connection.send(outgoingMessage));
-            console.log(`Message of type ${message.type} sent to user ${userId}.`);
+            connections.forEach(connection => {
+                try {
+                    connection.send(outgoingMessage);
+                    console.log(`✅ Message of type ${message.type} sent to user ${userId} successfully.`);
+                } catch (error) {
+                    console.error(`❌ Failed to send message to user ${userId}:`, error);
+                }
+            });
+        } else {
+            console.log(`❌ No active connections found for user ${userId}. Message not delivered.`);
         }
     }
 }

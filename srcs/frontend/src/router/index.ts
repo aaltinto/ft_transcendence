@@ -13,7 +13,22 @@ import fetchWithAuth from "../utils/fetch";
 import { Navbar, getNavbar } from '../components/Navbar';
 
 let isAuthenticated = false;
-export const host = `192.168.10.3`;
+
+export function getHost(): string {
+  return window.location.hostname;
+}
+
+export function getApiBaseUrl(): string {
+  const protocol = window.location.protocol;
+  const hostname = window.location.hostname;
+  const port = window.location.port;
+  
+  if (port === '8080' || port === '8443') {
+    return `${protocol}//${window.location.host}`;
+  }
+  
+  return `${protocol}//${hostname}:3000`;
+}
 
 const routes = [
   { path: "/", component: DashboardPage, requiresAuth: true },

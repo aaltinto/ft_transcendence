@@ -194,7 +194,7 @@ export async function ProfilePage(
   });
 
   if (!window.currentLanguage) {
-    window.currentLanguage = "tr";
+    window.currentLanguage = localStorage.getItem('language') || "tr";
   }
   let friend_status = "none";
   const response = await fetchWithAuth(`/user/profile?username=${username}`, {

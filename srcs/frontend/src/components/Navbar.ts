@@ -136,7 +136,7 @@ export function Navbar() {
   }
 
   if (!window.currentLanguage) {
-    window.currentLanguage = "tr";
+    window.currentLanguage = localStorage.getItem('language') || "tr";
   }
 
   const homeLogoBtn = qs("#homeLogoBtn");
@@ -291,6 +291,7 @@ export function Navbar() {
   }
   window.changeLanguage = (code: string) => {
     window.currentLanguage = code;
+    localStorage.setItem('language', code);
     updateLanguageDisplay();
     
     // Call page-specific language updates for dynamic content
