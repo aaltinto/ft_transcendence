@@ -42,7 +42,6 @@ const heartBeat = async () => {
         Token.removeToken();
         isAuthenticated = false;
       }
-      throw new Error(data.error);
     }
   } catch (err) {
     console.error("failed to ping backend:", err);
@@ -53,6 +52,7 @@ const Token = new token();
 const navbar = document.querySelector<HTMLDivElement>("#navbar")!;
 
 export function navigateTo(path: string) {
+  console.log("NavigateTo called", path);
   if (window.location.pathname === path) {
     return;
   }

@@ -10,10 +10,12 @@ export default async function fetchWithAuth(
   init?: RequestInit,
   timeoutMs: number = 10000,
 ): Promise<Response> {
+  console.log("FetchWithAuth called");
   let accessToken = Token.getToken();
   if (!accessToken) {
     const refreshResult = await Token.refreshToken();
     if (!refreshResult.success) {
+      console.log(refreshResult.error);
       Token.removeToken();
       navigateTo("/login");
       throw new Error("Session expired. Please log in again.");

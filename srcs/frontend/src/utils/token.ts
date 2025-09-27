@@ -11,7 +11,6 @@ export default class token {
     // If refresh token returns false user should force to logout 
     async refreshToken() {
         const response = await fetch(`/auth/refresh`);
-        if (response.ok) {
             try {
                 const responseText = await response.text();
                 const data = JSON.parse(responseText) as {success: boolean, accessToken?: string, user?: {username: string, id: string}, error?: string} ;
@@ -27,8 +26,6 @@ export default class token {
             } catch (err) {
                 return {success: false, user: null, error: `Invalid response ${err}`};
             }
-        }
-        return {success: false, user: null, error: "Server error"};
     }
 
     getToken() {

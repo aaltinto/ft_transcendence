@@ -7,7 +7,7 @@ export function Verify2FAPage() {
   // Login sayfasından buraya yönlendirilirken sakladığımız kullanıcı adını alıyoruz
   const email = localStorage.getItem('emailFor2FA');
   if (!email) {
-    // Eğer bir şekilde kullanıcı adı olmadan bu sayfaya gelinirse, login'e geri yolla
+    console.log("Local storage returned empty");
     navigateTo('/login');
     return;
   }
