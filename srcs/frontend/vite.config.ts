@@ -1,7 +1,10 @@
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
+import dotenv from 'dotenv'
 
-const host = `192.168.10.3`
+dotenv.config({ path: '../../.env' });
+
+const host = process.env.HOST;
 
 export default defineConfig({
   plugins: [

@@ -1,4 +1,5 @@
 import tokenClass from './token.js';
+import { host } from '../router/index.js';
 
 // Chat message types
 export interface ChatMessage {
@@ -103,7 +104,7 @@ export class ChatClient {
       console.log('🔍 Token for WebSocket (first 100 chars):', token.substring(0, 100));
       console.log('🔍 Token parts:', token.split('.').length);
       
-      const wsUrl = `ws://localhost:3000/chat-ws/?token=${encodeURIComponent(token)}`;
+      const wsUrl = `ws://${host}:3000/chat-ws/?token=${encodeURIComponent(token)}`;
       console.log('🔌 WebSocket URL:', wsUrl);
       
       this.ws = new WebSocket(wsUrl);

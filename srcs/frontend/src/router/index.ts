@@ -13,6 +13,7 @@ import fetchWithAuth from "../utils/fetch";
 import { Navbar, getNavbar } from '../components/Navbar';
 
 let isAuthenticated = false;
+export const host = `192.168.10.3`;
 
 const routes = [
   { path: "/", component: DashboardPage, requiresAuth: true },

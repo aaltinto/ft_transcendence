@@ -11,9 +11,10 @@ TO-DO:
         - type-check for every coming body!
 
     AUTH-SERVICE
-        - logout fonksiyonu yok
+
 
     STATIC-SERVICE
 
 YAPILDI:
+    - logout fonksiyonu yok
         

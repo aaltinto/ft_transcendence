@@ -93,7 +93,7 @@ function oauth2Google(
 
       let user = existingUser.user as userInfo;
       if (!user) {
-        const userRes = await auth.checkUserExist_email(
+        const userRes = auth.checkUserExist_email(
           opts.db,
           userInfo.email
         );
@@ -114,7 +114,7 @@ function oauth2Google(
         path: "/auth/refresh",
       });
 
-      const redirect_uri = `/`
+      const redirect_uri = `https://localhost:8443/`;
 
       return reply.redirect(redirect_uri);
     }

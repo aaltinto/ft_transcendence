@@ -483,7 +483,17 @@ export async function ProfilePage(
     recentMatchesList.innerHTML = "";
   }
   if (recentMatches.count === 0 && !append) {
-    recentMatchesList.innerHTML = `<span data-lang="noRecentMatch">No recent match</span>`;
+    recentMatchesList.innerHTML = `
+    <div class="flex flex-col items-center justify-center py-12 bg-white/5 rounded-xl shadow-inner">
+      <h4 class="text-xl font-semibold text-white mb-2">Hiç Son Maç Yok</h4>
+      <p class="text-gray-300 mb-3 text-center max-w-xs">
+        Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
+      </p>
+      <div class="flex items-center space-x-2 text-purple-300">
+        <span class="text-lg">💡</span>
+        <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
+      </div>
+    </div>`;
     return;
   }
   recentMatchesList.innerHTML += recentMatches.matches.map(
