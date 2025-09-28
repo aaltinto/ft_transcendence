@@ -24,12 +24,9 @@ export class jwtActions {
     return createHash("sha256").update(token).digest("hex");
   }
 
-  deleteJwtFamily(db: Database.Database, userId: number) {
+  deleteJwtFamily(db: Database.Database, userId: string) {
     try {
-      const result = db.prepare("DELETE from jwt_families WHERE user_id = ?").run(userId);
-      if (result.changes == 0) {
-        return false;
-      }
+      db.prepare("DELETE from jwt_families WHERE user_id = ?").run(userId);
       return true;
     } catch (err) {
       console.log("error while try delete jwt family:");
@@ -38,7 +35,7 @@ export class jwtActions {
     }
   }
 
-  createJwtFamily(db: Database.Database, userId: number) {
+  createJwtFamily(db: Database.Database, userId: string) {
     try {
       const family_id = `${userId}-${randomUUID()}-${Date.now()}`;
       const results = db
@@ -49,6 +46,7 @@ export class jwtActions {
       if (results.changes === 0) {
         return null;
       }
+      console.log("Jwt family created", family_id);
       return family_id;
     } catch (err) {
       console.log("error while try create jwt family:");
@@ -120,7 +118,7 @@ export class jwtActions {
     }
   }
 
-  getFamilyById(db: Database.Database, id: number) {
+  getFamilyById(db: Database.Database, id: string) {
     try {
       const family = db
         .prepare("SELECT * FROM jwt_families WHERE user_id = ?")

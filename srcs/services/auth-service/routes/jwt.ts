@@ -59,7 +59,7 @@ function jwtAccess(
         }
         const jwtFamily = opts.jwt.jwtActions.getFamilyById(
           opts.db,
-          userData.id
+          userData.user_id
         );
         if (!jwtFamily) {
           console.log("can't get jwt family");
@@ -125,7 +125,7 @@ function jwtAccess(
           accessToken: newAccessToken.token,
           user: {
             id: userData.id,
-            username: userData.username,
+            user_id: userData.user_id,
             role: userData.role,
           },
         });

@@ -59,19 +59,16 @@ async function twoFactorAuth(
         return reply.status(400).send({ error: "Code and email required" });
       }
 
+      console.log(Sanitizedemail, cleanCode);
+
       const userExist = auth.checkUserExist_email(
         opts.db,
         Sanitizedemail
       );
-      if (!userExist.success) {
+      if (!userExist.success || !userExist.user) {
         return reply
           .status(400)
           .send({ success: false, error: userExist.error });
-      }
-      if (!userExist.user) {
-        return reply
-          .status(400)
-          .send({ success: false, error: "User not found" });
       }
 
       const user = userExist.user;
@@ -119,7 +116,7 @@ async function twoFactorAuth(
         accessToken: tokens.access!,
         user: {
           id: user.id,
-          username: user.username,
+          user_id: user.user_id,
           role: user.role,
         },
       });

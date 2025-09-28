@@ -1,7 +1,7 @@
 
 export default class user {
-  setUsername(username: string) {
-    sessionStorage.setItem("username", username);
+  setUserId(user_id: string) {
+    sessionStorage.setItem("user_id", user_id);
   }
   setId(id: string) {
     sessionStorage.setItem("id", id);
@@ -9,7 +9,7 @@ export default class user {
   getId() {
     return sessionStorage.getItem("id");
   }
-  getUsername() {
-    return sessionStorage.getItem("username");
+  getUserId() {
+    return sessionStorage.getItem("user_id");
   }
 }

@@ -35,7 +35,7 @@ async function initDB() {
       current_jti TEXT,
       absolute_exp TIMESTAMP NOT NULL,
       status TEXT NOT NULL DEFAULT 'active',
-      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
     )
   `);
     db.exec(`

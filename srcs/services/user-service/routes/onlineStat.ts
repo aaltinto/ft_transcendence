@@ -6,7 +6,7 @@ import { heartbeatActions } from "../classes/heartbeat.js";
 
 export interface tokenPayload {
   id: number;
-  username: string;
+  user_id: string;
   role: string;
 }
 
@@ -17,14 +17,14 @@ function heartbeat(fastify: FastifyInstance, db: Database.Database) {
     try {
       const userData = JSON.parse(userDataHeader as string) as tokenPayload;
       console.log(userData);
-      const success = actions.updateLastSeen(db, userData.username);
+      const success = actions.updateLastSeen(db, userData.user_id);
       if (!success) {
         return reply.status(500).send({
           success: false,
           error: "Can't update users last seen",
         });
       }
-      actions.changeStatus(db, userData.username);
+      actions.changeStatus(db, userData.user_id);
       reply.status(200).send({
         success: true,
       });

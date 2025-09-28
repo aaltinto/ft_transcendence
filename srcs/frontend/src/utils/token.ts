@@ -13,10 +13,10 @@ export default class token {
         const response = await fetch(`/auth/refresh`);
             try {
                 const responseText = await response.text();
-                const data = JSON.parse(responseText) as {success: boolean, accessToken?: string, user?: {username: string, id: string}, error?: string} ;
+                const data = JSON.parse(responseText) as {success: boolean, accessToken?: string, user?: {user_id: string, id: string}, error?: string} ;
                 if (data.success && data.accessToken && data.user) {
                     const token = data.accessToken as string;
-                    sessionStorage.setItem("username", data.user.username);
+                    sessionStorage.setItem("user_id", data.user.user_id);
                     sessionStorage.setItem("id", data.user.id);
                     this.setToken(token);
                     return { success: true, user: data.user, error: null};

@@ -181,7 +181,7 @@ export function Verify2FAPage() {
         Token.setToken(data.accessToken); // accessToken'ı kalıcı olarak sakla
         localStorage.removeItem('emailFor2FA'); // Geçici kullanıcı adını temizle
         console.log("email: ", data.user.email);
-        User.setUsername(data.user.username);
+        User.setUserId(data.user.user_id);
         User.setId(data.user.id);
         document.body.className = ''; // Stil class'ını temizle
         navigateTo('/'); // Ana sayfaya yönlendir

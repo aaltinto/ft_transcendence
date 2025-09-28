@@ -69,7 +69,7 @@ export default async function fetchWithAuth(
       throw new Error("Session expired. Please log in again.");
     }
     if (refreshResult.user) {
-      User.setUsername(refreshResult.user.username);
+      User.setUserId(refreshResult.user.user_id);
       User.setId(refreshResult.user.id);
     }
     accessToken = Token.getToken();

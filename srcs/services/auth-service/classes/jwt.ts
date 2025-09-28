@@ -5,7 +5,7 @@ import { jwtActions } from "./jwtActions.js";
 
 export interface tokenPayload {
   id: number;
-  username: string;
+  user_id: string;
   role: string;
   jti: string;
 }
@@ -80,7 +80,7 @@ export class JWT {
     }
     const payload: any = {
       id: user.id,
-      username: user.username,
+      user_id: user.user_id,
       role: user.role,
     };
 
