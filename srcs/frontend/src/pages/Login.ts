@@ -239,7 +239,7 @@ export function LoginPage() {
     }
 
     if (data.accessToken) {
-      User.setUsername(data.user.username);
+      User.setUserId(data.user.user_id);
       User.setId(data.user.id);
       Token.setToken(data.accessToken);
       document.body.className = '';

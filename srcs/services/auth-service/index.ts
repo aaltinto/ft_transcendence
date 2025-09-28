@@ -14,10 +14,10 @@ dotenv.config();
 
 const app = Fastify();
 
-consumeQueue("user_delete", (msg: { username: string }) => {
-  db.prepare("DELETE FROM users WHERE username = ?").run(msg.username);
+consumeQueue("user_delete", (msg: { user_id: string }) => {
+  db.prepare("DELETE FROM users WHERE user_id = ?").run(msg.user_id);
 
-  console.log(`User account deleted: ${msg.username}`);
+  console.log(`User account deleted: ${msg.user_id}`);
 });
 
 let jwtClass = new JWT();

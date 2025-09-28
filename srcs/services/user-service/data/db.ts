@@ -73,7 +73,7 @@ function initDB() {
     END;
   `);
 
-  const adminExists = db.prepare('SELECT 1 FROM users WHERE username = ?').get('admin');
+  const adminExists = db.prepare('SELECT 1 FROM users WHERE user_id = ?').get('admin_123');
   if (!adminExists) {
     db.prepare(`
       INSERT INTO users (username, user_id)

@@ -15,9 +15,9 @@ const uploadRoute: FastifyPluginAsync = async (fastify) => {
     const userdata = request.headers['x-user-data'] as string;
     const user = JSON.parse(userdata);
 
-    const { username } = request.query as { username: string };
-    console.log('username: ', username);
-    if (user.username != username && user.role != 'admin') {
+    const { user_id } = request.query as { user_id: string };
+    console.log('username: ', user_id);
+    if (user.user_id != user_id && user.role != 'admin') {
       return reply.status(403).send({ error: 'Forbidden' });
     }
     
@@ -41,7 +41,7 @@ const uploadRoute: FastifyPluginAsync = async (fastify) => {
     console.log('file saved successfully');
 
     const fileUrl = `/uploads/${filename}`;
-    await publishQueue("update-link", { url: fileUrl, username });
+    await publishQueue("update-link", { url: fileUrl, user_id });
 
     console.log("Img url", fileUrl);
     return reply.status(200).send({ url: fileUrl });

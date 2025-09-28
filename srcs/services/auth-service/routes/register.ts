@@ -134,6 +134,7 @@ async function authPlugin(
           }
 
           if (dbUser.role == "admin") {
+            console.log("Admin login");
             const result = auth.login(opts.db, opts.jwt, dbUser as userInfo);
             if (!result.success || !result.access || !result.refresh) {
               reply.status(400).send({ error: `Error ${result.error}` });
@@ -151,7 +152,7 @@ async function authPlugin(
               accessToken: result.access!,
               user: {
                 id: dbUser.id,
-                username: dbUser.username,
+                user_id: dbUser.user_id,
                 role: dbUser.role,
               },
             });
@@ -167,7 +168,7 @@ async function authPlugin(
           }
           reply.status(200).send({
             message: "Verification message send",
-            data: { user: dbUser.username, mail: dbUser.email },
+            data: { mail: dbUser.email },
           });
         }
       } catch (err) {
@@ -186,7 +187,7 @@ async function authPlugin(
         return reply.status(400).send({ error: "Missing user data" });
       }
       const userData = JSON.parse(userDataHeader) as tokenPayload;
-      const result = auth.logout(opts.db, opts.jwt, userData.id);
+      const result = auth.logout(opts.db, opts.jwt, userData.user_id);
       if (!result) {
         return reply.status(500).send({ error: "JWT family couldn't deleted" });
       }

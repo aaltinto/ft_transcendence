@@ -37,6 +37,7 @@ declare global {
     id: number;
     avatar_url: string;
     username: string;
+    user_id: string;
     display_name: string;
     status: string;
     matches_played: number;
@@ -66,13 +67,15 @@ const User = new user();
 const Token = new token();
 const friends = new friendsActions();
 export async function ProfilePage(
-  username: string | null = User.getUsername()
+  username: string | null = User.getUserId()
 ) {
   const app = document.querySelector<HTMLDivElement>("#app")!;
 
   if (!username) {
-    username = User.getUsername();
+    username = User.getUserId();
   }
+
+  console.log("User Id:", username);
 
   // Profile sayfası için dil desteği
   if (!window.languages) {
@@ -103,7 +106,6 @@ export async function ProfilePage(
     editProfileTitle: "Profili Düzenle",
     username: "Kullanıcı Adı",
     password: "Şifre",
-    newPasswordPlaceholder: "Yeni şifre girin",
     save: "Kaydet",
     deleteAccount: "Hesabı Sil",
     cancel: "İptal",
@@ -139,7 +141,6 @@ export async function ProfilePage(
     editProfileTitle: "Edit Profile",
     username: "Username",
     password: "Password",
-    newPasswordPlaceholder: "Enter new password",
     save: "Save",
     deleteAccount: "Delete Account",
     cancel: "Cancel",
@@ -175,7 +176,6 @@ export async function ProfilePage(
     editProfileTitle: "Редактировать профиль",
     username: "Имя пользователя",
     password: "Пароль",
-    newPasswordPlaceholder: "Введите новый пароль",
     save: "Сохранить",
     deleteAccount: "Удалить аккаунт",
     cancel: "Отмена",
@@ -235,7 +235,7 @@ export async function ProfilePage(
     month: "long",
     day: "numeric",
   });
-  if (User.getUsername() != userProfile.username) {
+  if (User.getUserId() != userProfile.user_id) {
     const userId = User.getId();
     if (userId) {
       friend_status = await friends.getFriendshipStatus(
@@ -286,14 +286,13 @@ export async function ProfilePage(
   }</span></span>
                 </div>
                 <div class="mt-3 text-gray-300">
-                  <p class="text-sm">${userProfile.id}</p>
                   <p class="text-sm"><span data-lang="joinDate">Katılım</span>: ${formattedCreatedDate}</p>
                 </div>
                 
                 <!-- Buton Alanı -->
                 <div class="mt-4 space-y-2">
                   ${
-                    User.getUsername() === userProfile.username
+                    User.getUserId() === userProfile.user_id
                       ? `
                     <button id="editProfileBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30" data-lang="editProfile">
                       ✏️ Düzenle
@@ -575,8 +574,8 @@ export async function ProfilePage(
             <input id="editUsername" type="text" value="${userProfile.username}" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
           </div>
           <div>
-            <label class="block text-gray-300 text-sm mb-2" data-lang="password">Şifre</label>
-            <input id="editPassword" type="password" data-lang-placeholder="newPasswordPlaceholder" placeholder="Yeni şifre girin" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
+            <label class="block text-gray-300 text-sm mb-2" >Display name</label>
+            <input id="editDisplayName" type="name" value="${userProfile.display_name}" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
           </div>
           <div id="editMessage" class="text-center text-sm text-red-400 my-3" ></div>
           <div class="flex space-x-3 pt-4">
@@ -595,8 +594,26 @@ export async function ProfilePage(
 
     const message = qs("#editMessage") as HTMLElement;
 
-    qs("#saveProfileBtn")?.addEventListener("click", () => {
-      window.saveProfile && window.saveProfile();
+    qs("#saveProfileBtn")?.addEventListener("click", async () => {
+      try {
+        const usernameValue = (qs('#editUsername') as HTMLInputElement).value;
+        const displayNameValue = (qs('#editDisplayName') as HTMLInputElement).value;
+        if (!usernameValue || !displayNameValue) {
+          message.innerHTML = '⚠️ Please enter both a username and a display name to update your profile. You can keep the old ones';
+          return;
+        }
+        const response = await fetchWithAuth('/user/profile/edit', {
+          method: "PATCH",
+          body: JSON.stringify({username: usernameValue, display_name: displayNameValue}),
+        });
+        const data = await response.json();
+        if (!data) {
+          message.innerHTML = 'Empty answer from server';
+        }
+        message.innerHTML = data.message;
+      } catch (err) {
+        message.innerHTML = 'Error. Please try again later';
+      }
     });
 
     qs("#deleteAccountBtn")?.addEventListener("click", () => {
@@ -931,7 +948,7 @@ export async function ProfilePage(
   // Change avatar
   window.changeProfileAvatar = async () => {
     console.log("Clicked");
-    if (User.getUsername() != userProfile.username) {
+    if (User.getUserId() != userProfile.user_id) {
       console.log("Different names than profile");
       return;
     }
@@ -952,7 +969,7 @@ export async function ProfilePage(
 
           // Upload the file to your backend
           const response = await fetchWithAuth(
-            `/image?username=${User.getUsername()}`,
+            `/image?user_id=${userProfile.user_id}`,
             {
               method: "POST",
               body: formData,
@@ -970,24 +987,11 @@ export async function ProfilePage(
             if (avatarImg && result.url) {
               avatarImg.src = `${result.url}`;
             }
-
-            if (window.showNotification) {
-              window.showNotification(
-                "✅",
-                "Profil fotoğrafı başarıyla güncellendi!"
-              );
-            }
           } else {
             throw new Error("Upload failed");
           }
         } catch (error) {
           console.error("Error uploading avatar:", error);
-          if (window.showNotification) {
-            window.showNotification(
-              "❌",
-              "Profil fotoğrafı yüklenirken hata oluştu!"
-            );
-          }
         }
       }
     });

@@ -7,6 +7,7 @@ import { randomUUID } from "crypto";
 
 export interface dbProfile {
   id: number;
+  user_id: string;
   username: string;
   email: string;
   password: string;
@@ -18,7 +19,7 @@ export interface dbProfile {
 }
 
 export interface userInfo {
-  username: string;
+  user_id: string;
   id: number;
   role: string;
 }
@@ -264,13 +265,15 @@ export class authService {
 
   login(db: db.Database, jwt: JWT, user: userInfo) {
     let family_id;
-    const token_family = jwt.jwtActions.getFamilyById(db, user.id);
+    const token_family = jwt.jwtActions.getFamilyById(db, user.user_id);
     if (!token_family) {
       return { success: false, error: "Cant get token family" };
     }
     if (!token_family.success) {
-      family_id = jwt.jwtActions.createJwtFamily(db, user.id);
+      console.log("Creating jwt family");
+      family_id = jwt.jwtActions.createJwtFamily(db, user.user_id);
       if (!family_id) {
+        console.log("Can't create jwt family");
         return {
           success: false,
           error: "Can't create jwt family, Can't login",
@@ -278,6 +281,7 @@ export class authService {
       }
     } else if (token_family.family?.family_id) {
       family_id = token_family.family.family_id;
+      console.log("Family id:", family_id);
     } else {
       return { success: false, error: "Can't create jwt family, Can't login" };
     }
@@ -301,7 +305,7 @@ export class authService {
     };
   }
 
-  logout(db: db.Database, jwt: JWT, userId: number) {
+  logout(db: db.Database, jwt: JWT, userId: string) {
     const result = jwt.jwtActions.deleteJwtFamily(db, userId);
     return result;
   }
