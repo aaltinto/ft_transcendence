@@ -132,6 +132,7 @@ export default class PongGameClient {
     }
     this.hideGameControls();
     this.hideScoreDisplay();
+    this.hideMobileControls(); // NEW: Hide mobile controls in menu
 
     // Mod seçim ekranını oluştur
     this.createModeSelectionScreen();
@@ -216,8 +217,41 @@ export default class PongGameClient {
     // NEW: Show local score display, hide online score display and title
     this.showLocalScoreDisplay();
     this.hideOnlineScoreDisplay();
+    this.showMobileControls(); // NEW: Show mobile controls for local mode
 
     this.showConnectionStatus("Yerel oyun modu başlatıldı! 🏠", "success");
+  }
+
+  // Added: Initialize local game state for local mode
+  private initializeLocalGame() {
+    this.gameState = {
+      players: [
+        {
+          id: "player1",
+          username: "Oyuncu 1",
+          paddle: { x: 30, y: 160, width: 16, height: 80, speed: 8 },
+          score: 0,
+        },
+        {
+          id: "player2",
+          username: "Oyuncu 2",
+          paddle: { x: 754, y: 160, width: 16, height: 80, speed: 8 },
+          score: 0,
+        },
+      ],
+      ball: {
+        x: 400,
+        y: 200,
+        velocityX: Math.random() > 0.5 ? 5 : -5,
+        velocityY: (Math.random() - 0.5) * 6,
+        radius: 12,
+        speed: 7,
+      },
+      isRunning: false,
+    };
+    this.ballTrail = [];
+    this.render();
+    this.updateScore();
   }
 
   // NEW: Public method to start online mode (for external calls)
@@ -242,13 +276,14 @@ export default class PongGameClient {
       // Show online score display, hide local score display
       this.showOnlineScoreDisplay();
       this.hideLocalScoreDisplay();
+      this.showMobileControls(); // NEW: Show mobile controls for online mode
 
       // Connect WebSocket and show status
       this.connectWebSocket();
       this.showConnectionStatus("Online arkadaş oyunu başlatılıyor... 🌐", "info");
 
       // KALDIRILDI: Otomatik oyun arama (auto-find game) burada başlatılmayacak
-      // Kullanıcı "Rakip Ara" butonuna basınca findMultiplayerGame çağrılacak
+      // Kullanıcı "Rakip Ara" butonuna basinca findMultiplayerGame çağrılacak
       // setTimeout(() => {
       //   if (this.ws && this.ws.readyState === WebSocket.OPEN) {…}
       // }, 1500);
@@ -299,6 +334,7 @@ export default class PongGameClient {
     // NEW: Show online score display for tournament mode too
     this.showOnlineScoreDisplay();
     this.hideLocalScoreDisplay();
+    this.showMobileControls(); // NEW: Show mobile controls for tournament mode
 
     // Ensure WS connection ready
     this.connectWebSocket();
@@ -1061,88 +1097,144 @@ export default class PongGameClient {
         this.sendWebSocketMessage('player_input', { input: { key: e.key, pressed: false } });
       }
     });
+
+    // Mobile control buttons
+    this.initializeMobileControls();
   }
 
-  findMultiplayerGame() {
-    // Disable button temporarily
-    const findBtn = document.querySelector('button') as HTMLButtonElement; // Adjust selector as needed
-    const lang = window.languages?.[window.currentLanguage!] || {};
-    const findOpponentText = lang.findOpponent || 'Rakip Ara';
-    if (findBtn && findBtn.textContent?.includes(findOpponentText.replace('🔍 ', ''))) {
-      findBtn.disabled = true;
-      findBtn.textContent = 'Aranıyor...';
-      setTimeout(() => {
-        findBtn.disabled = false;
-        findBtn.textContent = lang.findOpponent || '🔍 Rakip Ara';
-      }, 3000);
-    }
-    
-    console.log("Finding multiplayer game...");
-    
-    // Don't disable the button permanently, just show status
-    if (this.gameId && this.isMultiplayer) {
-      // If we're already in an active game, show warning but don't block
-      this.showConnectionStatus("Mevcut oyun varken yeni oyun aranamaz ⚠️", "warning");
-      return;
+  private initializeMobileControls() {
+    // Mobile control buttons for touch devices
+    const mobileUpLeft = document.getElementById('mobileUpLeft') as HTMLButtonElement | null;
+    const mobileDownLeft = document.getElementById('mobileDownLeft') as HTMLButtonElement | null;
+    const mobileUpRight = document.getElementById('mobileUpRight') as HTMLButtonElement | null;
+    const mobileDownRight = document.getElementById('mobileDownRight') as HTMLButtonElement | null;
+
+    if (mobileUpLeft) {
+      // Touch events
+      mobileUpLeft.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = true;
+        this.handleMobileInput('w', true);
+      });
+      mobileUpLeft.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = false;
+        this.handleMobileInput('w', false);
+      });
+      // Mouse events for testing
+      mobileUpLeft.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = true;
+        this.handleMobileInput('w', true);
+      });
+      mobileUpLeft.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = false;
+        this.handleMobileInput('w', false);
+      });
+      mobileUpLeft.addEventListener('mouseleave', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = false;
+        this.handleMobileInput('w', false);
+      });
     }
 
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.sendWebSocketMessage("find_game");
-      this.showConnectionStatus("Online oyun aranıyor... 🔍", "info");
-      this.waitingForOpponent = true; // NEW: Set waiting flag
-      this.render(); // NEW: Immediately render the waiting message
-    } else {
-      console.error(
-        "WebSocket not connected. ReadyState:",
-        this.ws?.readyState
-      );
-      this.showConnectionStatus(
-        "WebSocket bağlantısı yok! Yeniden bağlanıyor... ❌",
-        "error"
-      );
-      this.connectWebSocket();
+    if (mobileDownLeft) {
+      mobileDownLeft.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = true;
+        this.handleMobileInput('s', true);
+      });
+      mobileDownLeft.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = false;
+        this.handleMobileInput('s', false);
+      });
+      // Mouse events for testing
+      mobileDownLeft.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = true;
+        this.handleMobileInput('s', true);
+      });
+      mobileDownLeft.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = false;
+        this.handleMobileInput('s', false);
+      });
+      mobileDownLeft.addEventListener('mouseleave', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = false;
+        this.handleMobileInput('s', false);
+      });
+    }
+
+    if (mobileUpRight) {
+      mobileUpRight.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = true;
+        this.handleMobileInput('arrowup', true);
+      });
+      mobileUpRight.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = false;
+        this.handleMobileInput('arrowup', false);
+      });
+      // Mouse events for testing
+      mobileUpRight.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = true;
+        this.handleMobileInput('arrowup', true);
+      });
+      mobileUpRight.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = false;
+        this.handleMobileInput('arrowup', false);
+      });
+      mobileUpRight.addEventListener('mouseleave', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = false;
+        this.handleMobileInput('arrowup', false);
+      });
+    }
+
+    if (mobileDownRight) {
+      mobileDownRight.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = true;
+        this.handleMobileInput('arrowdown', true);
+      });
+      mobileDownRight.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = false;
+        this.handleMobileInput('arrowdown', false);
+      });
+      // Mouse events for testing
+      mobileDownRight.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = true;
+        this.handleMobileInput('arrowdown', true);
+      });
+      mobileDownRight.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = false;
+        this.handleMobileInput('arrowdown', false);
+      });
+      mobileDownRight.addEventListener('mouseleave', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = false;
+        this.handleMobileInput('arrowdown', false);
+      });
     }
   }
 
-  initializeLocalGame() {
-    // Initialize local game state
-    this.gameState = {
-      players: [
-        {
-          id: "player1",
-          paddle: {
-            x: 10,
-            y: 160,
-            width: 10,
-            height: 80,
-            speed: this.paddleSpeed,
-          },
-          score: 0,
-        },
-        {
-          id: "player2",
-          paddle: {
-            x: 780,
-            y: 160,
-            width: 10,
-            height: 80,
-            speed: this.paddleSpeed,
-          },
-          score: 0,
-        },
-      ],
-      ball: {
-        x: 400,
-        y: 200,
-        velocityX: 5,
-        velocityY: 3,
-        radius: 10,
-        speed: 8,
-      },
-      isRunning: false,
-    };
-
-    this.render();
+  private handleMobileInput(key: string, pressed: boolean) {
+    // Always update inputState for local game handling
+    this.inputState[key] = pressed;
+    
+    // Send to server if in netplay mode
+    if (this.isNetplay() && this.gameId) {
+      this.sendWebSocketMessage('player_input', { input: { key: key, pressed: pressed } });
+    }
   }
 
   handleInput() {
@@ -1151,27 +1243,34 @@ export default class PongGameClient {
 
     if (!this.gameState || !this.gameState.isRunning) return;
 
-    // Local game input handling
-    if (this.keys["w"] && this.gameState.players[0].paddle.y > 0) {
+    // Local game input handling - check both keys and inputState
+    const isWPressed = this.keys["w"] || this.inputState["w"];
+    const isSPressed = this.keys["s"] || this.inputState["s"];
+    const isArrowUpPressed = this.keys["arrowup"] || this.inputState["arrowup"];
+    const isArrowDownPressed = this.keys["arrowdown"] || this.inputState["arrowdown"];
+
+    // Player 1 (left paddle)
+    if (isWPressed && this.gameState.players[0].paddle.y > 0) {
       this.gameState.players[0].paddle.y -= this.paddleSpeed;
       if (this.gameState.players[0].paddle.y < 0) {
         this.gameState.players[0].paddle.y = 0;
       }
     }
-    if (this.keys["s"] && this.gameState.players[0].paddle.y < 320) {
+    if (isSPressed && this.gameState.players[0].paddle.y < 320) {
       this.gameState.players[0].paddle.y += this.paddleSpeed;
       if (this.gameState.players[0].paddle.y > 320) {
         this.gameState.players[0].paddle.y = 320;
       }
     }
 
-    if (this.keys["arrowup"] && this.gameState.players[1].paddle.y > 0) {
+    // Player 2 (right paddle)
+    if (isArrowUpPressed && this.gameState.players[1].paddle.y > 0) {
       this.gameState.players[1].paddle.y -= this.paddleSpeed;
       if (this.gameState.players[1].paddle.y < 0) {
         this.gameState.players[1].paddle.y = 0;
       }
     }
-    if (this.keys["arrowdown"] && this.gameState.players[1].paddle.y < 320) {
+    if (isArrowDownPressed && this.gameState.players[1].paddle.y < 320) {
       this.gameState.players[1].paddle.y += this.paddleSpeed;
       if (this.gameState.players[1].paddle.y > 320) {
         this.gameState.players[1].paddle.y = 320;
@@ -2049,6 +2148,7 @@ export default class PongGameClient {
     if (backBtn) backBtn.remove();
     const tScreen = document.getElementById('tournamentScreen');
     if (tScreen) tScreen.remove();
+    this.hideMobileControls(); // NEW: Hide mobile controls when returning to menu
 
     // Reset scores for both displays
     const p1 = document.getElementById('player1Score'); 
@@ -2142,5 +2242,35 @@ export default class PongGameClient {
   // Helper: treat online and tournament as netplay modes
   private isNetplay(): boolean {
     return this.gameMode === 'online' || (this.gameMode as any) === 'tournament';
+  }
+
+  // NEW: Show mobile controls
+  private showMobileControls() {
+    const mobileControls = document.getElementById('mobileControls');
+    if (!mobileControls) return;
+
+    // Only show on mobile devices (width <= 768px)
+    if (window.innerWidth <= 768) {
+      mobileControls.style.display = 'block';
+      // Optionally, you can adjust which buttons are enabled based on mode
+    }
+  }
+
+  // NEW: Hide mobile controls
+  private hideMobileControls() {
+    const mobileControls = document.getElementById('mobileControls');
+    if (mobileControls) {
+      mobileControls.style.display = 'none';
+    }
+  }
+
+  // NEW: Find multiplayer game (called by "Rakip Ara" button)
+  public findMultiplayerGame(): void {
+    if (this.isOnlineMode()) {
+      this.showConnectionStatus("Rakip aranıyor... ⏳", "info");
+      this.sendWebSocketMessage("find_game");
+      this.waitingForOpponent = true;
+      this.render();
+    }
   }
 }

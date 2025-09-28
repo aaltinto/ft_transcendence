@@ -269,6 +269,21 @@ export async function GamePage() {
             <div class="canvas-wrapper">
               <canvas id="gameCanvas" width="800" height="400" class="mx-auto"></canvas>
             </div>
+            
+            <!-- Mobile Control Buttons (Hidden on desktop) -->
+            <div id="mobileControls" class="mobile-controls">
+              <!-- Left Player Controls (Player 1) -->
+              <div id="mobileControlLeft" class="mobile-control-left">
+                <button id="mobileUpLeft" class="mobile-btn mobile-btn-up">↑</button>
+                <button id="mobileDownLeft" class="mobile-btn mobile-btn-down">↓</button>
+              </div>
+              
+              <!-- Right Player Controls (Player 2) -->
+              <div id="mobileControlRight" class="mobile-control-right">
+                <button id="mobileUpRight" class="mobile-btn mobile-btn-up">↑</button>
+                <button id="mobileDownRight" class="mobile-btn mobile-btn-down">↓</button>
+              </div>
+            </div>
           </div>
         </div>
         
