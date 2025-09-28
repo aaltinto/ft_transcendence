@@ -1702,41 +1702,53 @@ export default class PongGameClient {
 
     // Only online gets "Rakip Ara" button - positioned above the online score display
     if (this.gameMode === 'online') {
-      let multiplayerBtn = document.getElementById('multiplayerBtn');
-      if (!multiplayerBtn) {
-        multiplayerBtn = document.createElement('button');
-        multiplayerBtn.id = 'multiplayerBtn';
-        const lang = window.languages?.[window.currentLanguage!] || {};
-        multiplayerBtn.textContent = lang.findOpponent || '🔍 Rakip Ara';
-        multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
-        multiplayerBtn.addEventListener('click', () => this.findMultiplayerGame());
-        
-        // Insert before the online score section instead of controls
-        const onlineScoreSection = document.getElementById('onlineScoreSection');
-        if (onlineScoreSection && onlineScoreSection.parentElement) {
-          onlineScoreSection.parentElement.insertBefore(multiplayerBtn, onlineScoreSection);
-          // Style the button to be centered and have proper spacing
-          (multiplayerBtn as HTMLElement).style.display = 'block';
-          (multiplayerBtn as HTMLElement).style.margin = '0 auto 1.5rem auto';
-          (multiplayerBtn as HTMLElement).style.textAlign = 'center';
+      // Remove existing button container if any
+      const existingContainer = document.getElementById('onlineButtonsContainer');
+      if (existingContainer) existingContainer.remove();
+
+      // Create a container for both buttons
+      const buttonsContainer = document.createElement('div');
+      buttonsContainer.id = 'onlineButtonsContainer';
+      buttonsContainer.className = 'flex justify-center space-x-4 mb-6';
+      
+      // Create multiplayer button
+      const multiplayerBtn = document.createElement('button');
+      multiplayerBtn.id = 'multiplayerBtn';
+      const lang = window.languages?.[window.currentLanguage!] || {};
+      multiplayerBtn.textContent = lang.findOpponent || '🔍 Rakip Ara';
+      multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg';
+      multiplayerBtn.addEventListener('click', () => this.findMultiplayerGame());
+      
+      // Create friend game button
+      const playWithFriendBtn = document.createElement('button');
+      playWithFriendBtn.id = 'playWithFriendBtn';
+      playWithFriendBtn.className = 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg';
+      playWithFriendBtn.setAttribute('data-lang', 'playWithFriend');
+      playWithFriendBtn.textContent = lang.playWithFriend || '👥 Arkadaşınla Oyna';
+      
+      playWithFriendBtn.addEventListener('click', async () => {
+        const modal = document.getElementById('friendSelectModal');
+        if (modal) {
+          // Load friends list and show modal
+          if ((window as any).loadFriendsForGame) {
+            await (window as any).loadFriendsForGame();
+          }
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
         }
+      });
+
+      // Add both buttons to container
+      buttonsContainer.appendChild(multiplayerBtn);
+      buttonsContainer.appendChild(playWithFriendBtn);
+      
+      // Insert container before the online score section
+      const onlineScoreSection = document.getElementById('onlineScoreSection');
+      if (onlineScoreSection && onlineScoreSection.parentElement) {
+        onlineScoreSection.parentElement.insertBefore(buttonsContainer, onlineScoreSection);
       }
     }
   }
-
-  // private hideScoreDisplay() {
-  //   const scoreDisplay = document.querySelector('.flex.justify-center.items-center.space-x-12');
-  //   if (scoreDisplay && scoreDisplay.parentElement) {
-  //     (scoreDisplay.parentElement as HTMLElement).style.display = 'none';
-  //   }
-  // }
-
-  // private showScoreDisplay() {
-  //   const scoreDisplay = document.querySelector('.flex.justify-center.items-center.space-x-12');
-  //   if (scoreDisplay && scoreDisplay.parentElement) {
-  //     (scoreDisplay.parentElement as HTMLElement).style.display = 'block';
-  //   }
-  // }
 
   private hideLocalScoreDisplay() {
     const localScoreSection = document.getElementById('localScoreSection');
@@ -1752,6 +1764,41 @@ export default class PongGameClient {
     const onlineScoreSection = document.getElementById('onlineScoreSection');
     if (onlineScoreSection) (onlineScoreSection as HTMLElement).style.display = 'none';
   }
+  // NEW: Show play with friend button (only for online mode)
+  // private showPlayWithFriendButton() {
+  //   // Remove existing button if any
+  //   const existingBtn = document.getElementById('playWithFriendBtn');
+  //   if (existingBtn) existingBtn.remove();
+
+  //   const lang = window.languages?.[window.currentLanguage!] || {};
+  //   const playWithFriendBtn = document.createElement('button');
+  //   playWithFriendBtn.id = 'playWithFriendBtn';
+  //   playWithFriendBtn.className = 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
+  //   playWithFriendBtn.setAttribute('data-lang', 'playWithFriend');
+  //   playWithFriendBtn.textContent = lang.playWithFriend || '👥 Arkadaşınla Oyna';
+    
+  //   playWithFriendBtn.addEventListener('click', async () => {
+  //     const modal = document.getElementById('friendSelectModal');
+  //     if (modal) {
+  //       // Load friends list and show modal
+  //       if ((window as any).loadFriendsForGame) {
+  //         await (window as any).loadFriendsForGame();
+  //       }
+  //       modal.classList.remove('hidden');
+  //       modal.classList.add('flex');
+  //     }
+  //   });
+
+  //   // Insert before the online score section (alongside the multiplayerBtn)
+  //   const onlineScoreSection = document.getElementById('onlineScoreSection');
+  //   if (onlineScoreSection && onlineScoreSection.parentElement) {
+  //     onlineScoreSection.parentElement.insertBefore(playWithFriendBtn, onlineScoreSection);
+  //     // Style the button to be centered and have proper spacing
+  //     (playWithFriendBtn as HTMLElement).style.display = 'block';
+  //     (playWithFriendBtn as HTMLElement).style.margin = '0 auto 1.5rem auto';
+  //     (playWithFriendBtn as HTMLElement).style.textAlign = 'center';
+  //   }
+  // }
 
   private showOnlineScoreDisplay() {
     const onlineScoreSection = document.getElementById('onlineScoreSection');
@@ -1808,10 +1855,10 @@ export default class PongGameClient {
     }
 
     if (this.gameMode === 'online') {
-      // Online mod için multiplayerBtn'ın yanına ekle
-      const multiplayerBtn = document.getElementById('multiplayerBtn');
-      if (multiplayerBtn && multiplayerBtn.parentElement) {
-        multiplayerBtn.parentElement.insertBefore(backBtn, multiplayerBtn);
+      // Online mod için buttonsContainer'dan önce ekle
+      const buttonsContainer = document.getElementById('onlineButtonsContainer');
+      if (buttonsContainer && buttonsContainer.parentElement) {
+        buttonsContainer.parentElement.insertBefore(backBtn, buttonsContainer);
         (backBtn as HTMLElement).style.margin = '0 auto 1.5rem auto';
         (backBtn as HTMLElement).style.display = 'block';
         (backBtn as HTMLElement).style.textAlign = 'center';
@@ -1829,7 +1876,7 @@ export default class PongGameClient {
       // Diğer modlar için eski konum
       const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
       if (controls && controls.parentElement) {
-               controls.parentElement.insertBefore(backBtn, controls);
+        controls.parentElement.insertBefore(backBtn, controls);
         (backBtn as HTMLElement).style.margin = '0 auto 1rem auto';
         (backBtn as HTMLElement).style.display = 'block';
         (backBtn as HTMLElement).style.textAlign = 'center';
@@ -1968,7 +2015,8 @@ export default class PongGameClient {
     // Clear all intervals
     if (this.inputLoop) { 
       clearInterval(this.inputLoop); 
-      this.inputLoop = null;      console.log("Input loop cleared");
+      this.inputLoop = null;
+      console.log("Input loop cleared");
     }
     if (this.multiplayerEffectLoop) { 
       clearInterval(this.multiplayerEffectLoop); 
@@ -1986,11 +2034,13 @@ export default class PongGameClient {
     this.tournamentId = null;
     this.tournamentBracket = null;
     this.pendingMessages = [];
-    this.waitingForOpponent = false; // NEW: Reset waiting flag
+    this.waitingForOpponent = false;
 
-    // Remove extra UI elements
+    // Remove extra UI elements including friend button
     const multiplayerBtn = document.getElementById('multiplayerBtn');
     if (multiplayerBtn) multiplayerBtn.remove();
+    const playWithFriendBtn = document.getElementById('playWithFriendBtn');
+    if (playWithFriendBtn) playWithFriendBtn.remove();
     const backBtn = document.getElementById('backToMenuBtn');
     if (backBtn) backBtn.remove();
     const tScreen = document.getElementById('tournamentScreen');
@@ -2088,5 +2138,10 @@ export default class PongGameClient {
   // Helper: treat online and tournament as netplay modes
   private isNetplay(): boolean {
     return this.gameMode === 'online' || (this.gameMode as any) === 'tournament';
+  }
+
+  // NEW: Public method to check if client is in online mode
+  public isOnlineMode(): boolean {
+    return this.gameMode === 'online';
   }
 }

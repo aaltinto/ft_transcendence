@@ -272,14 +272,7 @@ export async function GamePage() {
           </div>
         </div>
         
-        <!-- Arkadaşlarla Oyna Butonu (Yeni) -->
-        <div class="flex justify-center mb-8">
-          <button id="playWithFriendBtn" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg" data-lang="playWithFriend">
-            👥 Arkadaşınla Oyna
-          </button>
-        </div>
-        
-        <!-- Arkadaş Seçim Modali (Yeni) -->
+        <!-- Arkadaş Seçim Modali -->
         <div id="friendSelectModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
           <div class="modal-overlay absolute inset-0 bg-black opacity-50"></div>
           <div class="modal-container bg-white rounded-lg shadow-lg z-10 overflow-auto max-h-full">
@@ -453,6 +446,9 @@ export async function GamePage() {
     }
   }
 
+  // Bu fonksiyonu global olarak erişilebilir hale getir
+  (window as any).loadFriendsForGame = loadFriendsForGame;
+
   // Arkadaşa oyun daveti gönderme fonksiyonu
   async function sendGameInviteToFriend(friendId: number) {
     const lang = window.languages?.[window.currentLanguage!] || {};
@@ -584,5 +580,44 @@ export async function GamePage() {
 
   // Dil güncelleme fonksiyonunu çalıştır
   updateLanguageDisplay();
+
+  // NEW: Show friend invite button function for online mode
+  function showPlayWithFriendButton() {
+    // Remove existing button if any
+    const existingBtn = document.getElementById('playWithFriendBtn');
+    if (existingBtn) existingBtn.remove();
+
+    const lang = window.languages?.[window.currentLanguage!] || {};
+    const playWithFriendBtn = document.createElement('button');
+    playWithFriendBtn.id = 'playWithFriendBtn';
+    playWithFriendBtn.className = 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
+    playWithFriendBtn.setAttribute('data-lang', 'playWithFriend');
+    playWithFriendBtn.textContent = lang.playWithFriend || '👥 Arkadaşınla Oyna';
+    
+    playWithFriendBtn.addEventListener('click', async () => {
+      const modal = document.getElementById('friendSelectModal');
+      if (modal) {
+        // Arkadaş listesini yükle
+        await loadFriendsForGame();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    });
+
+    // Insert before the online score section (alongside the multiplayerBtn)
+    const onlineScoreSection = document.getElementById('onlineScoreSection');
+    if (onlineScoreSection && onlineScoreSection.parentElement) {
+      onlineScoreSection.parentElement.insertBefore(playWithFriendBtn, onlineScoreSection);
+      // Style the button to be centered and have proper spacing
+      (playWithFriendBtn as HTMLElement).style.display = 'block';
+      (playWithFriendBtn as HTMLElement).style.margin = '0 auto 1.5rem auto';
+      (playWithFriendBtn as HTMLElement).style.textAlign = 'center';
+    }
+  }
+
+  // Call this function to show the button when entering online mode
+  if (window.__gameClient && window.__gameClient.isOnlineMode()) {
+    showPlayWithFriendButton();
+  }
 }
 
