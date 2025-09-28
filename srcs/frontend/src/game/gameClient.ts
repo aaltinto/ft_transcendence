@@ -243,16 +243,15 @@ export default class PongGameClient {
       this.showOnlineScoreDisplay();
       this.hideLocalScoreDisplay();
 
-      // Connect WebSocket and start finding game
+      // Connect WebSocket and show status
       this.connectWebSocket();
       this.showConnectionStatus("Online arkadaş oyunu başlatılıyor... 🌐", "info");
-      
-      // Auto-find game after connection is established
-      setTimeout(() => {
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-          this.findMultiplayerGame();
-        }
-      }, 1500);
+
+      // KALDIRILDI: Otomatik oyun arama (auto-find game) burada başlatılmayacak
+      // Kullanıcı "Rakip Ara" butonuna basınca findMultiplayerGame çağrılacak
+      // setTimeout(() => {
+      //   if (this.ws && this.ws.readyState === WebSocket.OPEN) {…}
+      // }, 1500);
     }
   }
 
@@ -1969,6 +1968,11 @@ export default class PongGameClient {
     console.log("PongGameClient destruction completed");
   }
 
+  // NEW: Public method to check if client is in online mode
+  public isOnlineMode(): boolean {
+    return this.gameMode === 'online';
+  }
+
   private backToMenu() {
     // NEW: Use destroy if we're completely done, otherwise just cleanup
     if (this.isDestroyed) return;
@@ -2138,10 +2142,5 @@ export default class PongGameClient {
   // Helper: treat online and tournament as netplay modes
   private isNetplay(): boolean {
     return this.gameMode === 'online' || (this.gameMode as any) === 'tournament';
-  }
-
-  // NEW: Public method to check if client is in online mode
-  public isOnlineMode(): boolean {
-    return this.gameMode === 'online';
   }
 }
