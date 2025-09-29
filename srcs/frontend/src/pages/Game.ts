@@ -213,12 +213,7 @@ export async function GamePage() {
       <div class="absolute top-1/2 left-5 text-xl opacity-10 animate-pulse" style="animation-delay: 2s;">⚡</div>
       <div class="absolute top-1/3 right-8 text-lg opacity-15 animate-bounce" style="animation-delay: 0.5s;">🎯</div>
       
-      <div class="fixed top-4 right-4 bg-gray-800/90 backdrop-blur-sm rounded-lg p-3 text-xs text-gray-300 z-50" id="debugInfo">
-        <div>WebSocket: <span id="wsStatus" class="text-red-400">Disconnected</span></div>
-        <div>Connection: <span id="connectionId" class="text-gray-400">None</span></div>
-        <div>Game ID: <span id="gameId" class="text-gray-400">None</span></div>
-        <div>Player: <span id="playerId" class="text-gray-400">None</span></div>
-      </div>
+      <!-- WebSocket debug kutucuğu kaldırıldı -->
 
       <div class="container mx-auto px-4 py-8">          
         <div class="max-w-6xl mx-auto">
