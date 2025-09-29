@@ -5,12 +5,16 @@ import { chatAPI } from '../utils/chatApi.js';
 import { friendNotifications } from '../utils/friendNotifications.js';
 import tokenClass from '../utils/token.js';
 import { navigateTo } from '../router/index.js';
+import { Navbar } from '../components/Navbar';
 
 let currentChatUser: User | null = null;
 const locallyBlockedUserIds = new Set<number>();
 
 export async function ChatPage() {
   const Token = new tokenClass();
+  
+  // Render navbar
+  Navbar();
   
   // Get current user
   const token = Token.getToken();
@@ -142,7 +146,7 @@ export async function ChatPage() {
   
   app.innerHTML = `
     <!-- Ana Container -->
-    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-20">
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-24">
       <!-- Basit Oyun Elementleri -->
       <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
       <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
@@ -376,7 +380,7 @@ export async function ChatPage() {
 }
 
 async function initializeChatFunctionality(userId: number) {
-  console.log('Initializing chat functionality for user:', userId);
+   console.log('Initializing chat functionality for user:', userId);
   const result = await chatManager.initialize(userId);
   console.log('Chat manager initialization result:', result);
   
@@ -992,12 +996,19 @@ async function displayBlockedUsers(blockedUserIds: number[] = []) {
 };
 
   (window as any).toggleBlockCurrentUser = async () => {
-    if (!currentChatUser) return;
+    if (!currentChatUser) {
+      console.log('No current chat user to block/unblock');
+      return;
+    }
     const userId = currentChatUser.id;
     const isBlocked = locallyBlockedUserIds.has(userId);
+    console.log('Toggle block user:', userId, 'isBlocked:', isBlocked);
+    
     try {
       if (!isBlocked) {
+        console.log('Blocking user:', userId);
         const res = await chatAPI.blockUser(userId);
+        console.log('Block user result:', res);
         if (res.success) {
           locallyBlockedUserIds.add(userId);
           chatNotifications.showInAppNotification('User blocked', 'success');
@@ -1007,7 +1018,9 @@ async function displayBlockedUsers(blockedUserIds: number[] = []) {
           chatNotifications.showInAppNotification(res.error || 'Failed to block user', 'error');
         }
       } else {
+        console.log('Unblocking user:', userId);
         const res = await chatAPI.unblockUser(userId);
+        console.log('Unblock user result:', res);
         if (res.success) {
           locallyBlockedUserIds.delete(userId);
           chatNotifications.showInAppNotification('User unblocked', 'success');

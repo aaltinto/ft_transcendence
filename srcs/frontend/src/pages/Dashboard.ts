@@ -1,5 +1,6 @@
 import { navigateTo } from "../router";
 import fetchWithAuth from "../utils/fetch";
+import { Navbar } from "../components/Navbar";
 
 declare global {
   interface Window {
@@ -30,6 +31,9 @@ interface UserStat {
 
 export async function DashboardPage() {
   const app = document.querySelector<HTMLDivElement>("#app")!;
+  
+  // Render navbar
+  Navbar();
 
   if (!window.languages) {
     window.languages = {
@@ -182,7 +186,7 @@ export async function DashboardPage() {
 
   app.innerHTML = `
   <!-- Ana Dashboard Container -->
-  <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-30">
+  <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-24">
     <!-- Basit Oyun Elementleri -->
     <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
     <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>

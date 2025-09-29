@@ -105,18 +105,26 @@ export class ChatAPI {
   // Block user
   async blockUser(userId: number): Promise<{ success: boolean; error?: string }> {
     try {
-      const response = await fetchWithAuth(`${this.baseUrl}/block/${userId}`, {
+      console.log('ChatAPI: blockUser called for userId:', userId);
+      const url = `${this.baseUrl}/block/${userId}`;
+      console.log('ChatAPI: blockUser URL:', url);
+      
+      const response = await fetchWithAuth(url, {
         method: 'POST'
       });
+      
+      console.log('ChatAPI: blockUser response status:', response.status);
 
       if (!response.ok) {
         const error = await response.json();
+        console.log('ChatAPI: blockUser error response:', error);
         return { success: false, error: error.error || 'Failed to block user' };
       }
 
+      console.log('ChatAPI: blockUser success');
       return { success: true };
     } catch (error) {
-      console.error('Failed to block user:', error);
+      console.error('ChatAPI: blockUser failed:', error);
       return { success: false, error: 'Network error' };
     }
   }
@@ -124,18 +132,26 @@ export class ChatAPI {
   // Unblock user
   async unblockUser(userId: number): Promise<{ success: boolean; error?: string }> {
     try {
-      const response = await fetchWithAuth(`${this.baseUrl}/block/${userId}`, {
+      console.log('ChatAPI: unblockUser called for userId:', userId);
+      const url = `${this.baseUrl}/block/${userId}`;
+      console.log('ChatAPI: unblockUser URL:', url);
+      
+      const response = await fetchWithAuth(url, {
         method: 'DELETE'
       });
+      
+      console.log('ChatAPI: unblockUser response status:', response.status);
 
       if (!response.ok) {
         const error = await response.json();
+        console.log('ChatAPI: unblockUser error response:', error);
         return { success: false, error: error.error || 'Failed to unblock user' };
       }
 
+      console.log('ChatAPI: unblockUser success');
       return { success: true };
     } catch (error) {
-      console.error('Failed to unblock user:', error);
+      console.error('ChatAPI: unblockUser failed:', error);
       return { success: false, error: 'Network error' };
     }
   }

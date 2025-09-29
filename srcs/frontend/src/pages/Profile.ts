@@ -5,6 +5,7 @@ import friendsActions from "../utils/friends";
 import { navigateTo } from "../router";
 import { qs } from "../utils/qs";
 import token from "../utils/token";
+import { Navbar } from "../components/Navbar";
 
 declare global {
   interface Window {
@@ -68,6 +69,9 @@ export async function ProfilePage(
   username: string | null = User.getUserId()
 ) {
   const app = document.querySelector<HTMLDivElement>("#app")!;
+  
+  // Render navbar
+  Navbar();
 
   if (!username) {
     username = User.getUserId();
@@ -200,7 +204,7 @@ export async function ProfilePage(
   });
   if (!response.ok) {
     app.innerHTML = `
-      <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden flex items-center justify-center pt-30">
+      <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden flex items-center justify-center pt-24">
         <!-- Basit Oyun Elementleri -->
         <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
         <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
@@ -264,7 +268,7 @@ export async function ProfilePage(
       <div class="absolute top-1/3 right-20 text-lg opacity-15 animate-pulse" style="animation-delay: 0.5s;">🎯</div>
       
       <!-- Profile Container -->
-      <div class="relative z-10 container mx-auto px-4 py-8 pt-30">
+      <div class="relative z-10 container mx-auto px-4 py-8 pt-24">
         <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           <!-- Sol Panel - Profil Bilgileri -->

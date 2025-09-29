@@ -58,7 +58,7 @@ export function RegisterPage() {
 
   app.innerHTML = `
     <!-- Ana Container -->
-    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative flex items-start justify-center p-4 pt-30">
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative flex items-start justify-center p-4 pt-24">
       <!-- Basit Oyun Elementleri -->
       <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
       <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
