@@ -264,6 +264,7 @@ export default class PongGameClient {
       this.isMultiplayer = true;
       this.gameEnded = false;
       this.myPlayerIdAtMatch = null;
+      this.waitingForOpponent = true; // NEW: Set waiting flag for invite code games
 
       // Remove mode selection screen if it exists
       const modeScreen = document.getElementById("modeSelectionScreen");
@@ -652,6 +653,7 @@ export default class PongGameClient {
         this.isMultiplayer = true;
         this.gameEnded = false;                 // NEW
         this.myPlayerIdAtMatch = data.playerId; // NEW snapshot
+        this.waitingForOpponent = false; // NEW: Clear waiting flag
         this.updateDebugInfo({
           gameId: this.gameId,
           playerId: this.playerId,
@@ -660,7 +662,6 @@ export default class PongGameClient {
           `Oyuna katıldın (${data.playerId}) 🎮`,
           "success"
         );
-        this.waitingForOpponent = false; // NEW: Clear waiting flag
 
         // Multiplayer için efekt güncelleme loop'u
         if (this.multiplayerEffectLoop) {
@@ -1028,6 +1029,11 @@ export default class PongGameClient {
     if (startBtn) {
       startBtn.addEventListener("click", () => {
         if (this.gameMode === "online") {
+          // Check if we're waiting for opponent (invite code game)
+          if (this.waitingForOpponent) {
+            this.showConnectionStatus("Rakip bekleniyor... Oyun başlatılamaz! ⏳", "warning");
+            return;
+          }
           this.sendWebSocketMessage("find_game");
         } else {
           this.startGame();

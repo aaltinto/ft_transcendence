@@ -168,24 +168,6 @@ async function handleWebSocketMessage(userId: number, data: any) {
     case 'PRIVATE_MESSAGE': 
       chatController.handlePrivateMessage(userId, payload);
       break;
-    case 'FILE_MESSAGE':    
-      chatController.handleFileMessage(userId, payload);
-      break;
-    case 'TYPING_STARTED':   
-      chatController.handleTypingEvent(userId, payload, true);
-      break;
-    case 'TYPING_STOPPED':    
-      chatController.handleTypingEvent(userId, payload, false);
-      break;
-    case 'MESSAGES_READ': 
-      chatController.handleMessagesRead(payload);
-      break;
-    case 'GAME_INVITE':   
-      await chatController.handleGameInvite(userId, payload);
-      break;
-    case 'GAME_INVITE_RESPONSE':
-      await chatController.handleGameInviteResponse(userId, payload);
-      break;
     default:
       console.warn('Unknown WebSocket message type:', type);
   }

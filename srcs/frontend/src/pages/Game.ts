@@ -1,7 +1,6 @@
 import { navigateTo } from "../router";
 import PongGameClient from "../game/gameClient";
 import tokenClass from "../utils/token";
-import '../utils/gameInviteHandlers.js'; // NEW: Import game invite handlers
 import { chatAPI } from "../utils/chatApi";
 import { Navbar } from "../components/Navbar";
 
@@ -435,13 +434,34 @@ export async function GamePage() {
     joinWithCodeBtn.addEventListener('click', () => {
       const inviteCode = gameInviteCodeInput.value.trim();
       if (!inviteCode) {
-        alert('Lütfen bir davet kodu girin!');
+        alert('Lütfen bir oyun ID\'si girin!');
+        return;
+      }
+      
+      // Validate game ID format (should start with GAME_)
+      if (!inviteCode.startsWith('GAME_')) {
+        alert('Geçersiz oyun ID formatı! Oyun ID\'si GAME_ ile başlamalıdır.');
         return;
       }
       
       // Hide mode selection, show game controls
       document.querySelector('.text-center.mb-8')?.classList.add('hidden');
       document.getElementById('gameControls')?.classList.remove('hidden');
+      
+      // Show loading message
+      const gameCanvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
+      if (gameCanvas) {
+        const ctx = gameCanvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#1f2937';
+          ctx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '24px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText('Oyun ID ile katılıyor...', gameCanvas.width / 2, gameCanvas.height / 2);
+          ctx.fillText(inviteCode, gameCanvas.width / 2, gameCanvas.height / 2 + 40);
+        }
+      }
       
       // Join game with invite code
       if (window.__gameClient) {
@@ -487,20 +507,6 @@ export async function GamePage() {
     });
   }
 
-  // Davet gönder butonuna tıklandığında
-  const sendInviteBtn = document.getElementById('sendInviteBtn');
-  if (sendInviteBtn) {
-    sendInviteBtn.addEventListener('click', async () => {
-      const selectedFriendId = (document.querySelector('input[name="friend"]:checked') as HTMLInputElement)?.value;
-      if (!selectedFriendId) {
-        alert(window.languages?.[window.currentLanguage!]?.selectFriendFirst || "Lütfen bir arkadaş seçin");
-        return;
-      }
-      
-      // Arkadaşa oyun daveti gönder
-      await sendGameInviteToFriend(parseInt(selectedFriendId));
-    });
-  }
 
   // Arkadaş listesini yükleme fonksiyonu
   async function loadFriendsForGame() {
@@ -577,77 +583,7 @@ export async function GamePage() {
   // Bu fonksiyonu global olarak erişilebilir hale getir
   (window as any).loadFriendsForGame = loadFriendsForGame;
 
-  // Arkadaşa oyun daveti gönderme fonksiyonu
-  async function sendGameInviteToFriend(friendId: number) {
-    const lang = window.languages?.[window.currentLanguage!] || {};
-    
-    try {
-      // DÜZELTME: Chat API'sini doğru şekilde kullan
-      const result = await chatAPI.sendGameInvite(friendId, 'online');
-      
-      if (!result.success) {
-        throw new Error(result.error || 'Failed to send game invite');
-      }
-      
-      // Modal'ı kapat
-      const modal = document.getElementById('friendSelectModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-      
-      // Başarı mesajı göster
-      showGameNotification(
-        lang.inviteSent || 'Davet Gönderildi',
-        lang.waitingResponse || 'Cevap bekleniyor...',
-        'success'
-      );
-      
-    } catch (error) {
-      console.error('Error sending game invite:', error);
-      showGameNotification(
-        'Hata',
-        'Oyun daveti gönderilemedi',
-        'error'
-      );
-    }
-  }
 
-  // Bildirim gösterme fonksiyonu
-  function showGameNotification(title: string, message: string, type: 'success' | 'error' | 'info' = 'info') {
-    const notification = document.createElement('div');
-    notification.className = `fixed top-20 right-4 z-50 max-w-sm w-full bg-gray-800/95 backdrop-blur-sm rounded-xl shadow-2xl border ${
-      type === 'success' ? 'border-green-500/50' : 
-      type === 'error' ? 'border-red-500/50' : 'border-blue-500/50'
-    } p-4`;
-    
-    notification.innerHTML = `
-      <div class="flex items-center">
-        <div class="flex-shrink-0 text-2xl">
-          ${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}
-        </div>
-        <div class="ml-4 flex-1">
-          <p class="text-sm font-semibold text-white">${title}</p>
-          <p class="text-sm text-gray-300 mt-1">${message}</p>
-        </div>
-        <div class="ml-auto pl-3">
-          <button onclick="this.parentElement.parentElement.parentElement.remove()" class="text-gray-400 hover:text-white transition-colors duration-200">
-            <span class="sr-only">Kapat</span>
-            ×
-          </button>
-        </div>
-      </div>
-    `;
-    
-    document.body.appendChild(notification);
-    
-    // 5 saniye sonra otomatik kaldır
-    setTimeout(() => {
-      if (notification.parentNode) {
-        notification.remove();
-      }
-    }, 5000);
-  }
 
   // Dil güncelleme fonksiyonu
   function updateLanguageDisplay() {

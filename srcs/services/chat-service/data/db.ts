@@ -39,12 +39,7 @@ function initializeDatabase() {
             conversation_id INTEGER NOT NULL,
             sender_id INTEGER NOT NULL,
             content TEXT NOT NULL,
-            message_type TEXT CHECK(message_type IN ('text', 'file', 'image', 'document', 'GAME_INVITE', 'tournament_notification')) NOT NULL DEFAULT 'text',
-            file_url TEXT DEFAULT NULL,
-            file_name TEXT DEFAULT NULL,
-            file_size INTEGER DEFAULT NULL,
-            file_type TEXT DEFAULT NULL,
-            is_read BOOLEAN NOT NULL DEFAULT FALSE,
+            message_type TEXT CHECK(message_type IN ('text', 'tournament_notification')) NOT NULL DEFAULT 'text',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
         );
@@ -60,19 +55,6 @@ function initializeDatabase() {
         );
     `);
 
-    // Oyun davetlerini yönetir.
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS game_invites (
-            id TEXT PRIMARY KEY, -- inviteId
-            sender_id INTEGER NOT NULL, -- Davet gönderen
-            recipient_id INTEGER NOT NULL, -- Davet alan
-            game_mode TEXT NOT NULL, -- 'classic' veya 'custom'
-            status TEXT DEFAULT 'pending', -- 'pending', 'accepted', 'declined'
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (sender_id) REFERENCES users(id),
-            FOREIGN KEY (recipient_id) REFERENCES users(id)
-        );
-    `);
     
     console.log("Chat database schema initialized successfully.");
 }

@@ -6,11 +6,7 @@ export interface ChatMessage {
   id: number;
   sender_id: number;
   content: string;
-  message_type: 'text' | 'file' | 'image' | 'document' | 'game_invite';
-  file_url?: string;
-  file_name?: string;
-  file_size?: number;
-  file_type?: string;
+  message_type: 'text';
   is_read: boolean;
   created_at: string;
 }
@@ -35,14 +31,7 @@ export interface User {
 export type ChatEventType = 
   | 'WELCOME' 
   | 'NEW_PRIVATE_MESSAGE' 
-  | 'NEW_FILE_MESSAGE' 
-  | 'TYPING_STARTED' 
-  | 'TYPING_STOPPED' 
-  | 'ERROR'
-  | 'GAME_INVITE_RECEIVED'  // NEW: Add game invite events
-  | 'GAME_INVITE_ACCEPTED'  // NEW
-  | 'GAME_INVITE_DECLINED'  // NEW  
-  | 'GAME_INVITE_ERROR';    // NEW
+  | 'ERROR';
 
 export interface ChatEvent {
   type: ChatEventType;
@@ -69,9 +58,8 @@ export class ChatClient {
   private initializeEventListeners() {
     // Initialize empty arrays for all event types
     const eventTypes: ChatEventType[] = [
-      'WELCOME', 'NEW_PRIVATE_MESSAGE', 'NEW_FILE_MESSAGE', 
-      'TYPING_STARTED', 'TYPING_STOPPED', 'ERROR', 
-      'GAME_INVITE_RECEIVED'
+      'WELCOME', 'NEW_PRIVATE_MESSAGE', 
+      'ERROR'
     ];
     
     eventTypes.forEach(type => {
@@ -212,74 +200,6 @@ export class ChatClient {
     console.log('Sending WebSocket message:', message);
     this.ws!.send(JSON.stringify(message));
     console.log('WebSocket message sent successfully');
-    return true;
-  }
-
-  // Send file message
-  sendFileMessage(recipientId: number, content: string, fileData: {
-    fileUrl: string;
-    fileName: string;
-    fileSize: number;
-    fileType: string;
-    messageType: 'file' | 'image' | 'document';
-  }) {
-    if (!this.isConnected()) {
-      console.error('Chat: WebSocket not connected');
-      return false;
-    }
-
-    const message = {
-      type: 'FILE_MESSAGE',
-      payload: {
-        recipientId,
-        content,
-        fileUrl: fileData.fileUrl,
-        fileName: fileData.fileName,
-        fileSize: fileData.fileSize,
-        fileType: fileData.fileType,
-        messageType: fileData.messageType
-      }
-    };
-
-    this.ws!.send(JSON.stringify(message));
-    return true;
-  }
-
-  // Typing indicators
-  startTyping(recipientId: number) {
-    if (!this.isConnected()) return false;
-
-    const message = {
-      type: 'TYPING_STARTED',
-      payload: { recipientId }
-    };
-
-    this.ws!.send(JSON.stringify(message));
-    return true;
-  }
-
-  stopTyping(recipientId: number) {
-    if (!this.isConnected()) return false;
-
-    const message = {
-      type: 'TYPING_STOPPED',
-      payload: { recipientId }
-    };
-
-    this.ws!.send(JSON.stringify(message));
-    return true;
-  }
-
-  // Mark messages as read
-  markMessagesAsRead(conversationId: number, userId: number) {
-    if (!this.isConnected()) return false;
-
-    const message = {
-      type: 'MESSAGES_READ',
-      payload: { conversationId, userId }
-    };
-
-    this.ws!.send(JSON.stringify(message));
     return true;
   }
 

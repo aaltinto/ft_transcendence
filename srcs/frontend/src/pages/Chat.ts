@@ -317,6 +317,13 @@ export async function ChatPage() {
         <!-- Message Input -->
         <div id="messageInput" class="hidden bg-gray-800/90 backdrop-blur-sm border-t border-gray-700 p-3 lg:p-4">
           <div class="flex items-end space-x-2 lg:space-x-3">
+              <!-- Game Invite Button -->
+              <button id="gameInviteBtn" class="p-2 rounded-full hover:bg-purple-700/50 transition-colors" title="Oyun Daveti Gönder">
+                <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+              </button>
+              
               <!-- File Upload Button -->
               <button id="fileUploadBtn" class="p-2 rounded-full hover:bg-gray-700/50 transition-colors">
                 <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -538,22 +545,10 @@ function showChatArea(user: User) {
   }
 }
 
-function showTypingIndicator(isTyping: boolean) {
-  const typingIndicator = document.getElementById('typingIndicator');
-  if (typingIndicator) {
-    if (isTyping) {
-      typingIndicator.classList.remove('hidden');
-    } else {
-      typingIndicator.classList.add('hidden');
-    }
-  }
-}
 
 function setupChatFunctionality() {
   const sendBtn = document.getElementById('sendBtn');
   const messageTextarea = document.getElementById('messageTextarea') as HTMLTextAreaElement;
-  const fileUploadBtn = document.getElementById('fileUploadBtn');
-  const fileInput = document.getElementById('fileInput') as HTMLInputElement;
 
   sendBtn?.addEventListener('click', () => {
     const message = messageTextarea?.value.trim();
@@ -582,17 +577,6 @@ function setupChatFunctionality() {
     messageTextarea.style.height = 'auto';
     messageTextarea.style.height = Math.min(messageTextarea.scrollHeight, 128) + 'px';
   });
-
-  fileUploadBtn?.addEventListener('click', () => {
-    fileInput?.click();
-  });
-
-  fileInput?.addEventListener('change', (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) {
-      chatManager.sendFile(file, '');
-    }
-  });
 }
 
 function setupChatEventListeners() {
@@ -613,21 +597,21 @@ function setupChatEventListeners() {
     }
   });
 
-  window.addEventListener('chat:typingChanged', (e: any) => {
-    const { userId, isTyping } = e.detail;
-    if (currentChatUser && currentChatUser.id === userId) {
-      showTypingIndicator(isTyping);
-    }
-  });
-
-  // NEW: Game invite button event listener
+  // Game invite button event listener
   const gameInviteBtn = document.getElementById('gameInviteBtn');
   if (gameInviteBtn) {
     gameInviteBtn.addEventListener('click', () => sendGameInviteToCurrentUser());
   }
 }
 
-// NEW: Send game invite to current chat user
+// Generate unique game ID
+function generateGameId(): string {
+  const timestamp = Date.now().toString(36);
+  const randomStr = Math.random().toString(36).substr(2, 9);
+  return `GAME_${timestamp}_${randomStr}`.toUpperCase();
+}
+
+// Send game invite to current chat user
 async function sendGameInviteToCurrentUser() {
   if (!currentChatUser) {
     chatNotifications.showInAppNotification('Önce bir kullanıcı seçin', 'error');
@@ -635,19 +619,59 @@ async function sendGameInviteToCurrentUser() {
   }
 
   try {
-    console.log('Chat: sendGameInvite called for user:', currentChatUser.id);
-    const result = await chatAPI.sendGameInvite(currentChatUser.id, 'online');
-    console.log('Chat: sendGameInvite result:', result);
+    // Generate unique game ID
+    const gameId = generateGameId();
+    
+    // Create game invite message
+    const gameInviteMessage = `🎮 Oyun Daveti!\n\nOyun ID: ${gameId}\n\nBu ID'yi Game sayfasında kullanarak oyuna katılabilirsiniz.`;
+    
+    // Send message via chat
+    const result = await chatAPI.sendMessage(currentChatUser.id, gameInviteMessage);
+    
     if (result.success) {
-      chatNotifications.showInAppNotification('Oyun daveti gönderildi', 'success');
+      chatNotifications.showInAppNotification('Oyun daveti gönderildi!', 'success');
+      
+      // Show success message in chat
+      const messagesArea = document.getElementById('messagesArea');
+      if (messagesArea) {
+        const successDiv = document.createElement('div');
+        successDiv.className = 'flex justify-center mb-2';
+        successDiv.innerHTML = `
+          <div class="bg-green-500/20 border border-green-500/50 rounded-lg px-4 py-2 text-green-400 text-sm">
+            ✅ Oyun daveti gönderildi! Oyun ID: ${gameId}
+          </div>
+        `;
+        messagesArea.appendChild(successDiv);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+        
+        // Remove success message after 5 seconds
+        setTimeout(() => {
+          successDiv.remove();
+        }, 5000);
+      }
     } else {
-      chatNotifications.showInAppNotification(result.error || 'Davet gönderilemedi', 'error');
+      chatNotifications.showInAppNotification(result.error || 'Oyun daveti gönderilemedi', 'error');
     }
   } catch (error) {
     console.error('Error sending game invite:', error);
     chatNotifications.showInAppNotification('Bir hata oluştu', 'error');
   }
 }
+
+// Copy game ID to clipboard and show notification
+(window as any).copyGameId = (gameId: string) => {
+  navigator.clipboard.writeText(gameId).then(() => {
+    chatNotifications.showInAppNotification(`Oyun ID kopyalandı: ${gameId}`, 'success');
+    
+    // Show additional info
+    setTimeout(() => {
+      chatNotifications.showInAppNotification('Game sayfasına gidip bu ID ile oyuna katılabilirsiniz!', 'info');
+    }, 2000);
+  }).catch(err => {
+    console.error('Failed to copy game ID:', err);
+    chatNotifications.showInAppNotification('Oyun ID kopyalanamadı', 'error');
+  });
+};
 
 function displayMessages(messages: any[]) {
   const messagesArea = document.getElementById('messagesArea');
@@ -679,56 +703,21 @@ function displayMessages(messages: any[]) {
     const showTime = !prevMessage || 
       (new Date(message.created_at).getTime() - new Date(prevMessage.created_at).getTime()) > 5 * 60 * 1000; // 5 minutes
     
-    // NEW: Handle game invite messages
-    if (message.message_type === 'GAME_INVITE') {
-      const lang = window.languages![window.currentLanguage!];
-      return `
-        <div class="flex ${isOwn ? 'justify-end' : 'justify-start'} mb-2">
-          <div class="max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${isOwn ? 'bg-purple-500 text-white' : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white'} shadow-sm border-l-4 border-purple-400">
-            <div class="flex items-center space-x-2 mb-2">
-              <span class="text-2xl">🏓</span>
-              <span class="font-semibold">Oyun Daveti</span>
-            </div>
-            <p class="text-sm mb-3">${message.content}</p>
-            ${!isOwn ? `
-              <div class="flex space-x-2">
-                <button onclick="acceptGameInvite('${message.id}')" 
-                        class="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-lg transition-colors">
-                  ${lang.accept || 'Kabul Et'}
-                </button>
-                <button onclick="declineGameInvite('${message.id}')" 
-                        class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-lg transition-colors">
-                  ${lang.reject || 'Reddet'}
-                </button>
-              </div>
-            ` : ''}
-            ${showTime ? `<p class="text-xs mt-2 ${isOwn ? 'text-purple-100' : 'text-gray-500 dark:text-gray-400'}">${messageTime}</p>` : ''}
-          </div>
-        </div>
-      `;
-    }
     
-    if (message.message_type === 'file' || message.message_type === 'image' || message.message_type === 'document') {
-      return `
-        <div class="flex ${isOwn ? 'justify-end' : 'justify-start'} mb-2">
-          <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${isOwn ? 'bg-blue-500 text-white' : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white'} shadow-sm">
-            <div class="flex items-center space-x-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
-              </svg>
-              <span class="font-medium">${message.file_name}</span>
-            </div>
-            ${message.content ? `<p class="mt-1 text-sm">${message.content}</p>` : ''}
-            ${showTime ? `<p class="text-xs mt-1 ${isOwn ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'}">${messageTime}</p>` : ''}
-          </div>
-        </div>
-      `;
+
+    // Check if message contains game ID and make it clickable
+    let processedContent = message.content;
+    const gameIdRegex = /GAME_[A-Z0-9_]+/g;
+    if (gameIdRegex.test(message.content)) {
+      processedContent = message.content.replace(gameIdRegex, (match: string) => {
+        return `<span class="bg-purple-500/30 text-purple-200 px-3 py-1.5 rounded-lg cursor-pointer hover:bg-purple-500/50 transition-all duration-200 font-mono text-sm border border-purple-400/30 hover:border-purple-400/60" onclick="copyGameId('${match}')" title="Tıklayarak oyun ID'sini kopyala">${match}</span>`;
+      });
     }
 
     return `
       <div class="flex ${isOwn ? 'justify-end' : 'justify-start'} mb-2">
         <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${isOwn ? 'bg-blue-500 text-white' : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white'} shadow-sm">
-          <p class="text-sm">${message.content}</p>
+          <p class="text-sm">${processedContent}</p>
           ${showTime ? `<p class="text-xs mt-1 ${isOwn ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'}">${messageTime}</p>` : ''}
         </div>
       </div>
@@ -740,38 +729,6 @@ function displayMessages(messages: any[]) {
   }, 100);
 }
 
-// NEW: Game invite response handlers
-(window as any).acceptGameInvite = async (inviteId: string) => {
-  try {
-    const result = await chatAPI.respondToGameInvite(inviteId, true);
-    if (result.success) {
-      chatNotifications.showInAppNotification('Oyun daveti kabul edildi! Oyun sayfasına yönlendiriliyorsunuz...', 'success');
-      // NEW: Navigate to game page with friend mode parameter
-      setTimeout(() => {
-        navigateTo('/game?mode=friend');
-      }, 2000);
-    } else {
-      chatNotifications.showInAppNotification(result.error || 'Davet kabul edilemedi', 'error');
-    }
-  } catch (error) {
-    console.error('Error accepting game invite:', error);
-    chatNotifications.showInAppNotification('Bir hata oluştu', 'error');
-  }
-};
-
-(window as any).declineGameInvite = async (inviteId: string) => {
-  try {
-    const result = await chatAPI.respondToGameInvite(inviteId, false);
-    if (result.success) {
-      chatNotifications.showInAppNotification('Oyun daveti reddedildi', 'info');
-    } else {
-      chatNotifications.showInAppNotification(result.error || 'Davet reddedilemedi', 'error');
-    }
-  } catch (error) {
-    console.error('Error declining game invite:', error);
-    chatNotifications.showInAppNotification('Bir hata oluştu', 'error');
-  }
-};
 
 // API Functions
 async function loadFriendRequests() {

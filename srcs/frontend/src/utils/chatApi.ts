@@ -5,7 +5,6 @@ import tokenClass from './token.js';
 export class ChatAPI {
   private baseUrl = '/chat-api';
   private userBaseUrl = '/user';
-  private imageBaseUrl = '/image';
 
   // Get user's conversations
   async getConversations(): Promise<{ success: boolean; data?: Conversation[]; error?: string }> {
@@ -43,6 +42,27 @@ export class ChatAPI {
     }
   }
 
+  // Send message to another user
+  async sendMessage(recipientId: number, content: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const response = await fetchWithAuth(`${this.baseUrl}/send-message`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipientId, content })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        return { success: false, error: error.error || 'Failed to send message' };
+      }
+
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to send message:', error);
+      return { success: false, error: 'Network error' };
+    }
+  }
+
   // Search users (using user-service)
   async searchUsers(query: string): Promise<{ success: boolean; data?: User[]; error?: string }> {
     try {
@@ -69,36 +89,6 @@ export class ChatAPI {
     } catch (error) {
       console.error('ChatAPI: Failed to search users:', error);
       return { success: false, error: 'Network error' };
-    }
-  }
-
-  // Upload file for chat
-  async uploadFile(file: File): Promise<{ success: boolean; data?: any; error?: string }> {
-    try {
-      // Check file size (3MB limit)
-      const maxSize = 3 * 1024 * 1024;
-      if (file.size > maxSize) {
-        return { success: false, error: 'File size exceeds 3MB limit' };
-      }
-
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetchWithAuth(`${this.imageBaseUrl}/chat/file`, {
-        method: 'POST',
-        body: formData
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        return { success: false, error: error.error || 'File upload failed' };
-      }
-
-      const result = await response.json();
-      return { success: true, data: result };
-    } catch (error) {
-      console.error('File upload failed:', error);
-      return { success: false, error: 'Upload error' };
     }
   }
 
@@ -365,46 +355,6 @@ export class ChatAPI {
     }
   }
 
-  // NEW: Game invite functions
-  async sendGameInvite(recipientId: number, gameMode: string): Promise<{ success: boolean; error?: string }> {
-    try {
-      const response = await fetchWithAuth(`${this.baseUrl}/game-invite`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recipientId, gameMode })
-      });
-      
-      if (!response.ok) {
-        const error = await response.json();
-        return { success: false, error: error.error || 'Failed to send game invite' };
-      }
-
-      return { success: true };
-    } catch (error) {
-      console.error('Failed to send game invite:', error);
-      return { success: false, error: 'Network error' };
-    }
-  }
-
-  async respondToGameInvite(inviteId: string, accepted: boolean): Promise<{ success: boolean; error?: string }> {
-    try {
-      const response = await fetchWithAuth(`${this.baseUrl}/game-invite/${inviteId}/respond`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accepted })
-      });
-      
-      if (!response.ok) {
-        const error = await response.json();
-        return { success: false, error: error.error || 'Failed to respond to game invite' };
-      }
-
-      return { success: true };
-    } catch (error) {
-      console.error('Failed to respond to game invite:', error);
-      return { success: false, error: 'Network error' };
-    }
-  }
 }
 
 // Singleton instance
