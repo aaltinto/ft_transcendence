@@ -72,7 +72,6 @@ async function twoFactorAuth(
       }
 
       const user = userExist.user;
-      console.log(user);
 
       const ret = await auth.twoFAService.verify2fa(cleanCode, user, opts.db);
       if (!ret.success) {

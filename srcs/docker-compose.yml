@@ -94,13 +94,19 @@ services:
     container_name: chat
     env_file:
       - ../.env
+    environment:
+      - API_GATEWAY_URL=http://api-gateway:3000
+    ports:
+      - "3005:3005"
     volumes:
       - chat_data:/app/data
     networks:
       - chat_network 
       - user_network # Diğer servislerle iletişim için
+      - auth_network # API Gateway'e erişim için
     depends_on:
       - rabbitMQ
+      - api-gateway
     restart: unless-stopped
   
   rabbitMQ:

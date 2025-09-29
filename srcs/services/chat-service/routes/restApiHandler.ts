@@ -2,6 +2,7 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { ChatController } from '../classes/ChatController.js';
+import * as chatRepository from '../data/chatRepository.js';
 
 export function registerRestApiRoutes(app: FastifyInstance, controller: ChatController) {
 
@@ -50,57 +51,26 @@ export function registerRestApiRoutes(app: FastifyInstance, controller: ChatCont
         reply.send({ success: true, data: ids });
     });
 
-    // NEW: Game invite endpoints
-    app.post('/game-invite', async (request: any, reply: any) => {
+    // Send message to another user
+    app.post('/send-message', async (request: FastifyRequest, reply: FastifyReply) => {
+        const user = request.user as { id: number };
+        const { recipientId, content } = request.body as { recipientId: number; content: string };
+
+        if (!recipientId || !content) {
+            return reply.status(400).send({ 
+                success: false, 
+                error: 'recipientId and content are required' 
+            });
+        }
         try {
-            const user = request.user;
-            const { recipientId, gameMode } = request.body;
-
-            if (!recipientId || !gameMode) {
-                return reply.status(400).send({ 
-                    success: false, 
-                    error: 'recipientId and gameMode are required' 
-                });
-            }
-
-            // Use WebSocket handler to send game invite
-            controller.handleGameInvite(user.id, { recipientId, gameMode });
-
-            return reply.send({ success: true, message: 'Game invite sent' });
+            // Use WebSocket handler to send message
+            await controller.handlePrivateMessage(user.id, { recipientId, content });
+            
+            return reply.send({ success: true, message: 'Message sent successfully' });
         } catch (error) {
-            console.error('Error sending game invite:', error);
+            console.error('Error sending message:', error);
             return reply.status(500).send({ success: false, error: 'Internal server error' });
         }
     });
 
-    app.post('/game-invite/:inviteId/respond', async (request: any, reply: any) => {
-        try {
-            const user = request.user;
-            const { inviteId } = request.params;
-            const { accepted } = request.body;
-
-            if (typeof accepted !== 'boolean') {
-                return reply.status(400).send({ 
-                    success: false, 
-                    error: 'accepted field is required and must be boolean' 
-                });
-            }
-
-            // DÜZELTME: SenderId'yi parametreden al veya database'den çek
-            // Bu implementasyon basitleştirilmiş - gerçekte invite database'den çekilmeli
-            controller.handleGameInviteResponse(user.id, { 
-                inviteId, 
-                accepted, 
-                senderId: 0 // Bu gerçek uygulamada database'den çekilmeli
-            });
-
-            return reply.send({ 
-                success: true, 
-                message: `Game invite ${accepted ? 'accepted' : 'declined'}` 
-            });
-        } catch (error) {
-            console.error('Error responding to game invite:', error);
-            return reply.status(500).send({ success: false, error: 'Internal server error' });
-        }
-    });
 }

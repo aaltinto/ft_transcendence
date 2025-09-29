@@ -80,10 +80,10 @@ app.register(async function (fastify: any) {
                 authenticated: true
             }));
 
-            connection.socket.on('message', (message: Buffer) => {
+            connection.socket.on('message', async (message: Buffer) => {
                 try {
                     const data = JSON.parse(message.toString());
-                    handleWebSocketMessage(user.id, data);
+                    await handleWebSocketMessage(user.id, data);
                 } catch (error) {
                     console.error('Invalid message format:', error);
                 }
@@ -139,10 +139,10 @@ app.register(async function (fastify) {
       // REMOVE: Use direct connection manager calls instead of non-existent methods
       connectionManager.addUserConnection(userId, connection.socket);
 
-      connection.socket.on('message', (message: Buffer) => {
+      connection.socket.on('message', async (message: Buffer) => {
         try {
           const data = JSON.parse(message.toString());
-          handleWebSocketMessage(userId, data);
+          await handleWebSocketMessage(userId, data);
         } catch (error) {
           console.error('Invalid message format:', error);
         }
@@ -161,31 +161,12 @@ app.register(async function (fastify) {
   });
 });
 
-// WebSocket message handler - FIX: Remove extra parameters
-function handleWebSocketMessage(userId: number, data: any) {
+async function handleWebSocketMessage(userId: number, data: any) {
   const { type, payload } = data;
 
   switch (type) {
-    case 'private_message':
+    case 'PRIVATE_MESSAGE': 
       chatController.handlePrivateMessage(userId, payload);
-      break;
-    case 'file_message':
-      chatController.handleFileMessage(userId, payload);
-      break;
-    case 'typing_start':
-      chatController.handleTypingEvent(userId, payload, true);
-      break;
-    case 'typing_stop':
-      chatController.handleTypingEvent(userId, payload, false);
-      break;
-    case 'messages_read':
-      chatController.handleMessagesRead(payload);
-      break;
-    case 'game_invite':
-      chatController.handleGameInvite(userId, payload);
-      break;
-    case 'game_invite_response':
-      chatController.handleGameInviteResponse(userId, payload);
       break;
     default:
       console.warn('Unknown WebSocket message type:', type);

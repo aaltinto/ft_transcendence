@@ -38,6 +38,7 @@ export class PongGame {
   private stateCallback?: (state: GameState) => void;
   private lastBroadcast: number = 0; // Broadcast throttling için
   private countdown: number = 0; // NEW: Track countdown
+  private inviteCode?: string; // NEW: Invite code for private games
   
   private readonly CANVAS_WIDTH = 800;
   private readonly CANVAS_HEIGHT = 400;
@@ -305,5 +306,24 @@ export class PongGame {
       isRunning: this.gameRunning,
       countdown: this.countdown > 0 ? this.countdown : undefined // NEW: Include countdown if active
     };
+  }
+
+  // NEW: Invite code methods
+  setInviteCode(code: string): void {
+    this.inviteCode = code;
+  }
+
+  getInviteCode(): string | undefined {
+    return this.inviteCode;
+  }
+
+  // NEW: Get game ID
+  getGameId(): string {
+    return this.gameId;
+  }
+
+  // NEW: Get players array
+  getPlayers(): Player[] {
+    return this.players;
   }
 }

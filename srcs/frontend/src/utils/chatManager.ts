@@ -4,13 +4,10 @@ import { chatNotifications } from './chatNotifications.js';
 
 export class ChatManager {
   private currentUserId: number | null = null;
-  private currentConversationId: number | null = null;
   private currentRecipientId: number | null = null;
   private conversations: Map<number, Conversation> = new Map();
   private messages: Map<number, ChatMessage[]> = new Map();
   private users: Map<number, User> = new Map();
-  private typingTimeout: NodeJS.Timeout | null = null;
-  private isTyping: boolean = false;
 
   constructor() {
     this.setupEventListeners();
@@ -41,35 +38,6 @@ export class ChatManager {
 
     chatClient.on('NEW_PRIVATE_MESSAGE', (data) => {
       this.handleNewMessage(data);
-    });
-
-    chatClient.on('NEW_FILE_MESSAGE', (data) => {
-      this.handleNewFileMessage(data);
-    });
-
-    chatClient.on('TYPING_STARTED', (data) => {
-      this.handleTypingStarted(data);
-    });
-
-    chatClient.on('TYPING_STOPPED', (data) => {
-      this.handleTypingStopped(data);
-    });
-
-    // NEW: Add game invite event listeners directly
-    chatClient.on('GAME_INVITE_RECEIVED', (data) => {
-      this.handleGameInviteReceived(data);
-    });
-
-    chatClient.on('GAME_INVITE_ACCEPTED', (data) => {
-      this.handleGameInviteAccepted(data);
-    });
-
-    chatClient.on('GAME_INVITE_DECLINED', (data) => {
-      this.handleGameInviteDeclined(data);
-    });
-
-    chatClient.on('GAME_INVITE_ERROR', (data) => {
-      this.handleGameInviteError(data);
     });
 
     chatClient.on('ERROR', (data) => {
@@ -127,11 +95,6 @@ export class ChatManager {
     // Load message history first and wait for it to complete
     await this.loadMessageHistory(user.id);
     
-    // Update current conversation
-    const conversation = this.conversations.get(user.id);
-    if (conversation) {
-      this.currentConversationId = conversation.conversation_id;
-    }
 
     // Notify with current messages (now they should be loaded)
     const currentMessages = this.messages.get(user.id) || [];
@@ -169,86 +132,6 @@ export class ChatManager {
     return success;
   }
 
-  // Send file
-  async sendFile(file: File, caption: string = ''): Promise<boolean> {
-    if (!this.currentRecipientId) {
-      chatNotifications.showInAppNotification('No conversation selected', 'warning');
-      return false;
-    }
-
-    try {
-      // Upload file
-      const uploadResult = await chatAPI.uploadFile(file);
-      if (!uploadResult.success) {
-        chatNotifications.showInAppNotification(uploadResult.error || 'File upload failed', 'error');
-        return false;
-      }
-
-      const fileData = uploadResult.data;
-      
-      // Determine message type based on file type
-      let messageType: 'file' | 'image' | 'document' = 'file';
-      if (fileData.mimetype?.startsWith('image/')) {
-        messageType = 'image';
-      } else if (fileData.mimetype === 'application/pdf' || 
-                 fileData.mimetype?.includes('document') ||
-                 fileData.mimetype === 'text/plain') {
-        messageType = 'document';
-      }
-
-      // Send file message via WebSocket
-      const success = chatClient.sendFileMessage(this.currentRecipientId, caption, {
-        fileUrl: fileData.url,
-        fileName: fileData.filename,
-        fileSize: fileData.size,
-        fileType: fileData.mimetype,
-        messageType
-      });
-
-      if (success) {
-        chatNotifications.showInAppNotification('File sent successfully', 'success');
-      }
-
-      return success;
-    } catch (error) {
-      console.error('File send failed:', error);
-      chatNotifications.showInAppNotification('Failed to send file', 'error');
-      return false;
-    }
-  }
-
-  // Handle typing
-  startTyping() {
-    if (!this.currentRecipientId || this.isTyping) return;
-    
-    this.isTyping = true;
-    chatClient.startTyping(this.currentRecipientId);
-    
-    // Auto-stop typing after 3 seconds
-    if (this.typingTimeout) clearTimeout(this.typingTimeout);
-    this.typingTimeout = setTimeout(() => {
-      this.stopTyping();
-    }, 3000);
-  }
-
-  stopTyping() {
-    if (!this.currentRecipientId || !this.isTyping) return;
-    
-    this.isTyping = false;
-    chatClient.stopTyping(this.currentRecipientId);
-    
-    if (this.typingTimeout) {
-      clearTimeout(this.typingTimeout);
-      this.typingTimeout = null;
-    }
-  }
-
-  // Mark messages as read
-  markMessagesAsRead() {
-    if (!this.currentConversationId || !this.currentUserId) return;
-    
-    chatClient.markMessagesAsRead(this.currentConversationId, this.currentUserId);
-  }
 
   // Event handlers
   private handleNewMessage(data: any) {
@@ -271,180 +154,6 @@ export class ChatManager {
     }
   }
 
-  private handleNewFileMessage(data: any) {
-    const message: ChatMessage = {
-      id: data.id,
-      sender_id: data.senderId,
-      content: data.content,
-      message_type: data.message_type,
-      file_url: data.file_url,
-      file_name: data.file_name,
-      file_size: data.file_size,
-      file_type: data.file_type,
-      is_read: data.is_read || false,
-      created_at: data.created_at
-    };
-
-    this.addMessageToCache(data.senderId, message);
-    
-    // Show notification
-    if (data.senderId !== this.currentUserId) {
-      const sender = this.users.get(data.senderId);
-      const senderName = sender?.username || `User ${data.senderId}`;
-      chatNotifications.notifyNewMessage(senderName, data.file_name, true);
-    }
-  }
-
-  private handleTypingStarted(data: any) {
-    this.notifyTypingChanged(data.senderId, true);
-  }
-
-  private handleTypingStopped(data: any) {
-    this.notifyTypingChanged(data.senderId, false);
-  }
-
-  // NEW: Game invite handlers
-  private handleGameInviteReceived(payload: any) {
-    const { senderId, gameMode, inviteId, senderUsername } = payload;
-    
-    // Show in-app notification
-    this.showGameInviteNotification({
-      senderId,
-      senderUsername,
-      gameMode,
-      inviteId,
-      type: 'received'
-    });
-    
-    // Add to chat as a special message if we're in that conversation
-    if (this.currentRecipientId === senderId) {
-      const gameInviteMessage: ChatMessage = {
-        id: inviteId,
-        sender_id: senderId,
-        content: `${senderUsername} sizi ${gameMode} oyununa davet etti`,
-        message_type: 'game_invite',
-        is_read: false,
-        created_at: new Date().toISOString()
-      };
-      
-      this.addMessageToCache(senderId, gameInviteMessage);
-    }
-  }
-
-  private handleGameInviteAccepted(payload: any) {
-    const { responderUsername, gameReady } = payload;
-    
-    this.showGameInviteNotification({
-      type: 'accepted',
-      responderUsername,
-      gameReady
-    });
-    
-    // If game is ready, show navigation option
-    if (gameReady) {
-      setTimeout(() => {
-        // NEW: Navigate directly to game page with friend mode parameter
-        const shouldNavigate = confirm('Oyun hazır! Game sayfasına gitmek ister misiniz?');
-        if (shouldNavigate) {
-          // Navigate with friend mode parameter to auto-start friend game
-          window.location.href = '/game?mode=friend';
-        }
-      }, 1000);
-    }
-  }
-
-  private handleGameInviteDeclined(payload: any) {
-    const { responderUsername } = payload;
-    
-    this.showGameInviteNotification({
-      type: 'declined',
-      responderUsername
-    });
-  }
-
-  private handleGameInviteError(payload: any) {
-    const { error } = payload;
-    
-    this.showGameInviteNotification({
-      type: 'error',
-      error
-    });
-  }
-
-  // NEW: Show game invite notifications
-  private showGameInviteNotification(data: any) {
-    const notification = document.createElement('div');
-    notification.className = 'fixed top-4 right-4 z-50 max-w-sm bg-white rounded-lg shadow-lg border-l-4 p-4';
-    
-    let borderColor = 'border-blue-500';
-    let title = '';
-    let message = '';
-    let actions = '';
-    
-    switch (data.type) {
-      case 'received':
-        borderColor = 'border-purple-500';
-        title = '🏓 Oyun Daveti';
-        message = `${data.senderUsername} sizi ${data.gameMode} oyununa davet etti`;
-        actions = `
-          <div class="flex space-x-2 mt-3">
-            <button onclick="acceptGameInviteFromNotification('${data.inviteId}', ${data.senderId})" 
-                    class="bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-lg">
-              Kabul Et
-            </button>
-            <button onclick="declineGameInviteFromNotification('${data.inviteId}', ${data.senderId})" 
-                    class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-lg">
-              Reddet
-            </button>
-          </div>
-        `;
-        break;
-      case 'accepted':
-        borderColor = 'border-green-500';
-        title = '✅ Davet Kabul Edildi';
-        message = `${data.responderUsername} oyun davetinizi kabul etti`;
-        if (data.gameReady) {
-          message += '. Oyun hazırlanıyor...';
-        }
-        break;
-      case 'declined':
-        borderColor = 'border-red-500';
-        title = '❌ Davet Reddedildi';
-        message = `${data.responderUsername} oyun davetinizi reddetti`;
-        break;
-      case 'error':
-        borderColor = 'border-red-500';
-        title = '❌ Hata';
-        message = data.error || 'Oyun daveti işlenirken bir hata oluştu';
-        break;
-    }
-    
-    notification.className += ` ${borderColor}`;
-    notification.innerHTML = `
-      <div class="flex">
-        <div class="flex-1">
-          <p class="text-sm font-medium text-gray-900">${title}</p>
-          <p class="text-sm text-gray-500 mt-1">${message}</p>
-          ${actions}
-        </div>
-        <div class="ml-4">
-          <button onclick="this.parentElement.parentElement.parentElement.remove()" 
-                  class="text-gray-400 hover:text-gray-600">
-            ×
-          </button>
-        </div>
-      </div>
-    `;
-    
-    document.body.appendChild(notification);
-    
-    // Auto-remove after 10 seconds (longer for game invites)
-    setTimeout(() => {
-      if (notification.parentNode) {
-        notification.remove();
-      }
-    }, 10000);
-  }
 
   // ADD: Missing typing event handler method
   // private handleTypingEvent(userId: number, isTyping: boolean) {
@@ -493,11 +202,6 @@ export class ChatManager {
     }));
   }
 
-  private notifyTypingChanged(userId: number, isTyping: boolean) {
-    window.dispatchEvent(new CustomEvent('chat:typingChanged', {
-      detail: { userId, isTyping }
-    }));
-  }
 
   // Getters
   getCurrentRecipient(): User | null {
@@ -515,9 +219,6 @@ export class ChatManager {
   // Cleanup
   destroy() {
     chatClient.disconnect();
-    if (this.typingTimeout) {
-      clearTimeout(this.typingTimeout);
-    }
   }
 }
 

@@ -30,29 +30,10 @@ export function saveMessage(
     conversationId: number, 
     senderId: number, 
     content: string, 
-    type: string = 'text',
-    fileData?: {
-        file_url?: string,
-        file_name?: string,
-        file_size?: number,
-        file_type?: string
-    }
+    type: string = 'text'
 ): { id: number, created_at: string } {
-    let query: string;
-    let params: any[];
-    
-    if (fileData) {
-        query = `INSERT INTO messages 
-                (conversation_id, sender_id, content, message_type, file_url, file_name, file_size, file_type) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
-        params = [
-            conversationId, senderId, content, type,
-            fileData.file_url, fileData.file_name, fileData.file_size, fileData.file_type
-        ];
-    } else {
-        query = 'INSERT INTO messages (conversation_id, sender_id, content, message_type) VALUES (?, ?, ?, ?)';
-        params = [conversationId, senderId, content, type];
-    }
+    const query = 'INSERT INTO messages (conversation_id, sender_id, content, message_type) VALUES (?, ?, ?, ?)';
+    const params = [conversationId, senderId, content, type];
     
     const result = db.prepare(query).run(...params);
     const messageId = result.lastInsertRowid as number;
@@ -63,8 +44,7 @@ export function saveMessage(
 export function getMessagesForConversation(conversationId: number, limit: number = 50, offset: number = 0) {
     console.log(`Getting messages for conversation ${conversationId}`);
     const query = `
-        SELECT id, sender_id, content, message_type, is_read, created_at,
-               file_url, file_name, file_size, file_type
+        SELECT id, sender_id, content, message_type, created_at
         FROM messages
         WHERE conversation_id = ?
         ORDER BY created_at ASC
@@ -75,14 +55,6 @@ export function getMessagesForConversation(conversationId: number, limit: number
     return messages;
 }
 
-export function markMessagesAsRead(conversationId: number, readerId: number) {
-    const query = `
-        UPDATE messages
-        SET is_read = TRUE
-        WHERE conversation_id = ? AND sender_id != ? AND is_read = FALSE
-    `;
-    return db.prepare(query).run(conversationId, readerId);
-}
 
 
 export function blockUser(blockerId: number, blockedId: number) {
@@ -113,12 +85,12 @@ export function getUserConversations(userId: number) {
             c.created_at as conversation_created_at,
             (SELECT p2.user_id FROM participants p2 WHERE p2.conversation_id = c.id AND p2.user_id != ?) as other_user_id,
             (SELECT content FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) as last_message,
-            (SELECT created_at FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) as last_message_time,
-            (SELECT COUNT(*) FROM messages WHERE conversation_id = c.id AND sender_id != ? AND is_read = FALSE) as unread_count
+            (SELECT created_at FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) as last_message_time
         FROM conversations c
         JOIN participants p ON c.id = p.conversation_id
         WHERE p.user_id = ?
         ORDER BY last_message_time DESC
     `;
-    return db.prepare(query).all(userId, userId, userId);
+    return db.prepare(query).all(userId, userId);
 }
+
