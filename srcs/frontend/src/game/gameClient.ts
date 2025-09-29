@@ -506,7 +506,7 @@ export default class PongGameClient {
             <button id="create4Btn" class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 px-6 py-3 rounded-lg font-semibold">${lang.create4Tournament || "4 Kişilik Turnuva Oluştur"}</button>
             <button id="create8Btn" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-6 py-3 rounded-lg font-semibold">${lang.create8Tournament || "8 Kişilik Turnuva Oluştur"}</button>
             <button id="find4Btn" class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-6 py-3 rounded-lg font-semibold">${lang.find4Tournament || "🔍 4'lü Turnuva Bul"}</button>
-            <button id="find8Btn" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 px-6 py-3 rounded-lg font-semibold">${lang.find8Tournament || "🔍 8'li Turnuva Bul"}</button>
+            <button id="find8Btn" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 px-6 py-3 rounded-lg font-semibold">${lang.find8Tournament || "🔍 8'li Turnuva Bul"}</div>
           </div>
           <div class="space-y-2 md:col-span-2">
             <div class="flex items-center space-x-2">
@@ -759,7 +759,7 @@ export default class PongGameClient {
         this.isMultiplayer = true;
         this.gameEnded = false;                 // NEW
         this.myPlayerIdAtMatch = data.playerId; // NEW snapshot
-        this.waitingForOpponent = false; // NEW: Clear waiting flag
+        this.waitingForOpponent = true; // NEW: Set waiting flag for both players
         // this.updateDebugInfo({
         //   gameId: this.gameId,
         //   playerId: this.playerId,
@@ -776,6 +776,7 @@ export default class PongGameClient {
             this.updateMagicParticles();
           }
         }, 1000 / 30); // 30 FPS efekt güncelleme
+        this.render(); // NEW: Render to show waiting message
         break;
       
       case "game_finished": {
@@ -870,6 +871,10 @@ export default class PongGameClient {
         break;
       }
 
+      case "game_state_update":
+        this.updateGameFromServer(data.gameState);
+        break;
+
       default:
         console.warn("Unknown message type:", data.type);
     }
@@ -886,6 +891,9 @@ export default class PongGameClient {
 
     // Server'dan gelen state ile local state'i güncelle
     this.gameState = serverGameState;
+
+    // NEW: Clear waiting flag when game state is received
+    this.waitingForOpponent = false;
 
     // Efektleri kontrol et ve ekle
     if (prevBallPos && this.gameState.ball) {

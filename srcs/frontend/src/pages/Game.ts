@@ -294,23 +294,23 @@ export async function GamePage() {
         </div>
         
         <!-- Game Table -->
-        <div class="bg-gray-800/90 backdrop-blur-sm rounded-3xl p-8 mb-8 border border-gray-700 shadow-2xl hover:border-gray-600 transition-all duration-300">
-          <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 relative border-2 border-green-500 shadow-inner">
+        <div class="bg-gray-800/90 backdrop-blur-sm rounded-3xl p-8 mb-8 border border-gray-700 shadow-2xl hover:border-gray-600 transition-all duration-300 relative">
+          <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 border-2 border-green-500 shadow-inner">
             <div class="bg-transparent rounded-xl overflow-hidden">
               <canvas id="gameCanvas" width="800" height="400" class="mx-auto block w-full h-auto rounded-xl"></canvas>
             </div>
+          </div>
+          
+          <!-- Mobile Control Buttons -->
+          <div id="mobileControls" class="md:hidden absolute inset-0 pointer-events-none">
+            <div class="absolute left-2 top-1/2 transform -translate-y-1/2 flex flex-col space-y-5">
+              <button id="mobileUpLeft" class="mobile-btn mobile-btn-up pointer-events-auto bg-red-500 hover:bg-red-600 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-colors">↑</button>
+              <button id="mobileDownLeft" class="mobile-btn mobile-btn-down pointer-events-auto bg-red-500 hover:bg-red-600 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-colors">↓</button>
+            </div>
             
-            <!-- Mobile Control Buttons -->
-            <div id="mobileControls" class="mobile-controls">
-              <div id="mobileControlLeft" class="mobile-control-left">
-                <button id="mobileUpLeft" class="mobile-btn mobile-btn-up">↑</button>
-                <button id="mobileDownLeft" class="mobile-btn mobile-btn-down">↓</button>
-              </div>
-              
-              <div id="mobileControlRight" class="mobile-control-right">
-                <button id="mobileUpRight" class="mobile-btn mobile-btn-up">↑</button>
-                <button id="mobileDownRight" class="mobile-btn mobile-btn-down">↓</button>
-              </div>
+            <div class="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col space-y-5">
+              <button id="mobileUpRight" class="mobile-btn mobile-btn-up pointer-events-auto bg-blue-500 hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-colors">↑</button>
+              <button id="mobileDownRight" class="mobile-btn mobile-btn-down pointer-events-auto bg-blue-500 hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-colors">↓</button>
             </div>
           </div>
         </div>
