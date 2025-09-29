@@ -385,7 +385,9 @@ export async function GamePage() {
     
     try {
       // DÜZELTME: Chat API'sini doğru şekilde kullan
+      console.log('Game: getFriends called');
       const result = await chatAPI.getFriends();
+      console.log('Game: getFriends result:', result);
       
       if (!result.success) {
         throw new Error(result.error || 'Failed to load friends');

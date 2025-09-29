@@ -10,7 +10,7 @@ export default async function fetchWithAuth(
   init?: RequestInit,
   timeoutMs: number = 10000,
 ): Promise<Response> {
-  console.log("FetchWithAuth called");
+  console.log("FetchWithAuth called with URL:", input);
   let accessToken = Token.getToken();
   if (!accessToken) {
     const refreshResult = await Token.refreshToken();

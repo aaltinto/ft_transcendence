@@ -59,9 +59,7 @@ export function getNavbar() {
   </button>
   <div id="settingsMenuHeader"
   class="hidden bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10 ml-2 sm:ml-3 md:ml-4 space-y-1 sm:space-y-2">
-  <button id="btn-help-header"
-  class="w-full text-left px-2 sm:px-3 py-1.5 sm:py-2 text-white hover:bg-white/20 rounded-lg text-xs sm:text-sm">❓ <span
-  data-lang="help">Yardım</span></button>
+  
   <button id="btn-language-header"
   class="w-full text-left px-2 sm:px-3 py-1.5 sm:py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between text-xs sm:text-sm">
   <span>🌐 <span data-lang="languageOptions">Dil Seçenekleri</span></span>
@@ -78,23 +76,7 @@ export function getNavbar() {
   class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">🇷🇺
   Русский</button>
   </div>
-  <button id="btn-theme-header"
-  class="w-full text-left px-2 sm:px-3 py-1.5 sm:py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between text-xs sm:text-sm">
-  <span>🎨 <span data-lang="theme">Tema</span></span>
-  <span id="themeArrowHeader">▼</span>
-  </button>
-  <div id="themeOptionsHeader" class="hidden bg-white/10 rounded-lg p-1 sm:p-2 ml-3 sm:ml-4 md:ml-6 space-y-0.5 sm:space-y-1">
-  <button data-theme="default"
-  class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">🌈 <span
-  data-lang="defaultTheme">Varsayılan</span></button>
-  <button data-theme="night"
-  class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">🌙 <span
-  data-lang="nightTheme">Gece</span></button>
-  <button data-theme="day"
-  class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">☀️ <span
-  data-lang="dayTheme">Gündüz</span></button>
-  </div>
-  </div>
+  
   <button id="logout-btn-header"
   class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl text-xs sm:text-sm md:text-base">🚪 <span
   data-lang="logout">Çıkış Yap</span></button>

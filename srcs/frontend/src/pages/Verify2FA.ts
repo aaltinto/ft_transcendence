@@ -1,7 +1,6 @@
 import { navigateTo } from "../router";
 import token from "../utils/token"
-import user from "../utils/user"
-import '../styles/LoginRegister.css'; 
+import user from "../utils/user" 
 
 export function Verify2FAPage() {
   // Login sayfasından buraya yönlendirilirken sakladığımız kullanıcı adını alıyoruz
@@ -55,38 +54,76 @@ export function Verify2FAPage() {
 
   const app = document.querySelector<HTMLDivElement>('#app')!;
   app.innerHTML = `
-    <!-- Dil Seçici -->
-    <div class="language-selector-login">
-      <button id="languageToggle" class="language-btn">
-        <span id="currentLangDisplay">TR</span>
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
-          <path d="M6 9L1.5 4.5h9L6 9z"/>
-        </svg>
-      </button>
-      <div id="languageOptions" class="language-dropdown hidden">
-        <button class="language-option" data-lang-code="tr">🇹🇷 Türkçe</button>
-        <button class="language-option" data-lang-code="en">🇺🇸 English</button>
-        <button class="language-option" data-lang-code="ru">🇷🇺 Русский</button>
-      </div>
-    </div>
-
-    <div class="login-container-modern">
-      <h2 data-lang="twoFactorAuth">İki Faktörlü Doğrulama</h2>
-      <p style="color: rgba(255,255,255,0.7); margin-bottom: 2rem; font-size: 0.9rem;" data-lang="emailCodeInfo">
-        E-posta adresinize gönderilen 6 haneli kodu girin.
-      </p>
-      <form id="verifyForm">
-        <div class="form-group-modern">
-          <label for="code" data-lang="verificationCode">Doğrulama Kodu</label>
-          <input type="text" id="code" name="code" data-lang-placeholder="codePlaceholder" placeholder="123456" required maxlength="6" pattern="\\d{6}">
+    <!-- Ana Container -->
+    <div class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden flex items-center justify-center p-4 pt-30">
+      <!-- Arka plan desenleri -->
+      <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%239C92AC" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div>
+      
+      <!-- Dil Seçici -->
+      <div class="absolute top-4 right-4 z-10">
+        <div class="relative">
+          <button id="languageToggle" class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-lg px-4 py-2 text-white hover:bg-white/20 transition-all duration-300 flex items-center gap-2">
+            <span id="currentLangDisplay">TR</span>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" class="transition-transform duration-200">
+              <path d="M6 9L1.5 4.5h9L6 9z"/>
+            </svg>
+          </button>
+          <div id="languageOptions" class="absolute top-full right-0 mt-2 bg-black/90 backdrop-blur-lg border border-white/20 rounded-lg shadow-lg hidden overflow-hidden min-w-[150px]">
+            <button class="language-option w-full text-left px-4 py-2 text-white hover:bg-white/20 transition-colors duration-200 flex items-center gap-2" data-lang-code="tr">🇹🇷 Türkçe</button>
+            <button class="language-option w-full text-left px-4 py-2 text-white hover:bg-white/20 transition-colors duration-200 flex items-center gap-2" data-lang-code="en">🇺🇸 English</button>
+            <button class="language-option w-full text-left px-4 py-2 text-white hover:bg-white/20 transition-colors duration-200 flex items-center gap-2" data-lang-code="ru">🇷🇺 Русский</button>
+          </div>
         </div>
-        <button type="submit" class="submit-btn-modern" data-lang="verifyAndLogin">Doğrula ve Giriş Yap</button>
-        <p id="message" class="message-area-modern"></p>
-      </form>
+      </div>
+
+      <!-- Verify2FA Container -->
+      <div class="relative z-10 w-full max-w-md">
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20 shadow-2xl">
+          <!-- Başlık -->
+          <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-white mb-2" data-lang="twoFactorAuth">İki Faktörlü Doğrulama</h2>
+            <p class="text-blue-200 text-sm" data-lang="emailCodeInfo">
+              E-posta adresinize gönderilen 6 haneli kodu girin.
+            </p>
+          </div>
+
+          <!-- Form -->
+          <form id="verifyForm" class="space-y-6">
+            <!-- Code Input -->
+            <div class="space-y-2">
+              <label for="code" class="block text-sm font-medium text-white" data-lang="verificationCode">Doğrulama Kodu</label>
+              <input 
+                type="text" 
+                id="code" 
+                name="code" 
+                data-lang-placeholder="codePlaceholder"
+                placeholder="123456" 
+                required 
+                maxlength="6" 
+                pattern="\\d{6}"
+                class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 text-center text-2xl tracking-widest"
+              >
+            </div>
+
+            <!-- Submit Button -->
+            <button 
+              type="submit" 
+              class="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-purple-500/25"
+              data-lang="verifyAndLogin"
+            >
+              Doğrula ve Giriş Yap
+            </button>
+
+            <!-- Message Area -->
+            <p id="message" class="text-center text-sm"></p>
+          </form>
+        </div>
+      </div>
     </div>
   `;
 
-  document.body.className = 'modern-body';
+  // Body class'ını temizle (Tailwind kullanıyoruz)
+  document.body.className = '';
 
   // Dil güncelleme fonksiyonu
   function updateLanguageDisplay() {
@@ -158,7 +195,7 @@ export function Verify2FAPage() {
     e.preventDefault();
     const code = (document.getElementById('code') as HTMLInputElement).value;
     messageElement.textContent = '';
-    messageElement.className = 'message-area-modern';
+    messageElement.className = 'text-center text-sm';
 
     try {
       const Token = new token();
@@ -191,7 +228,7 @@ export function Verify2FAPage() {
 
     } catch (error: any) {
       messageElement.textContent = error.message;
-      messageElement.classList.add('error-message');
+      messageElement.className = 'text-center text-sm text-red-400';
     }
   });
 }

@@ -1,4 +1,3 @@
-import '../styles/Chat.css'; 
 import { chatManager } from '../utils/chatManager.js';
 import { chatNotifications } from '../utils/chatNotifications.js';
 import { User } from '../utils/chatClient.js';
@@ -142,154 +141,195 @@ export async function ChatPage() {
   const app = document.querySelector<HTMLDivElement>('#app')!
   
   app.innerHTML = `
-    <div class="h-screen bg-gray-100 dark:bg-gray-900 flex">
-      <!-- Left Sidebar - Chat List -->
-      <div class="w-80 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
-        
+    <!-- Ana Container -->
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-20">
+      <!-- Basit Oyun Elementleri -->
+      <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
+      <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
+      <div class="absolute top-1/2 left-20 text-lg opacity-10 animate-bounce" style="animation-delay: 2s;">⚡</div>
+      <div class="absolute top-1/3 right-20 text-lg opacity-15 animate-pulse" style="animation-delay: 0.5s;">🎯</div>
 
-        <!-- Navigation Tabs -->
-        <div class="flex border-b border-gray-200 dark:border-gray-700">
-          <button id="friendsListTab" class="flex-1 px-4 py-3 text-sm font-medium text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20">
-            <span data-lang="friends">Arkadaşlar</span>
-          </button>
-          <button id="friendRequestsTab" class="flex-1 px-4 py-3 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600">
-            <span data-lang="requests">İstekler</span>
-            <span id="friendRequestsCount" class="ml-2 bg-red-500 text-white text-xs rounded-full px-2 py-1 hidden">0</span>
-          </button>
-          <button id="blockedUsersTab" class="flex-1 px-4 py-3 text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 border-b-2 border-transparent hover:border-gray-300 dark:hover:border-gray-600">
-            <span data-lang="blockedTab">Engellenmiş</span>
-          </button>
-        </div>
-
-        <!-- Chat List Content -->
-        <div class="flex-1 overflow-y-auto">
-          <!-- Friends List -->
-          <div id="friendsListContent" class="p-2">
-            <div id="friendsList">
-              <div class="flex items-center justify-center py-12">
-                <div class="text-center text-gray-400">
-                  <div class="text-4xl mb-3">💬</div>
-                  <p class="text-base" data-lang="noConversations">Henüz konuşma yok</p>
-                  <p class="text-sm text-gray-500 mt-1" data-lang="startConversation">Arkadaşlarınızla sohbet başlatın</p>
+      
+      <!-- Mobile Sidebar Overlay -->
+      <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden hidden"></div>
+      
+      <!-- Chat Container -->
+      <div class="relative z-10 h-screen flex">
+        <!-- Left Sidebar - Chat List -->
+        <div id="sidebar" class="fixed lg:relative inset-y-0 left-0 z-50 w-80 bg-gray-800/95 backdrop-blur-sm border-r border-gray-700 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out lg:flex">
+          <!-- Sidebar Header -->
+          <div class="p-4 border-b border-gray-700">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600/20 rounded-full flex items-center justify-center border border-blue-500/30">
+                  <span class="text-xl">💬</span>
                 </div>
+                <h2 class="text-xl font-bold text-white">ChatMod</h2>
               </div>
-            </div>
-          </div>
-
-          <!-- Friend Requests -->
-          <div id="friendRequestsContent" class="p-2 hidden">
-            <div id="friendRequestsList">
-              <div class="flex items-center justify-center py-12">
-                <div class="text-center text-gray-400">
-                  <div class="text-4xl mb-3">📨</div>
-                  <p class="text-base" data-lang="noFriendRequests">Arkadaşlık isteği yok</p>
-                  <p class="text-sm text-gray-500 mt-1" data-lang="newRequestsAppear">Yeni istekler burada görünecek</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Blocked Users -->
-          <div id="blockedUsersContent" class="p-2 hidden">
-            <div id="blockedUsersList">
-              <div class="flex items-center justify-center py-12">
-                <div class="text-center text-gray-400">
-                  <div class="text-4xl mb-3">🚫</div>
-                  <p class="text-base" data-lang="noBlockedUsers">Engellenmiş kullanıcı yok</p>
-                  <p class="text-sm text-gray-500 mt-1" data-lang="blockedUsersAppear">Engellenmiş kullanıcılar burada görünecek</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Side - Chat Area -->
-      <div class="flex-1 flex flex-col">
-        <!-- Empty State -->
-        <div id="emptyState" class="flex-1 flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-          <div class="text-center">
-            <div class="w-24 h-24 mx-auto mb-6 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center">
-              <svg class="w-12 h-12 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
-              </svg>
-            </div>
-            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-2" data-lang="welcomeToChat">Sohbete Hoş Geldin</h3>
-            <p class="text-gray-500 dark:text-gray-400" data-lang="selectConversation">Mesajlaşmaya başlamak için bir konuşma seçin</p>
-          </div>
-        </div>
-
-        <!-- Chat Header -->
-        <div id="chatHeader" class="hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-4">
-              <button id="backToSidebarBtn" class="md:hidden p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
-                <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+              <button id="closeSidebarBtn" class="lg:hidden p-2 rounded-full hover:bg-gray-700/50 transition-colors">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
               </button>
-              <div class="relative">
-                <img id="recipientAvatar" src="" alt="" class="w-10 h-10 rounded-full object-cover">
-                <div id="recipientStatus" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white dark:border-gray-800"></div>
-              </div>
-              <div>
-                <div id="recipientName" class="text-lg font-semibold text-gray-900 dark:text-white"></div>
-                <div id="recipientStatusText" class="text-sm text-gray-500 dark:text-gray-400"></div>
+            </div>
+          </div>
+
+          <!-- Navigation Tabs -->
+          <div class="flex border-b border-gray-700">
+            <button id="friendsListTab" class="flex-1 px-4 py-3 text-sm font-medium text-blue-400 border-b-2 border-blue-400 bg-blue-900/20">
+              <span data-lang="friends">Arkadaşlar</span>
+            </button>
+            <button id="friendRequestsTab" class="flex-1 px-4 py-3 text-sm font-medium text-gray-400 hover:text-gray-200 border-b-2 border-transparent hover:border-gray-500 transition-colors duration-200">
+              <span data-lang="requests">İstekler</span>
+              <span id="friendRequestsCount" class="ml-2 bg-red-500 text-white text-xs rounded-full px-2 py-1 hidden">0</span>
+            </button>
+            <button id="blockedUsersTab" class="flex-1 px-4 py-3 text-sm font-medium text-gray-400 hover:text-gray-200 border-b-2 border-transparent hover:border-gray-500 transition-colors duration-200">
+              <span data-lang="blockedTab">Engellenmiş</span>
+            </button>
+          </div>
+
+          <!-- Chat List Content -->
+          <div class="flex-1 overflow-y-auto">
+            <!-- Friends List -->
+            <div id="friendsListContent" class="p-2">
+              <div id="friendsList">
+                <div class="flex items-center justify-center py-12">
+                  <div class="text-center text-gray-400">
+                    <div class="text-4xl mb-3">💬</div>
+                    <p class="text-base" data-lang="noConversations">Henüz konuşma yok</p>
+                    <p class="text-sm text-gray-500 mt-1" data-lang="startConversation">Arkadaşlarınızla sohbet başlatın</p>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="flex items-center space-x-2">
-              <button id="gameInviteBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-title-lang="inviteToGame" title="Oyuna Davet Et">
-               🏓
-              </button>
-              <button id="blockUserBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-title-lang="blockUser" title="Kullanıcıyı Engelle">
-              🚫
-              </button>
+
+            <!-- Friend Requests -->
+            <div id="friendRequestsContent" class="p-2 hidden">
+              <div id="friendRequestsList">
+                <div class="flex items-center justify-center py-12">
+                  <div class="text-center text-gray-400">
+                    <div class="text-4xl mb-3">📨</div>
+                    <p class="text-base" data-lang="noFriendRequests">Arkadaşlık isteği yok</p>
+                    <p class="text-sm text-gray-500 mt-1" data-lang="newRequestsAppear">Yeni istekler burada görünecek</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Blocked Users -->
+            <div id="blockedUsersContent" class="p-2 hidden">
+              <div id="blockedUsersList">
+                <div class="flex items-center justify-center py-12">
+                  <div class="text-center text-gray-400">
+                    <div class="text-4xl mb-3">🚫</div>
+                    <p class="text-base" data-lang="noBlockedUsers">Engellenmiş kullanıcı yok</p>
+                    <p class="text-sm text-gray-500 mt-1" data-lang="blockedUsersAppear">Engellenmiş kullanıcılar burada görünecek</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Messages Area -->
-        <div id="messagesArea" class="hidden flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 p-4 space-y-4">
-          <!-- Messages will be populated here -->
-        </div>
-
-        <!-- Typing Indicator -->
-        <div id="typingIndicator" class="hidden px-6 py-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-          <div class="flex items-center space-x-2 text-gray-500 dark:text-gray-400">
-            <div class="flex space-x-1">
-              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
-              <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
-            </div>
-            <span id="typingText" class="text-sm" data-lang="typing">yazıyor...</span>
-          </div>
-        </div>
-
-        <!-- Message Input -->
-        <div id="messageInput" class="hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4">
-          <div class="flex items-end space-x-3">
-            <!-- File Upload Button -->
-            <button id="fileUploadBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-              <svg class="w-6 h-6 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+        <!-- Right Side - Chat Area -->
+        <div class="flex-1 flex flex-col">
+          <!-- Empty State -->
+          <div id="emptyState" class="flex-1 flex flex-col items-center justify-center bg-gray-900/50 relative">
+            <!-- Mobile Menu Button for Empty State -->
+            <button id="showSidebarBtnEmpty" class="lg:hidden absolute top-4 left-4 p-2 rounded-full hover:bg-gray-700/50 transition-colors">
+              <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
               </svg>
             </button>
-            <input type="file" id="fileInput" class="hidden" accept="image/*,.pdf,.doc,.docx,.txt">
             
-            <!-- Message Input -->
-            <div class="flex-1 relative">
-              <textarea 
-                id="messageTextarea"
-                placeholder="Bir mesaj yazın..."
-                data-placeholder-lang="typeMessage"
-                class="w-full px-4 py-3 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-2xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none max-h-32"
-                rows="1"
-              ></textarea>
-              <button id="sendBtn" class="absolute right-2 bottom-2 p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            <div class="text-center">
+              <div class="w-24 h-24 mx-auto mb-6 bg-blue-600/20 rounded-full flex items-center justify-center border border-blue-500/30">
+                <svg class="w-12 h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+              </div>
+              <h3 class="text-2xl font-semibold text-white mb-2" data-lang="welcomeToChat">Sohbete Hoş Geldin</h3>
+              <p class="text-gray-300" data-lang="selectConversation">Mesajlaşmaya başlamak için bir konuşma seçin</p>
+            </div>
+          </div>
+
+          <!-- Chat Header -->
+          <div id="chatHeader" class="hidden bg-gray-800/90 backdrop-blur-sm border-b border-gray-700 px-4 lg:px-6 py-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-4">
+                <button id="backToSidebarBtn" class="lg:hidden p-2 rounded-full hover:bg-gray-700/50 transition-colors">
+                  <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                  </svg>
+                </button>
+                <button id="showSidebarBtn" class="lg:hidden p-2 rounded-full hover:bg-gray-700/50 transition-colors">
+                  <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                  </svg>
+                </button>
+                <div class="relative">
+                  <img id="recipientAvatar" src="" alt="" class="w-10 h-10 rounded-full object-cover border-2 border-gray-600">
+                  <div id="recipientStatus" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-gray-800"></div>
+                </div>
+                <div>
+                  <div id="recipientName" class="text-lg font-semibold text-white"></div>
+                  <div id="recipientStatusText" class="text-sm text-gray-400"></div>
+                </div>
+              </div>
+              <div class="flex items-center space-x-2">
+                <button id="gameInviteBtn" class="p-2 rounded-full hover:bg-gray-700/50 transition-colors" data-title-lang="inviteToGame" title="Oyuna Davet Et">
+                 🏓
+                </button>
+                <button id="blockUserBtn" class="p-2 rounded-full hover:bg-gray-700/50 transition-colors" data-title-lang="blockUser" title="Kullanıcıyı Engelle">
+                🚫
+                </button>
+              </div>
+            </div>
+          </div>
+
+        <!-- Messages Area -->
+        <div id="messagesArea" class="hidden flex-1 overflow-y-auto bg-gray-900/30 p-3 lg:p-4 space-y-3 lg:space-y-4">
+            <!-- Messages will be populated here -->
+          </div>
+
+        <!-- Typing Indicator -->
+        <div id="typingIndicator" class="hidden px-4 lg:px-6 py-2 bg-gray-800/90 backdrop-blur-sm border-t border-gray-700">
+            <div class="flex items-center space-x-2 text-gray-400">
+              <div class="flex space-x-1">
+                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+              </div>
+              <span id="typingText" class="text-sm" data-lang="typing">yazıyor...</span>
+            </div>
+          </div>
+
+        <!-- Message Input -->
+        <div id="messageInput" class="hidden bg-gray-800/90 backdrop-blur-sm border-t border-gray-700 p-3 lg:p-4">
+          <div class="flex items-end space-x-2 lg:space-x-3">
+              <!-- File Upload Button -->
+              <button id="fileUploadBtn" class="p-2 rounded-full hover:bg-gray-700/50 transition-colors">
+                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
                 </svg>
               </button>
+              <input type="file" id="fileInput" class="hidden" accept="image/*,.pdf,.doc,.docx,.txt">
+              
+              <!-- Message Input -->
+              <div class="flex-1 relative">
+                <textarea 
+                  id="messageTextarea"
+                  placeholder="Bir mesaj yazın..."
+                  data-placeholder-lang="typeMessage"
+                  class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-2xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none max-h-32"
+                  rows="1"
+                ></textarea>
+                <button id="sendBtn" class="absolute right-2 bottom-2 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -336,7 +376,9 @@ export async function ChatPage() {
 }
 
 async function initializeChatFunctionality(userId: number) {
-  await chatManager.initialize(userId);
+  console.log('Initializing chat functionality for user:', userId);
+  const result = await chatManager.initialize(userId);
+  console.log('Chat manager initialization result:', result);
   
   setupFriendsSubTabs();  
   setupMobileResponsiveness();  
@@ -504,10 +546,17 @@ function setupChatFunctionality() {
 
   sendBtn?.addEventListener('click', () => {
     const message = messageTextarea?.value.trim();
+    console.log('Send button clicked, message:', message);
     if (message) {
-      chatManager.sendMessage(message);
-      messageTextarea.value = '';
-      messageTextarea.style.height = 'auto';
+      console.log('Calling chatManager.sendMessage...');
+      const result = chatManager.sendMessage(message);
+      console.log('chatManager.sendMessage result:', result);
+      if (result) {
+        messageTextarea.value = '';
+        messageTextarea.style.height = 'auto';
+      } else {
+        console.error('Failed to send message');
+      }
     }
   });
 
@@ -575,7 +624,9 @@ async function sendGameInviteToCurrentUser() {
   }
 
   try {
+    console.log('Chat: sendGameInvite called for user:', currentChatUser.id);
     const result = await chatAPI.sendGameInvite(currentChatUser.id, 'online');
+    console.log('Chat: sendGameInvite result:', result);
     if (result.success) {
       chatNotifications.showInAppNotification('Oyun daveti gönderildi', 'success');
     } else {
@@ -1025,6 +1076,64 @@ async function displayBlockedUsers(blockedUserIds: number[] = []) {
   }
 };
 
+
+// Responsive sidebar fonksiyonları
+function showSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (sidebar && overlay) {
+    sidebar.classList.remove('-translate-x-full');
+    sidebar.classList.add('translate-x-0');
+    overlay.classList.remove('hidden');
+  }
+}
+
+function hideSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (sidebar && overlay) {
+    sidebar.classList.add('-translate-x-full');
+    sidebar.classList.remove('translate-x-0');
+    overlay.classList.add('hidden');
+  }
+}
+
+// Responsive event listeners
+document.addEventListener('DOMContentLoaded', () => {
+  const showSidebarBtn = document.getElementById('showSidebarBtn');
+  const showSidebarBtnEmpty = document.getElementById('showSidebarBtnEmpty');
+  const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+  const overlay = document.getElementById('sidebarOverlay');
+  
+  if (showSidebarBtn) {
+    showSidebarBtn.addEventListener('click', showSidebar);
+  }
+  
+  if (showSidebarBtnEmpty) {
+    showSidebarBtnEmpty.addEventListener('click', showSidebar);
+  }
+  
+  if (closeSidebarBtn) {
+    closeSidebarBtn.addEventListener('click', hideSidebar);
+  }
+  
+  if (overlay) {
+    overlay.addEventListener('click', hideSidebar);
+  }
+  
+  // Window resize event - desktop'ta sidebar'ı göster
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024) { // lg breakpoint
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      if (sidebar && overlay) {
+        sidebar.classList.remove('-translate-x-full', 'translate-x-0');
+        sidebar.classList.add('lg:translate-x-0');
+        overlay.classList.add('hidden');
+      }
+    }
+  });
+});
 
 // Dil değiştirme event listener'ı ekle
 window.addEventListener('languageChanged', () => {

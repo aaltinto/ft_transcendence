@@ -24,6 +24,7 @@ export function handleWebSocketMessage(
 
         switch (type) {
             case 'PRIVATE_MESSAGE':
+                console.log('Processing PRIVATE_MESSAGE with payload:', payload);
                 chatController.handlePrivateMessage(user.id, payload as PrivateMessagePayload);
                 break;
             case 'FILE_MESSAGE':

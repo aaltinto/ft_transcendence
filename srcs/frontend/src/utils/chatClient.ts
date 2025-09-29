@@ -285,7 +285,9 @@ export class ChatClient {
 
   // Check connection status
   isConnected(): boolean {
-    return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+    const connected = this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+    console.log('WebSocket connection status:', connected, 'readyState:', this.ws?.readyState);
+    return connected;
   }
 
   // Disconnect

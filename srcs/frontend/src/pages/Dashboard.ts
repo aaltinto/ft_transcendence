@@ -1,5 +1,4 @@
 import { navigateTo } from "../router";
-import "../styles/Dashboard.css";
 import fetchWithAuth from "../utils/fetch";
 
 declare global {
@@ -182,43 +181,111 @@ export async function DashboardPage() {
   }
 
   app.innerHTML = `
-  <div class="dashboard-layout relative z-10 h-screen">
-    <div class="flex flex-col overflow-hidden w-full" id="mainContent">
-      <main class="flex-1 overflow-y-auto bg-white/5 backdrop-blur-lg p-3 sm:p-4 md:p-6 lg:p-8">
-        <div class="page-hero">
-          <h1 class="page-title animate-fade-in" data-lang="welcomeTitle">🎮 Oyun Merkezine Hoş Geldin!</h1>
-          <p class="page-subtitle" data-lang="welcomeSubtitle">En eğlenceli pinpon deneyimi için hazır mısın?</p>
+  <!-- Ana Dashboard Container -->
+  <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-30">
+    <!-- Basit Oyun Elementleri -->
+    <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
+    <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
+    <div class="absolute top-1/2 left-20 text-lg opacity-10 animate-bounce" style="animation-delay: 2s;">⚡</div>
+    <div class="absolute top-1/3 right-20 text-lg opacity-15 animate-pulse" style="animation-delay: 0.5s;">🎯</div>
+    
+    <!-- Ana içerik -->
+    <div class="relative z-10 container mx-auto px-4 py-8">
+      <!-- Başlık bölümü -->
+      <div class="text-center mb-12">
+       
+        <h1 class="text-3xl md:text-5xl font-bold text-white mb-4" data-lang="welcomeTitle">
+          YOLO Oyun Merkezine Hoş Geldin!
+        </h1>
+        <p class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto" data-lang="welcomeSubtitle">
+          En eğlenceli pinpon deneyimi için hazır mısın?
+        </p>
+      </div>
+
+      <!-- Oyun kartları grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <!-- Klasik Pong Kartı -->
+        <div class="group relative bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 hover:border-blue-400/50 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/25 cursor-pointer" id="card-start">
+          <div class="text-center">
+            <div class="text-6xl mb-4 group-hover:animate-bounce">🏓</div>
+            <h3 class="text-xl font-bold text-white mb-3" data-lang="classicPong">Klasik Pong</h3>
+            <p class="text-gray-300 mb-6 text-sm leading-relaxed" data-lang="classicPongDesc">
+              Nostaljik pinpon oyununu oyna
+            </p>
+            <button class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-blue-500/25" data-lang="startGame">
+              Oyuna Başla
+            </button>
+          </div>
         </div>
-        <div class="cards-grid">
-          <div class="game-card rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-start">
-            <div class="text-center">
-              <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-2 sm:mb-3 md:mb-4 animate-bounce-slow">🏓</div>
-              <h3 class="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-white mb-2 sm:mb-3" data-lang="classicPong">Klasik Pong</h3>
-              <p class="text-blue-200 mb-3 sm:mb-4 text-xs sm:text-sm md:text-base leading-tight" data-lang="classicPongDesc">Nostaljik pinpon oyununu oyna</p>
-              <button class="btn btn-primary text-xs sm:text-sm md:text-base px-3 sm:px-4 py-2 sm:py-2.5" data-lang="startGame">Oyuna Başla</button>
-            </div>
-          </div>
-          <div class="game-card rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 transition-all duration-300 transform hover:scale-105 cursor-pointer" id="card-chat">
-            <div class="text-center">
-              <div class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl mb-2 sm:mb-3 md:mb-4">💬</div>
-              <h3 class="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-white mb-2 sm:mb-3" data-lang="chat">Sohbet</h3>
-              <p class="text-blue-200 mb-3 sm:mb-4 text-xs sm:text-sm md:text-base leading-tight" data-lang="chatDesc">Diğer oyuncularla sohbet et</p>
-              <button class="btn btn-pink text-xs sm:text-sm md:text-base px-3 sm:px-4 py-2 sm:py-2.5" data-lang="openChat">Sohbeti Aç</button>
-            </div>
+
+        <!-- Sohbet Kartı -->
+        <div class="group relative bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 hover:border-pink-400/50 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-pink-500/25 cursor-pointer" id="card-chat">
+          <div class="text-center">
+            <div class="text-6xl mb-4 group-hover:animate-bounce">💬</div>
+            <h3 class="text-xl font-bold text-white mb-3" data-lang="chat">Sohbet</h3>
+            <p class="text-gray-300 mb-6 text-sm leading-relaxed" data-lang="chatDesc">
+              Diğer oyuncularla sohbet et
+            </p>
+            <button class="w-full bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-pink-500/25" data-lang="openChat">
+              Sohbeti Aç
+            </button>
           </div>
         </div>
-        <div class="panel-card">
-          <div class="panel-title"><span class="text-2xl">🥇</span><span data-lang="leaderboard">Lider Tablosu</span></div>
-          <div id="leaderboardList">
-          </div>
-          <div class="mt-2" style="text-align:center" id="showMoreBtn">
+
+        <!-- Turnuva Kartı -->
+        <div class="group relative bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 hover:border-yellow-400/50 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-yellow-500/25 cursor-pointer" id="card-tournament">
+          <div class="text-center">
+            <div class="text-6xl mb-4 group-hover:animate-bounce">🏆</div>
+            <h3 class="text-xl font-bold text-white mb-3" data-lang="tournament">Turnuva</h3>
+            <p class="text-gray-300 mb-6 text-sm leading-relaxed" data-lang="tournamentDesc">
+              Şampiyonluk için yarış
+            </p>
+            <button class="w-full bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-yellow-500/25" data-lang="joinTournament">
+              Turnuvaya Katıl
+            </button>
           </div>
         </div>
-        </main>
+
+        <!-- Çok Oyunculu Kartı -->
+        <div class="group relative bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 hover:border-green-400/50 transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-green-500/25 cursor-pointer" id="card-multiplayer">
+          <div class="text-center">
+            <div class="text-6xl mb-4 group-hover:animate-bounce">👥</div>
+            <h3 class="text-xl font-bold text-white mb-3" data-lang="multiplayer">Çok Oyunculu</h3>
+            <p class="text-gray-300 mb-6 text-sm leading-relaxed" data-lang="multiplayerDesc">
+              Arkadaşlarınla pinpon oyna
+            </p>
+            <button class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-green-500/25" data-lang="joinRoom">
+              Odaya Katıl
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lider tablosu bölümü -->
+      <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-8 border border-gray-700 shadow-2xl">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 bg-yellow-600/20 rounded-full flex items-center justify-center border border-yellow-500/30">
+            <span class="text-2xl">🥇</span>
+          </div>
+          <h2 class="text-2xl font-bold text-white" data-lang="leaderboard">Lider Tablosu</h2>
+        </div>
+        <div id="leaderboardList" class="space-y-4">
+          <!-- Lider tablosu içeriği buraya gelecek -->
+        </div>
+        <div class="text-center mt-6" id="showMoreBtn">
+          <!-- Daha fazla göster butonu buraya gelecek -->
+        </div>
+      </div>
     </div>
-  </div>
-  <div id="notification" class="fixed top-4 right-4 z-50 hidden">
-    <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl p-4 text-white shadow-lg"><div class="flex items-center space-x-3"><span id="notificationIcon" class="text-2xl"></span><span id="notificationText"></span></div></div>
+
+    <!-- Bildirim sistemi -->
+    <div id="notification" class="fixed top-4 right-4 z-50 hidden">
+      <div class="bg-gray-800/95 backdrop-blur-sm border border-gray-600 rounded-xl p-4 text-white shadow-lg">
+        <div class="flex items-center space-x-3">
+          <span id="notificationIcon" class="text-2xl"></span>
+          <span id="notificationText"></span>
+        </div>
+      </div>
     </div>
   `;
 
@@ -235,15 +302,20 @@ export async function DashboardPage() {
   };
 
   const errorMsg = `
-          <div class="flex flex-col items-center justify-center py-8">
-            <svg class="w-12 h-12 text-red-400 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" fill="none"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5" />
-            </svg>
-            <h4 class="text-lg font-semibold text-red-500 mb-1">Unable to load leaderboard</h4>
-            <p class="text-gray-400 text-sm text-center max-w-xs">
-              We couldn't retrieve the leaderboard at this time. Please check your connection or try again later.
+          <div class="flex flex-col items-center justify-center py-12">
+            <div class="bg-red-500/10 rounded-full p-6 mb-6">
+              <svg class="w-16 h-16 text-red-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5" />
+              </svg>
+            </div>
+            <h4 class="text-xl font-bold text-red-400 mb-3">Lider tablosu yüklenemedi</h4>
+            <p class="text-gray-300 text-center max-w-md leading-relaxed">
+              Lider tablosu şu anda alınamıyor. Lütfen bağlantınızı kontrol edin veya daha sonra tekrar deneyin.
             </p>
+            <button onclick="location.reload()" class="mt-6 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-semibold py-2 px-6 rounded-lg transition-all duration-300 transform hover:scale-105">
+              Tekrar Dene
+            </button>
           </div>
         `;
   let limit = 3;
@@ -286,19 +358,19 @@ export async function DashboardPage() {
         .map((user, idx) => {
           const medal = medals[idx] || { icon: "", bg: "bg-white/5" };
           return `
-        <div class="flex items-center justify-between rounded-xl px-4 py-3 mb-3 ${
+        <div class="flex items-center justify-between rounded-xl px-6 py-4 mb-4 ${
           medal.bg
-        } leaderboard-user cursor-pointer" data-username="${user.username}">
-          <div class="flex items-center gap-3">
-            <span class="text-2xl">${medal.icon || user.rank}</span>
+        } border border-white/10 hover:border-white/20 transition-all duration-300 hover:scale-105 hover:shadow-lg leaderboard-user cursor-pointer group" data-username="${user.username}">
+          <div class="flex items-center gap-4">
+            <span class="text-3xl group-hover:scale-110 transition-transform duration-300">${medal.icon || user.rank}</span>
             <img src="${user.avatar_url}" alt="${
             user.display_name
-          }" class="w-9 h-9 rounded-full border-2 border-white/20 object-cover" />
+          }" class="w-12 h-12 rounded-full border-2 border-white/30 object-cover group-hover:border-white/50 transition-all duration-300" />
             <div>
-              <div class="font-semibold text-white">${
+              <div class="font-bold text-white text-lg group-hover:text-blue-200 transition-colors duration-300">${
                 user.display_name || user.username
               }</div>
-              <div class="text-xs text-blue-200">${
+              <div class="text-sm text-blue-200 group-hover:text-blue-100 transition-colors duration-300">${
                 user.matches_played == 0
                   ? 0
                   : Math.round((user.matches_won / user.matches_played) * 100)
@@ -307,7 +379,10 @@ export async function DashboardPage() {
           }</span></div>
             </div>
           </div>
-          <div class="text-right text-blue-100 font-bold text-lg">${user.score.toLocaleString()}</div>
+          <div class="text-right">
+            <div class="text-blue-100 font-bold text-xl group-hover:text-white transition-colors duration-300">${user.score.toLocaleString()}</div>
+            <div class="text-xs text-gray-400">Puan</div>
+          </div>
         </div>
       `;
         })
@@ -316,7 +391,7 @@ export async function DashboardPage() {
       const showMoreBtn = qs("#showMoreBtn");
       if (showMoreBtn) {
         if (data.count > 3 && limit + offset < data.count) {
-          showMoreBtn.innerHTML = `<button id="leaderboardToggle" class="btn" data-lang="showMore">Daha Fazla Göster</button>`;
+          showMoreBtn.innerHTML = `<button id="leaderboardToggle" class="bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-purple-500/25" data-lang="showMore">Daha Fazla Göster</button>`;
           const showMore = qs("#leaderboardToggle");
           if (showMore) {
             showMore.addEventListener("click", async () => {
@@ -373,7 +448,7 @@ export async function DashboardPage() {
   });
 
   // Sohbeti Aç butonuna tıklandığında da chat sayfasına git
-  const openChatBtn = qs("#card-chat").querySelector(".btn-pink");
+  const openChatBtn = qs("#card-chat").querySelector("button");
   if (openChatBtn) {
     console.log("Open chat button found and event listener added");
     openChatBtn.addEventListener("click", (e) => {
@@ -383,6 +458,36 @@ export async function DashboardPage() {
     });
   } else {
     console.log("Open chat button NOT found!");
+  }
+
+  // Tournament card click handlers
+  qs("#card-tournament").addEventListener("click", () => {
+    console.log("Tournament card clicked - navigating to /game");
+    navigateTo("/game");
+  });
+
+  const tournamentBtn = qs("#card-tournament").querySelector("button");
+  if (tournamentBtn) {
+    tournamentBtn.addEventListener("click", (e) => {
+      console.log("Tournament button clicked - navigating to /game");
+      e.stopPropagation();
+      navigateTo("/game");
+    });
+  }
+
+  // Multiplayer card click handlers
+  qs("#card-multiplayer").addEventListener("click", () => {
+    console.log("Multiplayer card clicked - navigating to /game");
+    navigateTo("/game");
+  });
+
+  const multiplayerBtn = qs("#card-multiplayer").querySelector("button");
+  if (multiplayerBtn) {
+    multiplayerBtn.addEventListener("click", (e) => {
+      console.log("Multiplayer button clicked - navigating to /game");
+      e.stopPropagation();
+      navigateTo("/game");
+    });
   }
 
   // Language update function for dynamic content

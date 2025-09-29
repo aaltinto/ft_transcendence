@@ -192,16 +192,24 @@ export class ChatAPI {
   async sendFriendRequest(friendId: number): Promise<{ success: boolean; error?: string }> {
     try {
       const userId = this.getCurrentUserId();
+      console.log('ChatAPI: sendFriendRequest - userId:', userId, 'friendId:', friendId);
+      
       if (!userId) return { success: false, error: 'User not authenticated' };
 
-      const response = await fetchWithAuth(`${this.userBaseUrl}/profile/${userId}/friend-request`, {
+      const url = `${this.userBaseUrl}/profile/${userId}/friend-request`;
+      console.log('ChatAPI: sendFriendRequest - URL:', url);
+      
+      const response = await fetchWithAuth(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ friendId })
       });
       
+      console.log('ChatAPI: sendFriendRequest - Response status:', response.status);
+      
       if (!response.ok) {
         const error = await response.json();
+        console.log('ChatAPI: sendFriendRequest - Error response:', error);
         return { success: false, error: error.error || 'Failed to send friend request' };
       }
 

@@ -1,7 +1,5 @@
-// import { navigateTo } from "../router";
 import user from "../utils/user";
 import fetchWithAuth from "../utils/fetch";
-import "../styles/Dashboard.css";
 import { chatAPI } from "../utils/chatApi.js";
 import friendsActions from "../utils/friends";
 import { navigateTo } from "../router";
@@ -202,8 +200,14 @@ export async function ProfilePage(
   });
   if (!response.ok) {
     app.innerHTML = `
-      <div class="flex items-center justify-center min-h-[60vh]">
-        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20 shadow-lg max-w-lg w-full text-center">
+      <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden flex items-center justify-center pt-30">
+        <!-- Basit Oyun Elementleri -->
+        <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
+        <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
+        <div class="absolute top-1/2 left-20 text-lg opacity-10 animate-bounce" style="animation-delay: 2s;">⚡</div>
+        <div class="absolute top-1/3 right-20 text-lg opacity-15 animate-pulse" style="animation-delay: 0.5s;">🎯</div>
+        
+        <div class="relative z-10 bg-gray-800/90 backdrop-blur-sm rounded-2xl p-8 border border-gray-700 shadow-2xl max-w-lg w-full text-center">
           <div class="flex flex-col items-center">
             <div class="text-6xl mb-4 text-red-400">⚠️</div>
             <h2 class="text-2xl font-bold text-white mb-2">${
@@ -214,7 +218,7 @@ export async function ProfilePage(
             <p class="text-gray-300 mb-4">
               Profil bilgileri alınırken bir hata oluştu. Lütfen daha sonra tekrar deneyin veya sayfayı yenileyin.
             </p>
-            <button onclick="location.reload()" class="mt-2 bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-xl transition-all duration-200 border border-purple-500/30">
+            <button onclick="location.reload()" class="mt-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-2 rounded-xl transition-all duration-200 border border-blue-500/30">
               Sayfayı Yenile
             </button>
           </div>
@@ -251,16 +255,24 @@ export async function ProfilePage(
   console.log(friendsList);
 
   app.innerHTML = `
-      <!-- Profile Content -->
-      <div class="container mx-auto px-4 py-8">
+    <!-- Ana Container -->
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden">
+      <!-- Basit Oyun Elementleri -->
+      <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
+      <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
+      <div class="absolute top-1/2 left-20 text-lg opacity-10 animate-bounce" style="animation-delay: 2s;">⚡</div>
+      <div class="absolute top-1/3 right-20 text-lg opacity-15 animate-pulse" style="animation-delay: 0.5s;">🎯</div>
+      
+      <!-- Profile Container -->
+      <div class="relative z-10 container mx-auto px-4 py-8 pt-30">
         <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           <!-- Sol Panel - Profil Bilgileri -->
           <div class="lg:col-span-1">
-            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
+            <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 shadow-2xl">
               <!-- Avatar ve Temel Bilgiler -->
               <div class="text-center mb-6">
-                <div id="profileAvatar" class="w-24 h-24 mx-auto bg-gradient-to-br from-purple-500 to-blue-600 rounded-full flex items-center justify-center text-4xl cursor-pointer hover:scale-110 transition-transform duration-200 border-4 border-white/30">
+                <div id="profileAvatar" class="w-24 h-24 mx-auto bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-4xl cursor-pointer hover:scale-110 transition-transform duration-200 border-4 border-blue-500/30">
                   <img src="${
                     userProfile.avatar_url || "/uploads/default.jpeg"
                   }" alt="Avatar" class="w-full h-full object-cover rounded-full"/>
@@ -294,25 +306,25 @@ export async function ProfilePage(
                   ${
                     User.getUserId() === userProfile.user_id
                       ? `
-                    <button id="editProfileBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-purple-500/30" data-lang="editProfile">
+                    <button id="editProfileBtn" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-blue-500/30" data-lang="editProfile">
                       ✏️ Düzenle
                     </button>
-                    <button id="friendsBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-blue-500/30">
+                    <button id="friendsBtn" class="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30">
                       <span data-lang="friends">👥 Arkadaşlar</span> ${friendsList?.friendsCount}
                     </button>
                   `
                       : `
                     ${
                       friend_status === "none"
-                        ? `<button id="addFriendBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30" data-lang="addFriend">
+                        ? `<button id="addFriendBtn" class="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30" data-lang="addFriend">
                             Arkadaş Ekle
                           </button>`
                         : friend_status === "pending"
-                        ? `<button class="w-full bg-yellow-600 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-yellow-500/30" disabled data-lang="waiting">
+                        ? `<button class="w-full bg-gradient-to-r from-yellow-600 to-orange-600 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-yellow-500/30" disabled data-lang="waiting">
                             Bekliyor
                           </button>`
                         : friend_status === "accepted"
-                        ? `<button id="removeFriendBtn" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-red-500/30" data-lang="removeFriend">
+                        ? `<button id="removeFriendBtn" class="w-full bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-red-500/30" data-lang="removeFriend">
                             Arkadaşlıktan Çıkar
                           </button>`
                         : ""
@@ -323,15 +335,15 @@ export async function ProfilePage(
               </div>
 
               <div class="space-y-4">
-                <div class="bg-white/5 rounded-xl p-4">
+                <div class="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
                   <div class="flex justify-between items-center">
                     <span class="text-gray-300" data-lang="ranking">Sıralama</span>
-                    <span class="text-2xl font-bold text-yellow-500">#${
+                    <span class="text-2xl font-bold text-yellow-400">#${
                       rank.rank
                     }</span>
                   </div>
                 </div>
-                <div class="bg-white/5 rounded-xl p-4">
+                <div class="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
                   <div class="flex justify-between items-center">
                     <span class="text-gray-300" data-lang="totalScore">Toplam Puan</span>
                     <span class="text-2xl font-bold text-purple-400">${
@@ -347,31 +359,31 @@ export async function ProfilePage(
           <div class="lg:col-span-2 space-y-8">
             
             <!-- Oyun İstatistikleri -->
-            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
+            <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 shadow-2xl">
               <h3 class="text-xl font-bold text-white mb-6 flex items-center">
                 <span class="text-2xl mr-3">📊</span>
                 <span data-lang="gameStatistics">Oyun İstatistikleri</span>
               </h3>
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="bg-white/5 rounded-xl p-4 text-center">
+                <div class="bg-gray-700/50 rounded-xl p-4 text-center border border-gray-600">
                   <div class="text-3xl font-bold text-blue-400">${
                     userProfile.matches_played
                   }</div>
                   <div class="text-gray-300 text-sm" data-lang="totalGames">Toplam Oyun</div>
                 </div>
-                <div class="bg-white/5 rounded-xl p-4 text-center">
+                <div class="bg-gray-700/50 rounded-xl p-4 text-center border border-gray-600">
                   <div class="text-3xl font-bold text-green-400">${
                     userProfile.matches_won
                   }</div>
                   <div class="text-gray-300 text-sm" data-lang="wins">Galibiyet</div>
                 </div>
-                <div class="bg-white/5 rounded-xl p-4 text-center">
+                <div class="bg-gray-700/50 rounded-xl p-4 text-center border border-gray-600">
                   <div class="text-3xl font-bold text-red-400">${
                     userProfile.matches_played - userProfile.matches_won
                   }</div>
                   <div class="text-gray-300 text-sm" data-lang="losses">Mağlubiyet</div>
                 </div>
-                <div class="bg-white/5 rounded-xl p-4 text-center">
+                <div class="bg-gray-700/50 rounded-xl p-4 text-center border border-gray-600">
                   <div class="text-3xl font-bold text-purple-400">${
                     userProfile.matches_played == 0
                       ? 0
@@ -387,7 +399,7 @@ export async function ProfilePage(
             </div>
 
           <!-- Son Maçlar -->
-            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 shadow-lg">
+            <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 shadow-2xl">
               <h3 class="text-xl font-bold text-white mb-6 flex items-center">
                 <span class="text-2xl mr-3">🎮</span>
                 <span data-lang="recentMatches">Son Maçlar</span>
@@ -411,7 +423,7 @@ export async function ProfilePage(
 
     <!-- Friends Modal -->
     <div id="friendsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-      <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-lg w-full max-h-[80vh] overflow-hidden">
+      <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 max-w-lg w-full max-h-[80vh] overflow-hidden shadow-2xl">
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-xl font-bold text-white flex items-center">
             <span class="text-2xl mr-3">👥</span>
@@ -422,7 +434,7 @@ export async function ProfilePage(
           </button>
           </div>
           <div class="flex justify-end mb-4">
-            <button id="friendRequestsBtn" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1 rounded-xl transition-all duration-200 border border-blue-500/30" data-lang="friendshipRequests">
+            <button id="friendRequestsBtn" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-3 py-1 rounded-xl transition-all duration-200 border border-blue-500/30" data-lang="friendshipRequests">
               Arkadaşlık İstekleri
             </button>
           </div>
@@ -437,7 +449,7 @@ export async function ProfilePage(
             <div class="text-6xl mb-4">👥</div>
             <p class="text-xl font-medium mb-3 text-white" data-lang="noFriendsYet">Henüz arkadaşınız yok</p>
             <p class="text-sm text-gray-300 mb-4" data-lang="noFriendsDescription">Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!</p>
-            <div class="flex items-center justify-center space-x-2 text-purple-400">
+            <div class="flex items-center justify-center space-x-2 text-blue-400">
               <span class="text-sm">💡</span>
               <span class="text-sm" data-lang="friendsTipText">İpucu: Profil sayfalarından arkadaş ekleyebilirsiniz</span>
             </div>
@@ -452,12 +464,12 @@ export async function ProfilePage(
     offset = 0,
     append = false
   ) {
-    const errorMsg = `<div class="flex flex-col items-center justify-center py-12 bg-white/5 rounded-xl shadow-inner">
+    const errorMsg = `      <div class="flex flex-col items-center justify-center py-12 bg-gray-700/50 rounded-xl border border-gray-600">
       <h4 class="text-xl font-semibold text-white mb-2">Hiç Son Maç Yok</h4>
       <p class="text-gray-300 mb-3 text-center max-w-xs">
       Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
       </p>
-      <div class="flex items-center space-x-2 text-purple-300">
+      <div class="flex items-center space-x-2 text-blue-300">
       <span class="text-lg">💡</span>
       <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
       </div>
@@ -486,9 +498,9 @@ export async function ProfilePage(
       recentMatchesList.innerHTML += recentMatches.matches
         .map(
           (match) => `
-      <div class="bg-white/5 rounded-xl p-4 flex justify-between items-center hover:bg-white/10 transition-colors duration-200">
+      <div class="bg-gray-700/50 rounded-xl p-4 flex justify-between items-center hover:bg-gray-600/50 transition-colors duration-200 border border-gray-600">
         <div class="flex items-center space-x-4">
-          <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-xl">
+          <div class="w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-xl">
             🏓
           </div>
           <div>
@@ -534,7 +546,7 @@ export async function ProfilePage(
         recentMatchesShowMore.innerHTML = "";
         if (recentMatches.count > count) {
           recentMatchesShowMore.innerHTML = `
-      <button id="recentMatchesToggle" class="btn bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-xl transition-all duration-200">
+      <button id="recentMatchesToggle" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-blue-500/30">
         Daha Fazla Göster
       </button>`;
         }
