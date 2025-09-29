@@ -73,7 +73,9 @@ export async function ChatPage() {
     friendRequestSent: "Arkadaşlık isteği gönderildi",
     sentFriendRequest: "Arkadaşlık isteği gönderdi",
     blockedStatus: "Engellenmiş",
-    userIdLabel: "Kullanıcı ID:"
+    userIdLabel: "Kullanıcı ID:",
+    gameInviteReceived: "Oyun Daveti!",
+    gameInviteMessage: "sizi oyununa davet etti!"
   });
 
   Object.assign(window.languages.en, {
@@ -104,7 +106,9 @@ export async function ChatPage() {
     friendRequestSent: "Friend request sent",
     sentFriendRequest: "Sent friend request",
     blockedStatus: "Blocked",
-    userIdLabel: "User ID:"
+    userIdLabel: "User ID:",
+    gameInviteReceived: "Game Invite!",
+    gameInviteMessage: "invited you to a game!"
   });
 
   Object.assign(window.languages.ru, {
@@ -135,7 +139,9 @@ export async function ChatPage() {
     friendRequestSent: "Запрос в друзья отправлен",
     sentFriendRequest: "Отправил запрос в друзья",
     blockedStatus: "Заблокирован",
-    userIdLabel: "ID пользователя:"
+    userIdLabel: "ID пользователя:",
+    gameInviteReceived: "Приглашение в игру!",
+    gameInviteMessage: "пригласил вас в игру!"
   });
 
   if (!window.currentLanguage) {
@@ -339,6 +345,7 @@ export async function ChatPage() {
         </div>
       </div>
     </div>
+
   `;
 
   // Initialize chat functionality
@@ -673,7 +680,7 @@ function displayMessages(messages: any[]) {
       (new Date(message.created_at).getTime() - new Date(prevMessage.created_at).getTime()) > 5 * 60 * 1000; // 5 minutes
     
     // NEW: Handle game invite messages
-    if (message.message_type === 'game_invite') {
+    if (message.message_type === 'GAME_INVITE') {
       const lang = window.languages![window.currentLanguage!];
       return `
         <div class="flex ${isOwn ? 'justify-end' : 'justify-start'} mb-2">
@@ -1147,6 +1154,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
 
 // Dil değiştirme event listener'ı ekle
 window.addEventListener('languageChanged', () => {

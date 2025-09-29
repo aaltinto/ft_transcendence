@@ -74,6 +74,10 @@ export async function GamePage() {
     localGameDesc: "Aynı bilgisayarda arkadaşınla oyna",
     onlineGameMode: "🌐 Online Oyun",
     onlineGameDesc: "İnternette rastgele rakiple oyna",
+    gameInviteCode: "🎯 Oyun Davet Kodu",
+    enterInviteCode: "Davet kodunu girin...",
+    joinWithCode: "Katıl",
+    inviteCodeDesc: "Arkadaşınla oynamak için davet kodunu girin",
     playWithFriend: "👥 Arkadaşınla Oyna", // NEW
     playWithFriendDesc: "Online arkadaşlarınla özel oyun", // NEW
     tournamentMode: "🏆 Turnuva Modu", 
@@ -124,6 +128,10 @@ export async function GamePage() {
     localGameDesc: "Play with your friend on same computer",
     onlineGameMode: "🌐 Online Game",
     onlineGameDesc: "Play with random opponent online",
+    gameInviteCode: "🎯 Game Invite Code",
+    enterInviteCode: "Enter invite code...",
+    joinWithCode: "Join",
+    inviteCodeDesc: "Enter invite code to play with your friend",
     playWithFriend: "👥 Play with Friend", // NEW
     playWithFriendDesc: "Private game with online friends", // NEW
     tournamentMode: "🏆 Tournament Mode",
@@ -174,6 +182,10 @@ export async function GamePage() {
     localGameDesc: "Играйте с другом на одном компьютере",
     onlineGameMode: "🌐 Онлайн игра",
     onlineGameDesc: "Играйте с случайным противником онлайн",
+    gameInviteCode: "🎯 Код приглашения в игру",
+    enterInviteCode: "Введите код приглашения...",
+    joinWithCode: "Присоединиться",
+    inviteCodeDesc: "Введите код приглашения, чтобы играть с другом",
     playWithFriend: "👥 Играть с другом", // NEW
     playWithFriendDesc: "Приватная игра с друзьями онлайн", // NEW
     tournamentMode: "🏆 Турнирный режим",
@@ -248,8 +260,55 @@ export async function GamePage() {
           </div>
         </div>
         
-        <!-- Game Controls -->
-        <div class="flex justify-center space-x-6 mb-8">
+        <!-- Game Mode Selection -->
+        <div class="text-center mb-8">
+          <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 shadow-2xl">
+            <h2 class="text-2xl font-bold text-white mb-6" data-lang="gameModeSelection">🎮 Oyun Modu Seç</h2>
+            
+            <!-- Local Game Mode -->
+            <div class="mb-6">
+              <button id="localModeBtn" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white mb-2" data-lang="localGameMode">
+                🏠 Yerel Oyun (2 Oyuncu)
+              </button>
+              <p class="text-gray-400 text-sm" data-lang="localGameDesc">Aynı bilgisayarda arkadaşınla oyna</p>
+            </div>
+            
+            <!-- Online Game Mode -->
+            <div class="mb-6">
+              <button id="onlineModeBtn" class="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white mb-2" data-lang="onlineGameMode">
+                🌐 Online Oyun
+              </button>
+              <p class="text-gray-400 text-sm" data-lang="onlineGameDesc">Rastgele rakip ile online oyna</p>
+            </div>
+            
+            <!-- Game Invite Code -->
+            <div class="mb-6">
+              <div class="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
+                <h3 class="text-lg font-semibold text-white mb-3" data-lang="gameInviteCode">🎯 Oyun Davet Kodu</h3>
+                <div class="flex space-x-2">
+                  <input 
+                    type="text" 
+                    id="gameInviteCodeInput" 
+                    placeholder="Davet kodunu girin..." 
+                    class="flex-1 px-4 py-2 bg-gray-600 border border-gray-500 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    data-placeholder-lang="enterInviteCode"
+                  >
+                  <button 
+                    id="joinWithCodeBtn" 
+                    class="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 px-6 py-2 rounded-lg font-bold text-white transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                    data-lang="joinWithCode"
+                  >
+                    Katıl
+                  </button>
+                </div>
+                <p class="text-gray-400 text-xs mt-2" data-lang="inviteCodeDesc">Arkadaşınla oynamak için davet kodunu girin</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Controls (initially hidden) -->
+        <div class="flex justify-center space-x-6 mb-8 hidden" id="gameControls">
           <button id="startBtn" class="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 px-10 py-4 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white" data-lang="startGame">
             🚀 Oyuna Başla
           </button>
@@ -337,6 +396,57 @@ export async function GamePage() {
         window.__gameClient = undefined;
       }
       navigateTo('/');
+    });
+  }
+
+  // Game mode selection event listeners
+  const localModeBtn = document.getElementById('localModeBtn');
+  const onlineModeBtn = document.getElementById('onlineModeBtn');
+  const joinWithCodeBtn = document.getElementById('joinWithCodeBtn');
+  const gameInviteCodeInput = document.getElementById('gameInviteCodeInput') as HTMLInputElement;
+
+  if (localModeBtn) {
+    localModeBtn.addEventListener('click', () => {
+      // Hide mode selection, show game controls
+      document.querySelector('.text-center.mb-8')?.classList.add('hidden');
+      document.getElementById('gameControls')?.classList.remove('hidden');
+      
+      // Start local mode
+      if (window.__gameClient) {
+        window.__gameClient.startLocalMode();
+      }
+    });
+  }
+
+  if (onlineModeBtn) {
+    onlineModeBtn.addEventListener('click', () => {
+      // Hide mode selection, show game controls
+      document.querySelector('.text-center.mb-8')?.classList.add('hidden');
+      document.getElementById('gameControls')?.classList.remove('hidden');
+      
+      // Start online mode
+      if (window.__gameClient) {
+        window.__gameClient.startOnlineMode();
+      }
+    });
+  }
+
+  if (joinWithCodeBtn && gameInviteCodeInput) {
+    joinWithCodeBtn.addEventListener('click', () => {
+      const inviteCode = gameInviteCodeInput.value.trim();
+      if (!inviteCode) {
+        alert('Lütfen bir davet kodu girin!');
+        return;
+      }
+      
+      // Hide mode selection, show game controls
+      document.querySelector('.text-center.mb-8')?.classList.add('hidden');
+      document.getElementById('gameControls')?.classList.remove('hidden');
+      
+      // Join game with invite code
+      if (window.__gameClient) {
+        window.__gameClient.joinGameWithCode(inviteCode);
+      }
     });
   }
 

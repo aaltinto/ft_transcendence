@@ -98,7 +98,7 @@ export class ChatController {
         }
     }
 
-    public handleGameInvite(senderId: number, payload: GameInvitePayload) {
+    public async handleGameInvite(senderId: number, payload: GameInvitePayload) {
         const { recipientId, gameMode } = payload;
         if (chatRepository.isUserBlocked(recipientId, senderId)) return;
 
@@ -108,16 +108,20 @@ export class ChatController {
         // Generate a unique invite ID
         const inviteId = Math.random().toString(36).substr(2, 9);
         
-        // Save invite message (simple approach for now)
+        // Save game invite to database
+        chatRepository.saveGameInvite(inviteId, senderId, recipientId, gameMode);
+        
+        // Save invite message
         chatRepository.saveMessage(conversation.id, senderId, `Oyun daveti: ${gameMode} (ID: ${inviteId})`, 'game_invite');
 
+        const senderUsername = await this.getUsernameById(senderId);
         this.sendMessageToUser(recipientId, {
             type: 'GAME_INVITE_RECEIVED',
             payload: { 
                 senderId, 
                 gameMode,
                 inviteId,
-                senderUsername: this.getUsernameById(senderId)
+                senderUsername
             }
         });
     }
@@ -132,13 +136,19 @@ export class ChatController {
                 const result = await this.createPrivateGameForUsers(senderId, responderId);
                 
                 if (result.success) {
+                    // Get usernames for both players
+                    const [responderUsername, senderUsername] = await Promise.all([
+                        this.getUsernameById(responderId),
+                        this.getUsernameById(senderId)
+                    ]);
+                    
                     // Notify both players that the invite was accepted and game is ready
                     this.sendMessageToUser(senderId, {
                         type: 'GAME_INVITE_ACCEPTED',
                         payload: { 
                             responderId,
                             inviteId,
-                            responderUsername: this.getUsernameById(responderId),
+                            responderUsername,
                             gameReady: true,
                             message: 'Oyun daveti kabul edildi! Game sayfasına geçebilirsiniz.'
                         }
@@ -149,7 +159,7 @@ export class ChatController {
                         payload: { 
                             senderId,
                             inviteId,
-                            senderUsername: this.getUsernameById(senderId),
+                            senderUsername,
                             gameReady: true,
                             message: 'Oyun daveti kabul edildi! Game sayfasına geçebilirsiniz.'
                         }
@@ -189,13 +199,16 @@ export class ChatController {
                 });
             }
         } else {
+            // Get responder username for decline notification
+            const responderUsername = await this.getUsernameById(responderId);
+            
             // Notify sender that invite was declined
             this.sendMessageToUser(senderId, {
                 type: 'GAME_INVITE_DECLINED',
                 payload: { 
                     responderId,
                     inviteId,
-                    responderUsername: this.getUsernameById(responderId)
+                    responderUsername
                 }
             });
         }
@@ -231,10 +244,23 @@ export class ChatController {
         }
     }
 
-    // DÜZELTME: getUsernameById fonksiyonu ekle
-    private getUsernameById(userId: number): string {
-        // Bu fonksiyon eksikti, basit bir implementasyon
-        return `User${userId}`; // Gerçek uygulamada database'den çekilmeli
+    // Get username by ID from User Service
+    private async getUsernameById(userId: number): Promise<string> {
+        try {
+            const userServiceUrl = process.env.USER_SERVICE_URL || 'http://user-service:3003';
+            const response = await fetch(`${userServiceUrl}/profile/${userId}`);
+            
+            if (response.ok) {
+                const userData = await response.json();
+                return userData.username || `User${userId}`;
+            } else {
+                console.warn(`Failed to fetch username for user ${userId}, using fallback`);
+                return `User${userId}`;
+            }
+        } catch (error) {
+            console.error(`Error fetching username for user ${userId}:`, error);
+            return `User${userId}`;
+        }
     }
 
     public async getUserConversations(userId: number) {

@@ -5,12 +5,13 @@ import {
     TypingPayload,
     MessagesReadPayload,
     GameInvitePayload,
+    GameInviteResponsePayload,
     FileMessagePayload
 } from '../types/index.js';
 import { ChatController } from '../classes/ChatController.js';
 
 
-export function handleWebSocketMessage(
+export async function handleWebSocketMessage(
     message: string,
     user: { id: number, username: string },
     socket: any,
@@ -40,7 +41,10 @@ export function handleWebSocketMessage(
                 chatController.handleMessagesRead(payload as MessagesReadPayload);
                 break;
             case 'GAME_INVITE':
-                chatController.handleGameInvite(user.id, payload as GameInvitePayload);
+                await chatController.handleGameInvite(user.id, payload as GameInvitePayload);
+                break;
+            case 'GAME_INVITE_RESPONSE':
+                await chatController.handleGameInviteResponse(user.id, payload as GameInviteResponsePayload);
                 break;
             default:
                 socket.send(JSON.stringify({ type: 'ERROR', message: `Unknown command: ${type}` }));

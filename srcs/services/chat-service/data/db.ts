@@ -39,7 +39,7 @@ function initializeDatabase() {
             conversation_id INTEGER NOT NULL,
             sender_id INTEGER NOT NULL,
             content TEXT NOT NULL,
-            message_type TEXT CHECK(message_type IN ('text', 'file', 'image', 'document', 'game_invite', 'tournament_notification')) NOT NULL DEFAULT 'text',
+            message_type TEXT CHECK(message_type IN ('text', 'file', 'image', 'document', 'GAME_INVITE', 'tournament_notification')) NOT NULL DEFAULT 'text',
             file_url TEXT DEFAULT NULL,
             file_name TEXT DEFAULT NULL,
             file_size INTEGER DEFAULT NULL,
@@ -57,6 +57,20 @@ function initializeDatabase() {
             blocked_id INTEGER NOT NULL, -- Engellenen kullanıcı
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (blocker_id, blocked_id)
+        );
+    `);
+
+    // Oyun davetlerini yönetir.
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS game_invites (
+            id TEXT PRIMARY KEY, -- inviteId
+            sender_id INTEGER NOT NULL, -- Davet gönderen
+            recipient_id INTEGER NOT NULL, -- Davet alan
+            game_mode TEXT NOT NULL, -- 'classic' veya 'custom'
+            status TEXT DEFAULT 'pending', -- 'pending', 'accepted', 'declined'
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (sender_id) REFERENCES users(id),
+            FOREIGN KEY (recipient_id) REFERENCES users(id)
         );
     `);
     

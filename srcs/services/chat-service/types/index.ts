@@ -1,11 +1,11 @@
 export interface IncomingMessage {
-    type: 'PRIVATE_MESSAGE' | 'FILE_MESSAGE' | 'TYPING_STARTED' | 'TYPING_STOPPED' | 'MESSAGES_READ' | 'GAME_INVITE';
+    type: 'PRIVATE_MESSAGE' | 'FILE_MESSAGE' | 'TYPING_STARTED' | 'TYPING_STOPPED' | 'MESSAGES_READ' | 'GAME_INVITE' | 'GAME_INVITE_RESPONSE';
     payload: any;
 }
 
 
 export interface OutgoingMessage {
-    type: 'NEW_PRIVATE_MESSAGE' | 'NEW_FILE_MESSAGE' | 'TYPING_STARTED' | 'TYPING_STOPPED' | 'ERROR' | 'WELCOME' | 'GAME_INVITE_RECEIVED' | 'NOTIFICATION';
+    type: 'NEW_PRIVATE_MESSAGE' | 'NEW_FILE_MESSAGE' | 'TYPING_STARTED' | 'TYPING_STOPPED' | 'ERROR' | 'WELCOME' | 'GAME_INVITE_RECEIVED' | 'GAME_INVITE_ACCEPTED' | 'GAME_INVITE_DECLINED' | 'GAME_INVITE_ERROR' | 'NOTIFICATION';
     payload: any;
 }
 
@@ -36,4 +36,10 @@ export interface FileMessagePayload {
     fileSize: number;
     fileType: string;
     messageType: 'file' | 'image' | 'document';
+}
+
+export interface GameInviteResponsePayload {
+    inviteId: string;
+    accepted: boolean;
+    senderId: number;
 }

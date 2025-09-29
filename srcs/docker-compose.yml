@@ -94,6 +94,8 @@ services:
     container_name: chat
     env_file:
       - ../.env
+    ports:
+      - "3005:3005"
     volumes:
       - chat_data:/app/data
     networks:

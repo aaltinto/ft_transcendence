@@ -2,6 +2,7 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { ChatController } from '../classes/ChatController.js';
+import * as chatRepository from '../data/chatRepository.js';
 
 export function registerRestApiRoutes(app: FastifyInstance, controller: ChatController) {
 
@@ -86,12 +87,31 @@ export function registerRestApiRoutes(app: FastifyInstance, controller: ChatCont
                 });
             }
 
-            // DÜZELTME: SenderId'yi parametreden al veya database'den çek
-            // Bu implementasyon basitleştirilmiş - gerçekte invite database'den çekilmeli
-            controller.handleGameInviteResponse(user.id, { 
+            // Get game invite from database
+            const gameInvite = chatRepository.getGameInvite(inviteId);
+            if (!gameInvite) {
+                return reply.status(404).send({ 
+                    success: false, 
+                    error: 'Game invite not found' 
+                });
+            }
+
+            // Check if the user is the recipient
+            if (gameInvite.recipient_id !== user.id) {
+                return reply.status(403).send({ 
+                    success: false, 
+                    error: 'You are not authorized to respond to this invite' 
+                });
+            }
+
+            // Update invite status
+            chatRepository.updateGameInviteStatus(inviteId, accepted ? 'accepted' : 'declined');
+
+            // Handle the response
+            await controller.handleGameInviteResponse(user.id, { 
                 inviteId, 
                 accepted, 
-                senderId: 0 // Bu gerçek uygulamada database'den çekilmeli
+                senderId: gameInvite.sender_id
             });
 
             return reply.send({ 

@@ -321,7 +321,7 @@ export class ChatManager {
       const gameInviteMessage: ChatMessage = {
         id: inviteId,
         sender_id: senderId,
-        content: `${senderUsername} sizi ${gameMode} oyununa davet etti`,
+        content: `${senderUsername} sizi ${gameMode} oyununa davet etti - Kod: ${inviteId}`,
         message_type: 'game_invite',
         is_read: false,
         created_at: new Date().toISOString()

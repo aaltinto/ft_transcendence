@@ -122,3 +122,22 @@ export function getUserConversations(userId: number) {
     `;
     return db.prepare(query).all(userId, userId, userId);
 }
+
+// Game invite functions
+export function saveGameInvite(inviteId: string, senderId: number, recipientId: number, gameMode: string) {
+    const query = `
+        INSERT INTO game_invites (id, sender_id, recipient_id, game_mode, status)
+        VALUES (?, ?, ?, ?, 'pending')
+    `;
+    return db.prepare(query).run(inviteId, senderId, recipientId, gameMode);
+}
+
+export function getGameInvite(inviteId: string): { sender_id: number; recipient_id: number; game_mode: string; status: string } | undefined {
+    const query = 'SELECT sender_id, recipient_id, game_mode, status FROM game_invites WHERE id = ?';
+    return db.prepare(query).get(inviteId) as { sender_id: number; recipient_id: number; game_mode: string; status: string } | undefined;
+}
+
+export function updateGameInviteStatus(inviteId: string, status: 'accepted' | 'declined') {
+    const query = 'UPDATE game_invites SET status = ? WHERE id = ?';
+    return db.prepare(query).run(status, inviteId);
+}
