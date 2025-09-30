@@ -317,6 +317,114 @@ export class GameManager {
     }
   }
 
+  // NEW: Create private game between two specific users (for friend invites)
+  createPrivateGame(player1Id: number, player2Id: number): { gameId: string; success: boolean; error?: string } {
+    try {
+      // Find connections for both players
+      const player1Conn = this.findConnectionByUserId(player1Id);
+      const player2Conn = this.findConnectionByUserId(player2Id);
+
+      if (!player1Conn) {
+        return { gameId: '', success: false, error: 'Player 1 not connected to game service' };
+      }
+
+      if (!player2Conn) {
+        return { gameId: '', success: false, error: 'Player 2 not connected to game service' };
+      }
+
+      // Check if either player is already in a game
+      if (player1Conn.gameId || player2Conn.gameId) {
+        return { gameId: '', success: false, error: 'One or both players are already in a game' };
+      }
+
+      // Create new private game
+      const gameId = this.createGame();
+      const game = this.games.get(gameId)!;
+
+      // Add both players to the game
+      const p1Id = game.addPlayer(player1Conn.username);
+      const p2Id = game.addPlayer(player2Conn.username);
+
+      if (!p1Id || !p2Id) {
+        this.games.delete(gameId);
+        return { gameId: '', success: false, error: 'Failed to add players to game' };
+      }
+
+      // Update connection records
+      player1Conn.gameId = gameId;
+      player1Conn.playerId = p1Id;
+      player2Conn.gameId = gameId;
+      player2Conn.playerId = p2Id;
+
+      // Notify both players
+      player1Conn.socket.socket.send(JSON.stringify({
+        type: 'game_joined',
+        gameId,
+        playerId: p1Id,
+        opponent: player2Conn.username
+      }));
+
+      player2Conn.socket.socket.send(JSON.stringify({
+        type: 'game_joined',
+        gameId,
+        playerId: p2Id,
+        opponent: player1Conn.username
+      }));
+
+      // Start game after short delay
+      setTimeout(() => {
+        this.broadcastToGame(gameId, {
+          type: 'game_ready',
+          message: 'Arkadaş oyunu başlıyor! 3 saniye içinde başlayacak...'
+        });
+
+        setTimeout(() => {
+          game.start();
+        }, 3000);
+      }, 1000);
+
+      console.log(`Private game ${gameId} created between users ${player1Id} and ${player2Id}`);
+      return { gameId, success: true };
+    } catch (error) {
+      console.error('Error creating private game:', error);
+      return { gameId: '', success: false, error: 'Failed to create private game' };
+    }
+  }
+
+  // NEW: Find connection by user ID
+  private findConnectionByUserId(userId: number): GameConnection | null {
+    for (const [, connection] of this.connections) {
+      if (connection.userId === userId && connection.isAuthenticated) {
+        return connection;
+      }
+    }
+    return null;
+  }
+
+  // NEW: Handle friend game invitation message
+  private handleFriendGameInvite(connectionId: string, payload: any) {
+    const { targetUserId, inviterUserId } = payload;
+    
+    if (!targetUserId || !inviterUserId) {
+      console.warn('Friend game invite missing user IDs');
+      return;
+    }
+
+    console.log(`Creating friend game between users ${inviterUserId} and ${targetUserId}`);
+    const result = this.createPrivateGame(inviterUserId, targetUserId);
+    
+    if (!result.success) {
+      // Notify the requesting connection about the failure
+      const requestingConn = this.connections.get(connectionId);
+      if (requestingConn) {
+        requestingConn.socket.socket.send(JSON.stringify({
+          type: 'friend_game_error',
+          error: result.error
+        }));
+      }
+    }
+  }
+
   private handleMessage(connectionId: string, data: any) {
     const connection = this.connections.get(connectionId);
     
@@ -347,7 +455,15 @@ export class GameManager {
       case 'disconnect_player':
         this.handlePlayerDisconnect(connectionId);
         break;
-      // NEW tournament routes
+      // NEW: Handle friend game invitation
+      case 'friend_game_invite':
+        this.handleFriendGameInvite(connectionId, payload);
+        break;
+      // NEW: Handle join game with invite code
+      case 'join_game_with_code':
+        this.handleJoinGameWithCode(connectionId, payload);
+        break;
+      // Tournament routes
       case 'tournament_create':
         this.handleTournamentCreate(connectionId, (payload.size as TournamentSize) || 4);
         break;
@@ -637,5 +753,90 @@ export class GameManager {
     connectionsToRemove.forEach(connectionId => {
       this.connections.delete(connectionId);
     });
+  }
+
+  // NEW: Handle join game with invite code
+  private handleJoinGameWithCode(connectionId: string, payload: any) {
+    const connection = this.connections.get(connectionId);
+    if (!connection?.isAuthenticated) {
+      console.warn('Unauthenticated connection attempt to join with code:', connectionId);
+      return;
+    }
+
+    const { code } = payload;
+    if (!code) {
+      console.warn('No invite code provided');
+      connection.socket.socket.send(JSON.stringify({
+        type: 'error',
+        message: 'Invite code is required'
+      }));
+      return;
+    }
+
+    console.log(`User ${connection.userId} trying to join game with code: ${code}`);
+
+    // Check if there's already a game with this code
+    const existingGame = Array.from(this.games.values()).find(game => 
+      game.getGameId() === code || game.getInviteCode() === code
+    );
+
+    if (existingGame) {
+      // Join existing game
+      const gameId = existingGame.getGameId();
+      const playerId = existingGame.addPlayer(connection.username);
+      
+      if (playerId) {
+        // Update connection
+        connection.gameId = gameId;
+        connection.playerId = playerId;
+        
+        // Notify player
+        connection.socket.socket.send(JSON.stringify({
+          type: 'game_joined',
+          gameId,
+          playerId,
+          opponent: existingGame.getPlayers().find((p: any) => p.id !== playerId)?.username || 'Unknown'
+        }));
+
+        console.log(`User ${connection.userId} joined existing game ${gameId} with code ${code}`);
+      } else {
+        connection.socket.socket.send(JSON.stringify({
+          type: 'error',
+          message: 'Game is full or cannot join'
+        }));
+      }
+    } else {
+      // Create new game with this code
+      const gameId = this.createGame();
+      const game = this.games.get(gameId)!;
+      
+      // Set invite code for the game
+      game.setInviteCode(code);
+      
+      // Add player to game
+      const playerId = game.addPlayer(connection.username);
+      
+      if (playerId) {
+        // Update connection
+        connection.gameId = gameId;
+        connection.playerId = playerId;
+        
+        // Notify player
+        connection.socket.socket.send(JSON.stringify({
+          type: 'game_created',
+          gameId,
+          playerId,
+          inviteCode: code,
+          message: 'Game created with invite code. Waiting for opponent...'
+        }));
+
+        console.log(`User ${connection.userId} created new game ${gameId} with code ${code}`);
+      } else {
+        connection.socket.socket.send(JSON.stringify({
+          type: 'error',
+          message: 'Failed to create game'
+        }));
+      }
+    }
   }
 }

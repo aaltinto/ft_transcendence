@@ -7,7 +7,6 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
 import uploadRoute from './routes/uploads.js';
-import chatUploadRoute from './routes/chatUploads.js';
 
 const app = Fastify();
 
@@ -26,7 +25,6 @@ app.register(fastifyStatic, {
 });
 
 app.register(uploadRoute);
-app.register(chatUploadRoute);
 
 
 const uploadPath = path.join(__dirname, '../uploads');

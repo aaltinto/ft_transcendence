@@ -5,33 +5,108 @@ export function ForgotPassword() {
   const app = qs("#app")!;
 
   app.innerHTML = `
-    <div class="login-container-modern flex flex-col items-center justify-center px-4">
-    <h2 class="text-2xl font-bold mb-2 text-center">Forgot My Password</h2>
-      <div id="content">
-        <p class="message-area-modern text-base md:text-lg mb-6 text-center">Enter the email associated with your account to reset your password.</p>
-        <form id="findAccount" class="w-full max-w-sm space-y-4">
-          <div class="form-group-modern flex flex-col">
-            <input type="text" id="email" name="email" placeholder="Email" required class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"/>
-          </div>
-          <button type="submit" class="submit-btn-modern w-full py-2 px-4 bg-blue-600 text-white rounded hover:bg-blue-700 transition flex items-center justify-center">
-            <span id="btnText">Next</span>
-            <span id="spinner" class="hidden ml-2">
-              <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+    <!-- Ana Container -->
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative flex items-start justify-center p-4 pt-24 overflow-hidden">
+      <!-- Gelişmiş Oyun Elementleri -->
+      <div class="absolute top-20 left-10 text-3xl opacity-20 animate-pulse">🏓</div>
+      <div class="absolute bottom-20 right-10 text-2xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
+      <div class="absolute top-1/2 left-5 text-xl opacity-10 animate-pulse" style="animation-delay: 2s;">⚡</div>
+      <div class="absolute top-1/3 right-8 text-lg opacity-15 animate-bounce" style="animation-delay: 0.5s;">🎯</div>
+      
+      <!-- Ana İçerik -->
+      <div class="w-full max-w-md relative z-10">
+        <div class="bg-gray-800/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-gray-700 hover:border-gray-600 transition-all duration-300">
+          <!-- Başlık -->
+          <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-gradient-to-br from-blue-600/20 to-purple-600/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-blue-500/30 shadow-lg">
+              <svg class="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
               </svg>
-            </span>
-          </button>
-          <p id="message" class="message-area-modern text-center"></p>
-        </form>
+            </div>
+            <h2 class="text-3xl font-bold text-white mb-3 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Şifremi Unuttum</h2>
+            <p class="text-gray-300 text-base">Hesabınızla ilişkili e-posta adresini girin</p>
+          </div>
+
+          <!-- İçerik -->
+          <div id="content">
+            <div class="bg-blue-900/30 rounded-lg p-4 mb-6 border border-blue-500/30">
+              <div class="flex items-start gap-3">
+                <div class="w-5 h-5 text-blue-400 mt-0.5">
+                  <svg fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                  </svg>
+                </div>
+                <p class="text-blue-200 text-sm">Şifrenizi sıfırlamak için e-posta adresinizi girin.</p>
+              </div>
+            </div>
+            
+            <!-- Form -->
+            <form id="findAccount" class="space-y-6">
+              <!-- Email Input -->
+              <div class="space-y-3">
+                <label for="email" class="block text-sm font-semibold text-gray-200 mb-2">
+                  E-posta Adresi
+                </label>
+                <div class="relative group">
+                  <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    placeholder="ornek@email.com" 
+                    required
+                    class="w-full px-4 py-4 pl-14 bg-gray-700/50 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 hover:border-gray-500 hover:bg-gray-700/70 group-hover:shadow-lg"
+                  >
+                  <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-hover:text-blue-400 transition-colors duration-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <button 
+                type="submit" 
+                class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-3 group shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              >
+                <span id="btnText" class="flex items-center gap-2">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                  </svg>
+                  Devam Et
+                </span>
+                <span id="spinner" class="hidden">
+                  <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+                  </svg>
+                </span>
+              </button>
+
+              <!-- Message Area -->
+              <p id="message" class="text-center text-sm font-medium"></p>
+            </form>
+          </div>
+
+          <!-- Back Button -->
+          <div class="mt-8 text-center">
+            <button 
+              id="backToLogin" 
+              class="text-gray-400 hover:text-white font-semibold transition-all duration-300 flex items-center justify-center gap-3 group bg-gray-800/50 hover:bg-gray-700/50 px-6 py-3 rounded-xl border border-gray-600 hover:border-gray-500"
+            >
+              <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+              </svg>
+              Giriş Sayfasına Dön
+            </button>
+          </div>
         </div>
-        <button id="backToLogin" class="ont-bold text-xl text-left w-full mb-2">
-          ← Back
-        </button>
+      </div>
     </div>
   `;
 
-  document.body.className = "modern-body";
+  // Body class'ını temizle (Tailwind kullanıyoruz)
+  document.body.className = '';
 
   const backToLoginBtn = document.getElementById("backToLogin");
   if (backToLoginBtn) {
@@ -91,16 +166,79 @@ export function ForgotPassword() {
 
         setTimeout(() => {
           content.innerHTML = `
-            <p class="message-area-modern text-base md:text-lg mb-6 text-center">Enter your new password with the code that send your email.</p>
-            <form id="resetPassword" class="w-full max-w-sm space-y-4">
-              <div class="form-group-modern flex flex-col">
-                <input type="text" id="password" name="password" placeholder="Your new password" required class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+            <!-- Bilgi Kutusu -->
+            <div class="bg-green-900/30 rounded-xl p-6 mb-8 border border-green-500/30 shadow-lg">
+              <div class="flex items-start gap-4">
+                <div class="w-6 h-6 text-green-400 mt-1">
+                  <svg fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-green-200 text-base font-medium">E-posta adresinize gönderilen kod ile yeni şifrenizi girin.</p>
+                  <p class="text-green-300 text-sm mt-1">Kodu kontrol edin ve aşağıdaki alanları doldurun.</p>
+                </div>
               </div>
-              <div class="form-group-modern flex flex-col">
-                <input type="text" id="code" name="code" placeholder="Code" required class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+            </div>
+            
+            <form id="resetPassword" class="space-y-6">
+              <!-- New Password Input -->
+              <div class="space-y-3">
+                <label for="password" class="block text-sm font-semibold text-gray-200 mb-2">
+                  Yeni Şifre
+                </label>
+                <div class="relative group">
+                  <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="Yeni şifrenizi girin" 
+                    required
+                    class="w-full px-4 py-4 pl-14 bg-gray-700/50 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover:border-gray-500 hover:bg-gray-700/70 group-hover:shadow-lg"
+                  >
+                  <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-hover:text-green-400 transition-colors duration-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                  </div>
+                </div>
               </div>
-              <button type="submit" class="submit-btn-modern w-full py-2 px-4 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Next</button>
-              <p id="message" class="message-area-modern text-center"></p>
+              
+              <!-- Code Input -->
+              <div class="space-y-3">
+                <label for="code" class="block text-sm font-semibold text-gray-200 mb-2">
+                  Doğrulama Kodu
+                </label>
+                <div class="relative group">
+                  <input 
+                    type="text" 
+                    id="code" 
+                    name="code" 
+                    placeholder="E-posta kodunuzu girin" 
+                    required
+                    class="w-full px-4 py-4 pl-14 bg-gray-700/50 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 text-center text-lg tracking-widest hover:border-gray-500 hover:bg-gray-700/70 group-hover:shadow-lg"
+                  >
+                  <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 group-hover:text-green-400 transition-colors duration-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Submit Button -->
+              <button 
+                type="submit" 
+                class="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-3 group shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Şifreyi Sıfırla
+              </button>
+              
+              <!-- Message Area -->
+              <p id="message" class="text-center text-sm font-medium"></p>
             </form>`;
 
           const resetForm = document.getElementById(

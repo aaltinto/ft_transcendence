@@ -2,6 +2,7 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { ChatController } from '../classes/ChatController.js';
+import * as chatRepository from '../data/chatRepository.js';
 
 export function registerRestApiRoutes(app: FastifyInstance, controller: ChatController) {
 
@@ -49,4 +50,27 @@ export function registerRestApiRoutes(app: FastifyInstance, controller: ChatCont
         const ids = await controller.getBlockedUsers(user.id);
         reply.send({ success: true, data: ids });
     });
+
+    // Send message to another user
+    app.post('/send-message', async (request: FastifyRequest, reply: FastifyReply) => {
+        const user = request.user as { id: number };
+        const { recipientId, content } = request.body as { recipientId: number; content: string };
+
+        if (!recipientId || !content) {
+            return reply.status(400).send({ 
+                success: false, 
+                error: 'recipientId and content are required' 
+            });
+        }
+        try {
+            // Use WebSocket handler to send message
+            await controller.handlePrivateMessage(user.id, { recipientId, content });
+            
+            return reply.send({ success: true, message: 'Message sent successfully' });
+        } catch (error) {
+            console.error('Error sending message:', error);
+            return reply.status(500).send({ success: false, error: 'Internal server error' });
+        }
+    });
+
 }

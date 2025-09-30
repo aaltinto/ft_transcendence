@@ -25,6 +25,12 @@ export default async function friendRoutes(fastify: FastifyInstance) {
   // Get user's friends list
   fastify.get<{ Params: UserIdParam }>('/profile/:userId/friends', async (request: FastifyRequest<{ Params: UserIdParam }>, reply: FastifyReply) => {
     try {
+      // Check authentication
+      const userDataHeader = request.headers['x-user-data'];
+      if (!userDataHeader) {
+        return reply.code(401).send({ error: 'Authentication required' });
+      }
+
       const { userId } = request.params;
       const userIdNum = parseInt(userId);
       
@@ -51,6 +57,12 @@ export default async function friendRoutes(fastify: FastifyInstance) {
   // Get pending friend requests (received)
   fastify.get<{ Params: UserIdParam }>('/profile/:userId/friend-requests', async (request: FastifyRequest<{ Params: UserIdParam }>, reply: FastifyReply) => {
     try {
+      // Check authentication
+      const userDataHeader = request.headers['x-user-data'];
+      if (!userDataHeader) {
+        return reply.code(401).send({ error: 'Authentication required' });
+      }
+
       const { userId } = request.params;
       const userIdNum = parseInt(userId);
       
@@ -95,6 +107,12 @@ export default async function friendRoutes(fastify: FastifyInstance) {
   // Send friend request
   fastify.post<{ Params: UserIdParam, Body: FriendRequestBody }>('/profile/:userId/friend-request', async (request: FastifyRequest<{ Params: UserIdParam, Body: FriendRequestBody }>, reply: FastifyReply) => {
     try {
+      // Check authentication
+      const userDataHeader = request.headers['x-user-data'];
+      if (!userDataHeader) {
+        return reply.code(401).send({ error: 'Authentication required' });
+      }
+
       const { userId } = request.params;
       const { friendId } = request.body;
       const userIdNum = parseInt(userId);
@@ -192,6 +210,12 @@ export default async function friendRoutes(fastify: FastifyInstance) {
   // Remove friend or reject friend request
   fastify.delete<{ Params: FriendActionParams }>('/profile/:userId/friends/:friendId', async (request: FastifyRequest<{ Params: FriendActionParams }>, reply: FastifyReply) => {
     try {
+      // Check authentication
+      const userDataHeader = request.headers['x-user-data'];
+      if (!userDataHeader) {
+        return reply.code(401).send({ error: 'Authentication required' });
+      }
+
       const { userId, friendId } = request.params;
       const userIdNum = parseInt(userId);
       const friendIdNum = parseInt(friendId);
@@ -219,6 +243,12 @@ export default async function friendRoutes(fastify: FastifyInstance) {
   // Block user
   fastify.post<{ Params: FriendActionParams }>('/profile/:userId/block/:friendId', async (request: FastifyRequest<{ Params: FriendActionParams }>, reply: FastifyReply) => {
     try {
+      // Check authentication
+      const userDataHeader = request.headers['x-user-data'];
+      if (!userDataHeader) {
+        return reply.code(401).send({ error: 'Authentication required' });
+      }
+
       const { userId, friendId } = request.params;
       const userIdNum = parseInt(userId);
       const friendIdNum = parseInt(friendId);
@@ -251,6 +281,12 @@ export default async function friendRoutes(fastify: FastifyInstance) {
   // Check friendship status between two profile
   fastify.get<{ Params: FriendActionParams }>('/profile/:userId/friends/:friendId/status', async (request: FastifyRequest<{ Params: FriendActionParams }>, reply: FastifyReply) => {
     try {
+      // Check authentication
+      const userDataHeader = request.headers['x-user-data'];
+      if (!userDataHeader) {
+        return reply.code(401).send({ error: 'Authentication required' });
+      }
+
       const { userId, friendId } = request.params;
       const userIdNum = parseInt(userId);
       const friendIdNum = parseInt(friendId);

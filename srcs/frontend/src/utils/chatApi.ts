@@ -5,7 +5,6 @@ import tokenClass from './token.js';
 export class ChatAPI {
   private baseUrl = '/chat-api';
   private userBaseUrl = '/user';
-  private imageBaseUrl = '/image';
 
   // Get user's conversations
   async getConversations(): Promise<{ success: boolean; data?: Conversation[]; error?: string }> {
@@ -43,6 +42,27 @@ export class ChatAPI {
     }
   }
 
+  // Send message to another user
+  async sendMessage(recipientId: number, content: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const response = await fetchWithAuth(`${this.baseUrl}/send-message`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipientId, content })
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        return { success: false, error: error.error || 'Failed to send message' };
+      }
+
+      return { success: true };
+    } catch (error) {
+      console.error('Failed to send message:', error);
+      return { success: false, error: 'Network error' };
+    }
+  }
+
   // Search users (using user-service)
   async searchUsers(query: string): Promise<{ success: boolean; data?: User[]; error?: string }> {
     try {
@@ -72,51 +92,29 @@ export class ChatAPI {
     }
   }
 
-  // Upload file for chat
-  async uploadFile(file: File): Promise<{ success: boolean; data?: any; error?: string }> {
-    try {
-      // Check file size (3MB limit)
-      const maxSize = 3 * 1024 * 1024;
-      if (file.size > maxSize) {
-        return { success: false, error: 'File size exceeds 3MB limit' };
-      }
-
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetchWithAuth(`${this.imageBaseUrl}/chat/file`, {
-        method: 'POST',
-        body: formData
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        return { success: false, error: error.error || 'File upload failed' };
-      }
-
-      const result = await response.json();
-      return { success: true, data: result };
-    } catch (error) {
-      console.error('File upload failed:', error);
-      return { success: false, error: 'Upload error' };
-    }
-  }
-
   // Block user
   async blockUser(userId: number): Promise<{ success: boolean; error?: string }> {
     try {
-      const response = await fetchWithAuth(`${this.baseUrl}/block/${userId}`, {
+      console.log('ChatAPI: blockUser called for userId:', userId);
+      const url = `${this.baseUrl}/block/${userId}`;
+      console.log('ChatAPI: blockUser URL:', url);
+      
+      const response = await fetchWithAuth(url, {
         method: 'POST'
       });
+      
+      console.log('ChatAPI: blockUser response status:', response.status);
 
       if (!response.ok) {
         const error = await response.json();
+        console.log('ChatAPI: blockUser error response:', error);
         return { success: false, error: error.error || 'Failed to block user' };
       }
 
+      console.log('ChatAPI: blockUser success');
       return { success: true };
     } catch (error) {
-      console.error('Failed to block user:', error);
+      console.error('ChatAPI: blockUser failed:', error);
       return { success: false, error: 'Network error' };
     }
   }
@@ -124,18 +122,26 @@ export class ChatAPI {
   // Unblock user
   async unblockUser(userId: number): Promise<{ success: boolean; error?: string }> {
     try {
-      const response = await fetchWithAuth(`${this.baseUrl}/block/${userId}`, {
+      console.log('ChatAPI: unblockUser called for userId:', userId);
+      const url = `${this.baseUrl}/block/${userId}`;
+      console.log('ChatAPI: unblockUser URL:', url);
+      
+      const response = await fetchWithAuth(url, {
         method: 'DELETE'
       });
+      
+      console.log('ChatAPI: unblockUser response status:', response.status);
 
       if (!response.ok) {
         const error = await response.json();
+        console.log('ChatAPI: unblockUser error response:', error);
         return { success: false, error: error.error || 'Failed to unblock user' };
       }
 
+      console.log('ChatAPI: unblockUser success');
       return { success: true };
     } catch (error) {
-      console.error('Failed to unblock user:', error);
+      console.error('ChatAPI: unblockUser failed:', error);
       return { success: false, error: 'Network error' };
     }
   }
@@ -192,16 +198,24 @@ export class ChatAPI {
   async sendFriendRequest(friendId: number): Promise<{ success: boolean; error?: string }> {
     try {
       const userId = this.getCurrentUserId();
+      console.log('ChatAPI: sendFriendRequest - userId:', userId, 'friendId:', friendId);
+      
       if (!userId) return { success: false, error: 'User not authenticated' };
 
-      const response = await fetchWithAuth(`${this.userBaseUrl}/profile/${userId}/friend-request`, {
+      const url = `${this.userBaseUrl}/profile/${userId}/friend-request`;
+      console.log('ChatAPI: sendFriendRequest - URL:', url);
+      
+      const response = await fetchWithAuth(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ friendId })
       });
       
+      console.log('ChatAPI: sendFriendRequest - Response status:', response.status);
+      
       if (!response.ok) {
         const error = await response.json();
+        console.log('ChatAPI: sendFriendRequest - Error response:', error);
         return { success: false, error: error.error || 'Failed to send friend request' };
       }
 
@@ -340,6 +354,7 @@ export class ChatAPI {
       return { success: false, error: 'Network error' };
     }
   }
+
 }
 
 // Singleton instance

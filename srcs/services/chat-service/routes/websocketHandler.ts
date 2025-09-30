@@ -1,16 +1,12 @@
 import { WebSocket } from 'ws';
 import {
     IncomingMessage,
-    PrivateMessagePayload,
-    TypingPayload,
-    MessagesReadPayload,
-    GameInvitePayload,
-    FileMessagePayload
+    PrivateMessagePayload
 } from '../types/index.js';
 import { ChatController } from '../classes/ChatController.js';
 
 
-export function handleWebSocketMessage(
+export async function handleWebSocketMessage(
     message: string,
     user: { id: number, username: string },
     socket: any,
@@ -24,22 +20,8 @@ export function handleWebSocketMessage(
 
         switch (type) {
             case 'PRIVATE_MESSAGE':
+                console.log('Processing PRIVATE_MESSAGE with payload:', payload);
                 chatController.handlePrivateMessage(user.id, payload as PrivateMessagePayload);
-                break;
-            case 'FILE_MESSAGE':
-                chatController.handleFileMessage(user.id, payload as FileMessagePayload);
-                break;
-            case 'TYPING_STARTED':
-                chatController.handleTypingEvent(user.id, payload as TypingPayload, true);
-                break;
-            case 'TYPING_STOPPED':
-                chatController.handleTypingEvent(user.id, payload as TypingPayload, false);
-                break;
-            case 'MESSAGES_READ':
-                chatController.handleMessagesRead(payload as MessagesReadPayload);
-                break;
-            case 'GAME_INVITE':
-                chatController.handleGameInvite(user.id, payload as GameInvitePayload);
                 break;
             default:
                 socket.send(JSON.stringify({ type: 'ERROR', message: `Unknown command: ${type}` }));

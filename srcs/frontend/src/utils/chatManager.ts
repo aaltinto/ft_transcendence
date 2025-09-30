@@ -4,13 +4,10 @@ import { chatNotifications } from './chatNotifications.js';
 
 export class ChatManager {
   private currentUserId: number | null = null;
-  private currentConversationId: number | null = null;
   private currentRecipientId: number | null = null;
   private conversations: Map<number, Conversation> = new Map();
   private messages: Map<number, ChatMessage[]> = new Map();
   private users: Map<number, User> = new Map();
-  private typingTimeout: NodeJS.Timeout | null = null;
-  private isTyping: boolean = false;
 
   constructor() {
     this.setupEventListeners();
@@ -41,18 +38,6 @@ export class ChatManager {
 
     chatClient.on('NEW_PRIVATE_MESSAGE', (data) => {
       this.handleNewMessage(data);
-    });
-
-    chatClient.on('NEW_FILE_MESSAGE', (data) => {
-      this.handleNewFileMessage(data);
-    });
-
-    chatClient.on('TYPING_STARTED', (data) => {
-      this.handleTypingStarted(data);
-    });
-
-    chatClient.on('TYPING_STOPPED', (data) => {
-      this.handleTypingStopped(data);
     });
 
     chatClient.on('ERROR', (data) => {
@@ -110,11 +95,6 @@ export class ChatManager {
     // Load message history first and wait for it to complete
     await this.loadMessageHistory(user.id);
     
-    // Update current conversation
-    const conversation = this.conversations.get(user.id);
-    if (conversation) {
-      this.currentConversationId = conversation.conversation_id;
-    }
 
     // Notify with current messages (now they should be loaded)
     const currentMessages = this.messages.get(user.id) || [];
@@ -152,86 +132,6 @@ export class ChatManager {
     return success;
   }
 
-  // Send file
-  async sendFile(file: File, caption: string = ''): Promise<boolean> {
-    if (!this.currentRecipientId) {
-      chatNotifications.showInAppNotification('No conversation selected', 'warning');
-      return false;
-    }
-
-    try {
-      // Upload file
-      const uploadResult = await chatAPI.uploadFile(file);
-      if (!uploadResult.success) {
-        chatNotifications.showInAppNotification(uploadResult.error || 'File upload failed', 'error');
-        return false;
-      }
-
-      const fileData = uploadResult.data;
-      
-      // Determine message type based on file type
-      let messageType: 'file' | 'image' | 'document' = 'file';
-      if (fileData.mimetype?.startsWith('image/')) {
-        messageType = 'image';
-      } else if (fileData.mimetype === 'application/pdf' || 
-                 fileData.mimetype?.includes('document') ||
-                 fileData.mimetype === 'text/plain') {
-        messageType = 'document';
-      }
-
-      // Send file message via WebSocket
-      const success = chatClient.sendFileMessage(this.currentRecipientId, caption, {
-        fileUrl: fileData.url,
-        fileName: fileData.filename,
-        fileSize: fileData.size,
-        fileType: fileData.mimetype,
-        messageType
-      });
-
-      if (success) {
-        chatNotifications.showInAppNotification('File sent successfully', 'success');
-      }
-
-      return success;
-    } catch (error) {
-      console.error('File send failed:', error);
-      chatNotifications.showInAppNotification('Failed to send file', 'error');
-      return false;
-    }
-  }
-
-  // Handle typing
-  startTyping() {
-    if (!this.currentRecipientId || this.isTyping) return;
-    
-    this.isTyping = true;
-    chatClient.startTyping(this.currentRecipientId);
-    
-    // Auto-stop typing after 3 seconds
-    if (this.typingTimeout) clearTimeout(this.typingTimeout);
-    this.typingTimeout = setTimeout(() => {
-      this.stopTyping();
-    }, 3000);
-  }
-
-  stopTyping() {
-    if (!this.currentRecipientId || !this.isTyping) return;
-    
-    this.isTyping = false;
-    chatClient.stopTyping(this.currentRecipientId);
-    
-    if (this.typingTimeout) {
-      clearTimeout(this.typingTimeout);
-      this.typingTimeout = null;
-    }
-  }
-
-  // Mark messages as read
-  markMessagesAsRead() {
-    if (!this.currentConversationId || !this.currentUserId) return;
-    
-    chatClient.markMessagesAsRead(this.currentConversationId, this.currentUserId);
-  }
 
   // Event handlers
   private handleNewMessage(data: any) {
@@ -254,41 +154,13 @@ export class ChatManager {
     }
   }
 
-  private handleNewFileMessage(data: any) {
-    const message: ChatMessage = {
-      id: data.id,
-      sender_id: data.senderId,
-      content: data.content,
-      message_type: data.message_type,
-      file_url: data.file_url,
-      file_name: data.file_name,
-      file_size: data.file_size,
-      file_type: data.file_type,
-      is_read: data.is_read || false,
-      created_at: data.created_at
-    };
 
-    this.addMessageToCache(data.senderId, message);
-    
-    // Show notification
-    if (data.senderId !== this.currentUserId) {
-      const sender = this.users.get(data.senderId);
-      const senderName = sender?.username || `User ${data.senderId}`;
-      chatNotifications.notifyNewMessage(senderName, data.file_name, true);
-    }
-  }
-
-  private handleTypingStarted(data: any) {
-    if (data.senderId === this.currentRecipientId) {
-      this.notifyTypingChanged(data.senderId, true);
-    }
-  }
-
-  private handleTypingStopped(data: any) {
-    if (data.senderId === this.currentRecipientId) {
-      this.notifyTypingChanged(data.senderId, false);
-    }
-  }
+  // ADD: Missing typing event handler method
+  // private handleTypingEvent(userId: number, isTyping: boolean) {
+  //   if (userId === this.currentRecipientId) {
+  //     this.notifyTypingChanged(userId, isTyping);
+  //   }
+  // }
 
   // Helper methods
   private addMessageToCache(userId: number, message: ChatMessage) {
@@ -330,11 +202,6 @@ export class ChatManager {
     }));
   }
 
-  private notifyTypingChanged(userId: number, isTyping: boolean) {
-    window.dispatchEvent(new CustomEvent('chat:typingChanged', {
-      detail: { userId, isTyping }
-    }));
-  }
 
   // Getters
   getCurrentRecipient(): User | null {
@@ -352,9 +219,6 @@ export class ChatManager {
   // Cleanup
   destroy() {
     chatClient.disconnect();
-    if (this.typingTimeout) {
-      clearTimeout(this.typingTimeout);
-    }
   }
 }
 

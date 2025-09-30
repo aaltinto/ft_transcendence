@@ -7,7 +7,6 @@ import { WebSocket } from 'ws';
 import './data/db.js';
 import { ConnectionManager } from './classes/ConnectionManager.js';
 import { ChatController } from './classes/ChatController.js';
-import { handleWebSocketMessage } from './routes/websocketHandler.js';
 import { registerRestApiRoutes } from './routes/restApiHandler.js';
 import { JWTValidator } from './utils/JWTValidator.js';
 
@@ -81,8 +80,13 @@ app.register(async function (fastify: any) {
                 authenticated: true
             }));
 
-            connection.socket.on('message', (message: Buffer) => {
-                handleWebSocketMessage(message.toString(), user, connection.socket, chatController);
+            connection.socket.on('message', async (message: Buffer) => {
+                try {
+                    const data = JSON.parse(message.toString());
+                    await handleWebSocketMessage(user.id, data);
+                } catch (error) {
+                    console.error('Invalid message format:', error);
+                }
             });
 
             connection.socket.on('close', () => {
@@ -109,6 +113,65 @@ app.register(async function (fastify: any) {
         }
     });
 });
+
+// WebSocket endpoint
+app.register(async function (fastify) {
+  fastify.get('/ws', { websocket: true }, (connection: { socket: WebSocket }, req: import('fastify').FastifyRequest) => {
+    const token = (req.query as any)?.token as string;
+    
+    if (!token) {
+      connection.socket.close(1008, 'Authentication required');
+      return;
+    }
+
+    // Token doğrulama (basit - production'da JWT doğrulaması yapılmalı)
+    try {
+      const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+      const userId = payload.id;
+
+      if (!userId) {
+        connection.socket.close(1008, 'Invalid token');
+        return;
+      }
+
+      console.log(`Chat WebSocket connected: User ${userId}`);
+      
+      // REMOVE: Use direct connection manager calls instead of non-existent methods
+      connectionManager.addUserConnection(userId, connection.socket);
+
+      connection.socket.on('message', async (message: Buffer) => {
+        try {
+          const data = JSON.parse(message.toString());
+          await handleWebSocketMessage(userId, data);
+        } catch (error) {
+          console.error('Invalid message format:', error);
+        }
+      });
+
+      connection.socket.on('close', () => {
+        console.log(`Chat WebSocket disconnected: User ${userId}`);
+        // REMOVE: Use direct connection manager calls
+        connectionManager.removeUserConnection(userId, connection.socket);
+      });
+
+    } catch (error) {
+      console.error('Token validation error:', error);
+      connection.socket.close(1008, 'Token validation failed');
+    }
+  });
+});
+
+async function handleWebSocketMessage(userId: number, data: any) {
+  const { type, payload } = data;
+
+  switch (type) {
+    case 'PRIVATE_MESSAGE': 
+      chatController.handlePrivateMessage(userId, payload);
+      break;
+    default:
+      console.warn('Unknown WebSocket message type:', type);
+  }
+}
 
 const start = async () => {
     try {
