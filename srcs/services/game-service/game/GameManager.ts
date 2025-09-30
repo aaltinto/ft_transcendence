@@ -7,7 +7,7 @@ interface GameConnection {
   socket: SocketStream;
   gameId?: string;
   playerId?: string;
-  userId?: number;
+  userId?: string; // string olarak değiştir
   username?: string;
   isAuthenticated: boolean;
 }
@@ -17,95 +17,119 @@ export class GameManager {
   private connections: Map<string, GameConnection> = new Map();
   private waitingQueue: string[] = [];
   private jwtValidator: JWTValidator;
-  private tournamentManager: TournamentManager; // NEW
+  private tournamentManager: TournamentManager;
+  private readonly BACKEND_URL: string;
+  private currentJwtToken?: string; // Store current JWT token
 
-  constructor() {
-    this.jwtValidator = new JWTValidator();
-    // Initialize tournament manager with hooks
-    this.tournamentManager = new TournamentManager({
-      startMatch: async (tournamentId, matchId, a, b) => {
-        // Create a new PongGame and attach mapping for result reporting
-        const gameId = this.createGame();
-        const game = this.games.get(gameId)!;
-        const p1 = game.addPlayer(a.username); // NEW: Pass username
-        const p2 = game.addPlayer(b.username); // NEW: Pass username
-        // Map involved players to this game via connection records
-        const aConn = this.connections.get(a.connectionId);
-        const bConn = this.connections.get(b.connectionId);
-        if (aConn) { aConn.gameId = gameId; aConn.playerId = p1 ?? undefined; }
-        if (bConn) { bConn.gameId = gameId; bConn.playerId = p2 ?? undefined; }
-        // Inform clients they joined a game
-        aConn?.socket.socket.send(JSON.stringify({ type: 'game_joined', gameId, playerId: p1 }));
-        bConn?.socket.socket.send(JSON.stringify({ type: 'game_joined', gameId, playerId: p2 }));
-        // Start after small delay so clients can be ready
-        setTimeout(() => game.start(), 1000);
-        return { gameId };
-      },
-      broadcastTo: (connectionIds, message) => {
-        for (const id of connectionIds) {
-          const c = this.connections.get(id);
-          if (c && c.socket?.socket?.readyState === 1) {
-            try { c.socket.socket.send(JSON.stringify(message)); } catch {}
-          }
+constructor() {
+  // Docker container içinde API Gateway servis adını kullan
+  this.BACKEND_URL = process.env.API_GATEWAY_URL || 'http://api-gateway:8443';
+
+  this.jwtValidator = new JWTValidator();
+  this.tournamentManager = new TournamentManager({
+    startMatch: async (tournamentId, matchId, a, b) => {
+      const gameId = this.createGame();
+      const game = this.games.get(gameId)!;
+      const p1 = game.addPlayer(a.username);
+      const p2 = game.addPlayer(b.username);
+      
+      const aConn = this.connections.get(a.connectionId);
+      const bConn = this.connections.get(b.connectionId);
+      if (aConn) { aConn.gameId = gameId; aConn.playerId = p1 ?? undefined; }
+      if (bConn) { bConn.gameId = gameId; bConn.playerId = p2 ?? undefined; }
+      
+      aConn?.socket.socket.send(JSON.stringify({ type: 'game_joined', gameId, playerId: p1 }));
+      bConn?.socket.socket.send(JSON.stringify({ type: 'game_joined', gameId, playerId: p2 }));
+      
+      setTimeout(() => game.start(), 1000);
+      return { gameId };
+    },
+    broadcastTo: (connectionIds, message) => {
+      for (const id of connectionIds) {
+        const c = this.connections.get(id);
+        if (c && c.socket?.socket?.readyState === 1) {
+          try { c.socket.socket.send(JSON.stringify(message)); } catch {}
         }
       }
-    });
-  }
+    }
+  });
+}
 
-  createGame(): string {
-    const gameId = this.generateGameId();
-    const game = new PongGame(gameId);
-    this.games.set(gameId, game);
-    
-    // Game state broadcast'i için callback set et
-    game.setStateCallback((gameState) => {
+
+createGame(): string {
+  const gameId = this.generateGameId();
+  const game = new PongGame(gameId);
+  this.games.set(gameId, game);
+  
+  game.setStateCallback((gameState) => {
+    this.broadcastToGame(gameId, {
+      type: 'game_state_update',
+      gameState
+    });
+
+    if (gameState.winner) {
+      // Broadcast game finished IMMEDIATELY
       this.broadcastToGame(gameId, {
-        type: 'game_state_update',
-        gameState
+        type: 'game_finished',
+        winner: gameState.winner,
+        message: 'Oyun sona erdi'
       });
 
-      // Oyun bittiğinde bağlantıları temizle ve oyun kaydını sil
-      if (gameState.winner) {
-        // Önce bitiş mesajı gönder
-        this.broadcastToGame(gameId, {
-          type: 'game_finished',
-          winner: gameState.winner,
-          message: 'Oyun sona erdi'
-        });
+      // CRITICAL: Save match BEFORE any cleanup or deletion
+      this.handleGameFinished(gameId, gameState).catch(err => {
+        console.error('Error handling game finish:', err);
+      });
+    }
+  });
+  
+  return gameId;
+}
 
-        // NEW: report result to tournament manager BEFORE cleanup
-        try {
-          const winnerPlayerId = gameState.winner;
-          let winnerConnId: string | undefined;
-          for (const [cid, conn] of this.connections) {
-            if (conn.gameId === gameId && conn.playerId === winnerPlayerId) {
-              winnerConnId = cid;
-              break;
-            }
-          }
-          if (winnerConnId) {
-            this.tournamentManager.reportMatchResultByGame(gameId, winnerConnId);
-          }
-        } catch (e) {
-          console.error('Tournament reporting error:', e);
-        }
-
-        // Bağlantıların gameId/playerId bilgilerini temizle
-        for (const [, conn] of this.connections) {
-          if (conn.gameId === gameId) {
-            conn.gameId = undefined;
-            conn.playerId = undefined;
-          }
-        }
-
-        // Oyunu sil
-        this.games.delete(gameId);
-        console.log(`Game ${gameId} finished and deleted`);
-      }
-    });
+private async handleGameFinished(gameId: string, gameState: any) {
+  try {
+    console.log(`Handling game finish for ${gameId}`);
     
-    return gameId;
+    // 1. SAVE MATCH FIRST (game still exists)
+    await this.saveMatchResult(gameId, gameState);
+    
+    // 2. Report to tournament if applicable
+    try {
+      const winnerPlayerId = gameState.winner;
+      let winnerConnId: string | undefined;
+      
+      for (const [cid, conn] of this.connections) {
+        if (conn.gameId === gameId && conn.playerId === winnerPlayerId) {
+          winnerConnId = cid;
+          break;
+        }
+      }
+      
+      if (winnerConnId) {
+        console.log(`Reporting tournament result for game ${gameId}, winner: ${winnerConnId}`);
+        await this.tournamentManager.reportMatchResultByGame(gameId, winnerConnId);
+      }
+    } catch (e) {
+      console.error('Tournament reporting error:', e);
+    }
+
+    // 3. Cleanup connections
+    for (const [, conn] of this.connections) {
+      if (conn.gameId === gameId) {
+        conn.gameId = undefined;
+        conn.playerId = undefined;
+      }
+    }
+
+    // 4. Delete game LAST (after everything is saved)
+    this.games.delete(gameId);
+    console.log(`Game ${gameId} finished and deleted`);
+    
+  } catch (error) {
+    console.error(`Error in handleGameFinished for ${gameId}:`, error);
+    // Still cleanup even if save failed
+    this.games.delete(gameId);
   }
+}
 
   joinGame(gameId: string, username?: string): { success: boolean; error?: string; playerId?: string } {
     const game = this.games.get(gameId);
@@ -299,15 +323,20 @@ export class GameManager {
       }
       const decoded = validationResult.decoded || {};
       // Try common claim names
-      const userId = decoded.user?.id || decoded.id || decoded.sub || undefined;
+      const userId = decoded.user_id || decoded.user?.id || decoded.id || decoded.sub || undefined;
       const username = decoded.user?.username || decoded.username || decoded.login || decoded.name || (decoded.email ? String(decoded.email).split('@')[0] : undefined) || `user-${connectionId.slice(0,5)}`;
 
       const connection = this.connections.get(connectionId);
       if (connection) {
         connection.isAuthenticated = true;
-        connection.userId = typeof userId === 'string' ? parseInt(userId, 10) || undefined : userId;
+        connection.userId = String(userId);
         connection.username = String(username);
       }
+
+      // Update tournament manager with current JWT token
+      this.currentJwtToken = token;
+      this.tournamentManager.setJwtToken(token);
+
       return { success: true };
     } catch (error) {
       console.error('Authentication error:', error);
@@ -316,7 +345,7 @@ export class GameManager {
   }
 
   // NEW: Create private game between two specific users (for friend invites)
-  createPrivateGame(player1Id: number, player2Id: number): { gameId: string; success: boolean; error?: string } {
+  createPrivateGame(player1Id: string, player2Id: string): { gameId: string; success: boolean; error?: string } {
     try {
       // Find connections for both players
       const player1Conn = this.findConnectionByUserId(player1Id);
@@ -390,7 +419,7 @@ export class GameManager {
   }
 
   // NEW: Find connection by user ID
-  private findConnectionByUserId(userId: number): GameConnection | null {
+  private findConnectionByUserId(userId: string): GameConnection | null {
     for (const [, connection] of this.connections) {
       if (connection.userId === userId && connection.isAuthenticated) {
         return connection;
@@ -720,6 +749,150 @@ export class GameManager {
       console.log(`Game ${gameId} deleted - no active players`);
     }
   }
+
+// saveMatchResult metodunu tamamen yeniden yazıyoruz
+private async saveMatchResult(gameId: string, gameState: any) {
+  try {
+    console.log(`Saving match result for game ${gameId}`);
+    
+    // Game state direkt parametre olarak alınıyor, artık games.get'e gerek yok
+    if (!gameState || !gameState.winner) {
+      console.error(`Game state or winner not available for game ${gameId}`);
+      return;
+    }
+
+    // Find connections for this game to get userIds
+    const gameConnections = Array.from(this.connections.values()).filter(conn => conn.gameId === gameId);
+    const player1Conn = gameConnections.find(conn => conn.playerId === gameState.players[0]?.id);
+    const player2Conn = gameConnections.find(conn => conn.playerId === gameState.players[1]?.id);
+
+    const player1UserId = player1Conn?.userId || null;
+    const player2UserId = player2Conn?.userId || null;
+
+    if (!player1UserId || !player2UserId) {
+      console.error(`Missing player userIds for game ${gameId}. P1: ${player1UserId}, P2: ${player2UserId}`);
+      return;
+    }
+
+    // Check if this is a tournament match
+    let tournamentId: string | null = null;
+    let tournamentRound: number | null = null;
+
+    for (const tournament of this.tournamentManager.getAllTournaments()) {
+      const tournamentMatches = Object.values(tournament.matches);
+      const match = tournamentMatches.find((m: any) => m.gameId === gameId);
+      if (match) {
+        tournamentId = tournament.id;
+        tournamentRound = (match as any).round;
+        console.log(`Game ${gameId} is tournament match. Tournament: ${tournamentId}, Round: ${tournamentRound}`);
+        break;
+      }
+    }
+
+    const isTournamentMatch = tournamentId !== null;
+    let tournamentPointP1: number;
+    let tournamentPointP2: number;
+
+    const winnerPlayerId = gameState.winner;
+    const player1Id = gameState.players[0]?.id;
+    const player2Id = gameState.players[1]?.id;
+
+    if (isTournamentMatch && tournamentRound !== null) {
+      // Tournament match: points based on round
+      const points = this.calculateTournamentPoints(tournamentRound);
+      
+      if (winnerPlayerId === player1Id) {
+        tournamentPointP1 = points;
+        tournamentPointP2 = 0;
+      } else if (winnerPlayerId === player2Id) {
+        tournamentPointP1 = 0;
+        tournamentPointP2 = points;
+      } else {
+        // Fallback - no clear winner
+        tournamentPointP1 = 0;
+        tournamentPointP2 = 0;
+      }
+      
+      console.log(`Tournament points - P1: ${tournamentPointP1}, P2: ${tournamentPointP2}`);
+    } else {
+      // Normal PvP match: no tournament data
+      tournamentId = null;
+      tournamentPointP1 = 0; // Changed from null to 0
+      tournamentPointP2 = 0; // Changed from null to 0
+      
+      console.log(`PvP match - no tournament data`);
+    }
+
+    // Prepare data for backend
+    const matchData = {
+      gameId: gameId,
+      player_id_1: player1UserId,
+      player_id_2: player2UserId,
+      score_p_1: gameState.players[0]?.score || 0,
+      score_p_2: gameState.players[1]?.score || 0,
+      tournament_id: tournamentId,
+      tournament_point_p_1: tournamentPointP1,
+      tournament_point_p_2: tournamentPointP2
+    };
+
+    console.log(`Match data for game ${gameId}:`, matchData);
+
+    // Send to backend
+    await this.sendMatchToBackend(matchData);
+    
+    console.log(`Match result saved successfully for game ${gameId} [${isTournamentMatch ? 'TOURNAMENT' : 'PVP'}]`);
+  } catch (error) {
+    console.error(`Error saving match result for game ${gameId}:`, error);
+    // Don't throw - just log
+  }
+}
+
+private async sendMatchToBackend(matchData: any) {
+  try {
+    const url = `${this.BACKEND_URL}/user/statistics/game/pvp`;
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json'
+    };
+
+    if (this.currentJwtToken) {
+      headers['Authorization'] = `Bearer ${this.currentJwtToken}`;
+    }
+
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(matchData)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`Failed to save match: ${response.status} ${response.statusText}`, errorText);
+      throw new Error(`HTTP ${response.status}: ${errorText}`);
+    } else {
+      const resultText = await response.text();
+      try {
+        const result = JSON.parse(resultText);
+        console.log('Match successfully saved to backend:', result);
+      } catch (e) {
+        console.log('Match saved successfully (text response):', resultText);
+      }
+    }
+  } catch (error) {
+    console.error('Error sending match to backend:', error);
+    //throw error;
+  }
+}
+
+// Helper function to calculate tournament points based on round
+private calculateTournamentPoints(round: number): number {
+  switch (round) {
+    case 1: return 10; // Quarter Final or Semi Final (for 4-player)
+    case 2: return 20; // Semi Final (for 8-player) or Final (for 4-player)
+    case 3: return 30; // Final (for 8-player)
+    default: return 0;
+  }
+}
 
   private generateGameId(): string {
     return Math.random().toString(36).substr(2, 9);

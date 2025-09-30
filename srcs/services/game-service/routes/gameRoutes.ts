@@ -55,7 +55,7 @@ export async function gameRoutes(fastify: FastifyInstance, options: GameRoutesOp
       return reply.status(400).send({ error: 'Players cannot be the same' });
     }
 
-    const result = gameManager.createPrivateGame(player1Id, player2Id);
+    const result = gameManager.createPrivateGame(String(player1Id), String(player2Id));
     
     if (result.success) {
       return { 
