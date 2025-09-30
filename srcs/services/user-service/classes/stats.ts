@@ -11,13 +11,32 @@ interface UserStat {
   rank: number;
 }
 
+export interface Tournaments {
+  id: number;
+  tournament_id: string;
+  p1: string;
+  p2: string;
+  p3: string;
+  p4: string;
+  p5?: string;
+  p6?: string;
+  p7?: string;
+  p8?: string;
+  winner_id?: string;
+  played_at: Date;
+}
+
+type RecentMatch =
+  | (gamePvP & { type: "pvp" })
+  | (Tournaments & { type: "tournament" });
+
 export default class GameStats {
   getLeaderBoard(db: Database.Database, limit: number, offset: number) {
     try {
       const data = db
         .prepare(
           `
-            SELECT username, display_name, avatar_url, score, matches_played, matches_won,
+            SELECT username, user_id, display_name, avatar_url, score, matches_played, matches_won,
                 ROW_NUMBER() OVER (ORDER BY score DESC) AS rank
             FROM users
             LIMIT ?
@@ -80,13 +99,13 @@ export default class GameStats {
     }
   }
 
-  private addScore(db: Database.Database, userId: number, points: number) {
+  private addScore(db: Database.Database, userId: string, points: number) {
     try {
       const result = db
         .prepare(
           `UPDATE users
             SET score = score + ?, matches_played = matches_played + 1, matches_won = matches_won + ?
-            WHERE id = ?`
+            WHERE user_id = ?`
         )
         .run(points, points > 0 ? 1 : 0, userId);
       if (result.changes == 0) {
@@ -99,7 +118,7 @@ export default class GameStats {
     }
   }
 
-  addMatch(db: Database.Database, gameResults: gamePvP) {
+  private addSavePvP(db: Database.Database, gameResults: gamePvP) {
     try {
       const insert = db
         .prepare(
@@ -119,6 +138,76 @@ export default class GameStats {
       if (insert.changes === 0) {
         console.error("Error: SQL error");
         return { success: false, error: "Error: SQL error" };
+      }
+      return { success: true, error: null };
+    } catch (err) {
+      console.log(err);
+      return { success: false, error: "Error: SQL error" };
+    }
+  }
+
+  checkTournamentExist(db: Database.Database, tournament_id: string) {
+    const result = db
+      .prepare(`SELECT 1 FROM tournaments WHERE tournament_id = ?`)
+      .get(tournament_id);
+    if (result) return true;
+    return false;
+  }
+
+  private addSaveTournament(db: Database.Database, gameResults: gamePvP) {
+    if (!this.checkTournamentExist(db, gameResults.tournament_id!))
+      return { success: false, error: "No tournaments found by id" };
+    try {
+      const insert = db
+        .prepare(
+          `
+            INSERT INTO matches
+            (game_id, player_id_1, player_id_2, score_p_1, score_p_2, tournament_id, tournament_point_p_1, tournament_point_p_2)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `
+        )
+        .run(
+          gameResults.gameId,
+          gameResults.player_id_1,
+          gameResults.player_id_2,
+          gameResults.score_p_1,
+          gameResults.score_p_2,
+          gameResults.tournament_id,
+          gameResults.tournament_point_p_1,
+          gameResults.tournament_point_p_2
+        );
+      if (insert.changes === 0) {
+        console.error("Error: SQL error");
+        return { success: false, error: "Error: SQL error" };
+      }
+      return { success: true, error: null };
+    } catch (err) {
+      return { success: false, error: "Error: SQL error" };
+    }
+  }
+
+  addMatch(db: Database.Database, gameResults: gamePvP) {
+    try {
+      if (
+        gameResults.tournament_id &&
+        gameResults.tournament_point_p_1 &&
+        gameResults.tournament_point_p_2
+      ) {
+        const result = this.addSaveTournament(db, gameResults);
+        if (!result.success) {
+          return { success: false, error: result.error };
+        }
+      } else if (
+        !gameResults.tournament_id &&
+        !gameResults.tournament_point_p_1 &&
+        !gameResults.tournament_point_p_2
+      ) {
+        const result = this.addSavePvP(db, gameResults);
+        if (!result.success) {
+          return { success: false, error: result.error };
+        }
+      } else {
+        return { success: false, error: "Invalid format" };
       }
 
       const result1 = this.addScore(
@@ -144,57 +233,131 @@ export default class GameStats {
     }
   }
 
-  getMatchCount(db: Database.Database, userId: number) {
+  getMatchCount(db: Database.Database, userId: string) {
     try {
-      const row = db
-        .prepare(
-          `
-        SELECT COUNT(*) as count
-        FROM matches
-        WHERE player_id_1 = ? OR player_id_2 = ?
-      `
-        )
-        .get(userId, userId) as { count: number };
-      const countStmt = db.prepare(`
+      const countPvp = db.prepare(`
         SELECT COUNT(*) as count FROM matches
-        WHERE player_id_1 = ? OR player_id_2 = ?
+        WHERE (player_id_1 = ? OR player_id_2 = ?) AND tournament_id IS NULL
       `);
-      const { count } = countStmt.get(userId, userId) as {count: number};
-      if (count > 25) {
-        db.prepare(`
-          DELETE FROM matches
-          WHERE id IN (
-            SELECT id FROM matches
-            WHERE player_id_1 = ? OR player_id_2 = ?
-            ORDER BY played_at ASC
-            LIMIT ?
-          )
-        `).run(userId, userId, count - 25);
-      }
-      return { success: true, count: row.count, error: null };
+      const matchCount = countPvp.get(userId, userId) as { count: number };
+      const countTournament = db.prepare(`
+        SELECT COUNT(*) as count FROM tournaments
+        WHERE (p1 = ? OR p2 = ? OR p3 = ? OR p4 = ? OR p5 = ? OR p6 = ? OR p7 = ? OR p8 = ?) AND winner_id IS NOT NULL
+      `);
+      const tournamentCount = countTournament.get(userId, userId, userId, userId, userId, userId, userId, userId) as { count: number };
+
+      console.log("Match count", matchCount.count, "Tour count", tournamentCount.count);
+      return { success: true, count: matchCount.count + tournamentCount.count, error: null };
     } catch (err) {
       console.error("Error:", err);
       return { success: false, count: 0, error: err };
     }
   }
 
-  getRecentMatches(
-    db: Database.Database,
-    userId: number,
-    offset: number,
-    limit: number
-  ) {
+  addTournament(db: Database.Database, tournament: Tournaments) {
+    try {
+      const stmt = db
+        .prepare(
+          `
+        INSERT INTO tournaments (tournament_id, p1, p2, p3, p4) VALUES (?, ?, ?, ?, ?)
+        `
+        )
+        .run(tournament.tournament_id, tournament.p1, tournament.p2, tournament.p3, tournament.p4);
+      if (stmt.changes == 0) {
+        return false;
+      }
+      return true;
+    } catch (err) {
+      console.error(err);
+      return false;
+    }
+  }
+  saveTournamentWinner(db: Database.Database, tournament_id: string, winner_id: string) {
+    try {
+      const stmt = db.prepare(
+        `UPDATE tournaments SET winner_id = ? WHERE tournament_id = ?`
+      ).run(winner_id, tournament_id);
+      if (stmt.changes === 0) {
+        return { success: false, error: "Tournament not found or winner not updated" };
+      }
+      return { success: true };
+    } catch (err) {
+      console.error("Error updating tournament winner:", err);
+      return { success: false, error: err };
+    }
+  }
+
+  getMatchesFromTournament(db: Database.Database, tournament_id: string) {
     try {
       const matches = db
         .prepare(
           `
-        SELECT * FROM matches WHERE player_id_1 = ? OR player_id_2 = ?
-        LIMIT ? 
-        OFFSET ?
+        SELECT * FROM matches WHERE tournament_id = ?
         `
         )
+        .all(tournament_id) as gamePvP[];
+      if (matches) {
+        return { success: true, mathces: matches, error: null };
+      }
+      return { success: true, mathces: null, error: null };
+    } catch (err) {
+      return { success: false, mathces: null, error: "SQL error" };
+    }
+  }
+
+  getRecentMatches(
+    db: Database.Database,
+    userId: string,
+    offset: number,
+    limit: number
+  ) {
+    try {
+      const rows = db
+        .prepare(
+          `
+      SELECT * FROM matches
+      WHERE (player_id_1 = ? OR player_id_2 = ?)
+      ORDER BY played_at DESC
+      LIMIT ? OFFSET ?
+      `
+        )
         .all(userId, userId, limit, offset) as gamePvP[];
-      return { success: true, matches, count: matches.length, error: null };
+
+      const tournaments: { [id: string]: Tournaments } = {};
+      const pvpMatches: RecentMatch[] = [];
+
+      for (const match of rows) {
+        if (match.tournament_id) {
+          if (!tournaments[match.tournament_id]) {
+            const tournamentInfo = db
+              .prepare(
+                `
+            SELECT * FROM tournaments WHERE tournament_id = ?
+          `
+              )
+              .get(match.tournament_id) as Tournaments;
+            if (tournamentInfo) {
+              tournaments[match.tournament_id] = tournamentInfo;
+            }
+          }
+        } else {
+          pvpMatches.push({ ...match, type: "pvp" });
+        }
+      }
+
+      const tournamentGroup: RecentMatch[] = Object.values(tournaments)
+        .filter((t) => t.winner_id)
+        .map((t) => ({ ...t, type: "tournament" }));
+
+      const allMatches: RecentMatch[] = [
+        ...pvpMatches,
+        ...tournamentGroup,
+      ].sort(
+        (a, b) =>
+          new Date(b.played_at).getTime() - new Date(a.played_at).getTime()
+      );
+
+      return { success: true, matches: allMatches, error: null };
     } catch (err) {
       console.error("Error: ", err);
       return { success: false, error: err };

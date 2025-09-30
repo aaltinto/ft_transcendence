@@ -222,7 +222,7 @@ export function RegisterPage() {
       messageElement.classList.add("success-message");
 
       setTimeout(() => {
-        localStorage.setItem('emailFor2FA', username);
+        localStorage.setItem('emailFor2FA', email);
         navigateTo("/verify-2fa");
       }, 3000);
     } catch (error: any) {

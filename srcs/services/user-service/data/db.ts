@@ -27,14 +27,35 @@ function initDB() {
   `);
 
   db.exec(`
+    CREATE TABLE IF NOT EXISTS tournaments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      tournament_id TEXT UNIQUE NOT NULL,
+      p1 TEXT NOT NULL,
+      p2 TEXT NOT NULL,
+      p3 TEXT NOT NULL,
+      p4 TEXT NOT NULL,
+      p5 TEXT DEFAULT NULL,
+      p6 TEXT DEFAULT NULL,
+      p7 TEXT DEFAULT NULL,
+      p8 TEXT DEFAULT NULL,
+      winner_id TEXT,
+      played_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (winner_id) REFERENCES users(user_id)
+    );
+    `);
+  db.exec(`
     CREATE TABLE IF NOT EXISTS matches (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      game_id INTEGER NOT NULL,
-      player_id_1 INTEGER NOT NULL,
-      player_id_2 INTEGER NOT NULL,
+      game_id TEXT NOT NULL,
+      player_id_1 TEXT NOT NULL,
+      player_id_2 TEXT NOT NULL,
       score_p_1 INTEGER NOT NULL,
       score_p_2 INTEGER NOT NULL,
-      played_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      tournament_id TEXT DEFAULT NULL,
+      tournament_point_p_1 INTEGER DEFAULT NULL,
+      tournament_point_p_2 INTEGER DEFAULT NULL,
+      played_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (tournament_id) REFERENCES tournaments(tournament_id) ON DELETE CASCADE
     );
     `);
 

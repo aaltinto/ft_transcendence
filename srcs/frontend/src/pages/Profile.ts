@@ -47,21 +47,46 @@ declare global {
   }
 
   interface matches {
+    type: 'pvp';
     player1: {
-      id: number;
+      id: string;
       username: string;
     } | null;
     player2: {
-      id: number;
+      id: string;
       username: string;
     } | null;
     gameId: number;
-    player_id_1: number;
-    player_id_2: number;
+    player_id_1: string;
+    player_id_2: string;
     score_p_1: number;
     score_p_2: number;
     played_at: Date;
+    tournament_id?: string;
+    tournament_point_p_1?: number;
+    tournament_point_p_2?: number;
   }
+
+  interface Tournament {
+  type: 'tournament';
+  tournament_id: string;
+  played_at: Date;
+  winner_id?: string;
+  p1: string,
+  p2: string,
+  p3: string,
+  p4: string,
+  p5?: string,
+  p6?: string,
+  p7?: string,
+  p8?: string,
+  players: {
+    id: string,
+    username: string
+  }[];
+}
+
+type RecentMatch = matches | Tournament;
 }
 const User = new user();
 const Token = new token();
@@ -448,7 +473,7 @@ export async function ProfilePage(
   `;
 
   async function renderRecentMatches(
-    userId: number,
+    userId: string,
     offset = 0,
     append = false
   ) {
@@ -468,13 +493,16 @@ export async function ProfilePage(
       );
 
       if (!response.ok) {
+        console.error(response.status, "Error fetching recent matches");
         recentMatchesList.innerHTML = errorMsg;
         return;
       }
       const recentMatches = (await response.json()) as {
-        matches: matches[];
+        matches: RecentMatch[];
         count: number;
       };
+
+      console.log(recentMatches);
 
       if (!append) {
         recentMatchesList.innerHTML = "";
@@ -483,51 +511,89 @@ export async function ProfilePage(
         recentMatchesList.innerHTML = errorMsg;
         return;
       }
+
       recentMatchesList.innerHTML += recentMatches.matches
-        .map(
-          (match) => `
-      <div class="bg-white/5 rounded-xl p-4 flex justify-between items-center hover:bg-white/10 transition-colors duration-200">
-        <div class="flex items-center space-x-4">
-          <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-xl">
-            🏓
-          </div>
-          <div>
-            <div class="font-bold text-white"> ${
-              match.player1 ? match.player1.username : "unknown"
-            } vs ${match.player2 ? match.player2.username : "unknown"}</div>
-            <div class="text-gray-300 text-sm">
-            ${match.score_p_1} - ${match.score_p_2}</div>
-          </div>
-        </div>
-        <div class="text-right">
-          <div class="font-bold ${
-            (match.player_id_1 == userId &&
-              match.score_p_1 > match.score_p_2) ||
-            (match.player_id_2 == userId && match.score_p_2 > match.score_p_1)
-              ? "text-green-400"
-              : "text-red-400"
-          }">
-            ${
-              (match.player_id_1 == userId &&
-                match.score_p_1 > match.score_p_2) ||
-              (match.player_id_2 == userId && match.score_p_2 > match.score_p_1)
-                ? "GALİBİYET"
-                : "MAĞLUBİYET"
-            }
-          </div>
-          <div class="text-gray-300 text-sm">${new Date(
-            match.played_at
-          ).toLocaleDateString("tr-TR", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-          })}</div>
-        </div>
-      </div>`
-        )
+        .map((match) => {
+          if (match.type === "pvp") {
+            return `
+              <div class="bg-white/5 rounded-xl p-4 flex justify-between items-center hover:bg-white/10 transition-colors duration-200">
+                <div class="flex items-center space-x-4">
+                  <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-xl">
+                    🏓
+                  </div>
+                  <div>
+                    <div class="font-bold text-white"> ${
+                      match.player1 ? match.player1.username : "unknown"
+                    } vs ${match.player2 ? match.player2.username : "unknown"}</div>
+                    <div class="text-gray-300 text-sm">
+                    ${match.score_p_1} - ${match.score_p_2}</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="font-bold ${
+                    (match.player_id_1 == userId &&
+                      match.score_p_1 > match.score_p_2) ||
+                    (match.player_id_2 == userId && match.score_p_2 > match.score_p_1)
+                      ? "text-green-400"
+                      : "text-red-400"
+                  }">
+                    ${
+                      (match.player_id_1 == userId &&
+                        match.score_p_1 > match.score_p_2) ||
+                      (match.player_id_2 == userId && match.score_p_2 > match.score_p_1)
+                        ? "GALİBİYET"
+                        : "MAĞLUBİYET"
+                    }
+                  </div>
+                  <div class="text-gray-300 text-sm">${new Date(
+                    match.played_at
+                  ).toLocaleDateString("tr-TR", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}</div>
+                </div>
+              </div>`;
+          } else if (match.type === "tournament") {
+            // Tournament row
+            const participants = match.players
+              .filter(Boolean)
+              .map((p: any) => p?.username)
+              .join(", ");
+            return `
+              <div class="bg-white/5 rounded-xl p-4 flex justify-between items-center hover:bg-purple-900/20 transition-colors duration-200 cursor-pointer tournament-row" data-tournament-id="${match.tournament_id}">
+                <div class="flex items-center space-x-4">
+                  <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-purple-600 rounded-full flex items-center justify-center text-xl">
+                    🏆
+                  </div>
+                  <div>
+                    <div class="font-bold text-white">Turnuva: ${participants}</div>
+                    <div class="text-gray-300 text-sm">
+                      ${match.winner_id ? `Kazanan: <span class="text-green-400">${match.winner_id}</span>` : "Kazanan yok"}
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-gray-300 text-sm">${new Date(
+                    match.played_at
+                  ).toLocaleDateString("tr-TR", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}</div>
+                </div>
+              </div>
+              <div class="tournament-matches hidden" id="tournament-matches-${match.tournament_id}"></div>
+            `;
+          }
+          return "";
+        })
         .join("");
+
       count += recentMatches.matches.length;
       const recentMatchesShowMore = qs("#showMore");
       if (recentMatchesShowMore) {
@@ -539,21 +605,72 @@ export async function ProfilePage(
       </button>`;
         }
       }
+
+      // Add click event for tournament rows
+      document.querySelectorAll(".tournament-row").forEach((row) => {
+        row.addEventListener("click", async () => {
+          const tournamentId = (row as HTMLElement).getAttribute("data-tournament-id");
+          const matchesDiv = document.getElementById(`tournament-matches-${tournamentId}`);
+          if (!matchesDiv) return;
+          if (!matchesDiv.classList.contains("hidden")) {
+            matchesDiv.classList.add("hidden");
+            matchesDiv.innerHTML = "";
+            return;
+          }
+          matchesDiv.classList.remove("hidden");
+          matchesDiv.innerHTML = `<div class="text-center text-gray-400 py-4">Yükleniyor...</div>`;
+          try {
+            const resp = await fetchWithAuth(`/user/statistics/${tournamentId}/matches`);
+            if (!resp.ok) {
+              matchesDiv.innerHTML = `<div class="text-center text-red-400 py-4">Turnuva maçları yüklenemedi.</div>`;
+              return;
+            }
+            const data = await resp.json();
+            if (!data.matches || data.matches.length === 0) {
+              matchesDiv.innerHTML = `<div class="text-center text-gray-400 py-4">Bu turnuvada hiç maç oynanmadı.</div>`;
+              return;
+            }
+            matchesDiv.innerHTML = data.matches
+              .map(
+                (m: any) => `
+                <div class="bg-white/10 rounded-xl p-3 flex justify-between items-center mt-2">
+                  <div>
+                    <span class="font-bold text-white">${m.player1 ? m.player1.username : "unknown"}</span>
+                    vs
+                    <span class="font-bold text-white">${m.player2 ? m.player2.username : "unknown"}</span>
+                  </div>
+                  <div class="text-gray-300 text-sm">${m.score_p_1} - ${m.score_p_2}</div>
+                  <div class="text-gray-400 text-xs">${new Date(m.played_at).toLocaleDateString("tr-TR", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}</div>
+                </div>
+              `
+              )
+              .join("");
+          } catch (err) {
+            matchesDiv.innerHTML = `<div class="text-center text-red-400 py-4">Bir hata oluştu.</div>`;
+          }
+        });
+      });
     } catch (err) {
       recentMatchesList.innerHTML = errorMsg;
     }
   }
-
+  
   const recentMatchesList = qs("#recentMatchesList");
   if (recentMatchesList) {
-    await renderRecentMatches(userProfile.id, offset);
+    await renderRecentMatches(userProfile.user_id, offset);
   }
 
   const recentMatchesToggle = qs("#recentMatchesToggle");
   if (recentMatchesToggle) {
     recentMatchesToggle.addEventListener("click", async () => {
       offset += count;
-      renderRecentMatches(userProfile.id, offset, true);
+      renderRecentMatches(userProfile.user_id, offset, true);
     });
   }
 
