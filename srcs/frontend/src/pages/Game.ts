@@ -7,18 +7,16 @@ import { Navbar } from "../components/Navbar";
 declare global {
   interface Window {
     updateDebugInfo?: (info: any) => void;
-    __authToken?: string; // add global token for game clients
-    __gameClient?: PongGameClient; // NEW: track global game client
+    __authToken?: string;
+    __gameClient?: PongGameClient;
   }
 }
 
 export async function GamePage() {
   const Token = new tokenClass();
   
-  // Render navbar
   Navbar();
   
-  // Token kontrolü
   const token = Token.getToken();
   if (!token) {
     const result = await Token.refreshToken();
@@ -28,11 +26,9 @@ export async function GamePage() {
     }
   }
 
-  // NEW: Check for URL parameters to auto-start specific mode
   const urlParams = new URLSearchParams(window.location.search);
   const autoMode = urlParams.get('mode');
 
-  // NEW: Clean up any existing game client before creating new one
   if (window.__gameClient) {
     console.log("Cleaning up existing game client...");
     try {
@@ -42,7 +38,7 @@ export async function GamePage() {
     }
     window.__gameClient = undefined;
   }
-  // Game sayfası için dil desteği
+
   if (!window.languages) {
     window.languages = {
       tr: {},
@@ -51,7 +47,6 @@ export async function GamePage() {
     };
   }
 
-  // Game sayfası çevirileri
   Object.assign(window.languages.tr, {
     classicPong: "🎮 Klasik Pong",
     gameDescription: "Nostaljik pinpon oyununu oyna",
@@ -77,13 +72,12 @@ export async function GamePage() {
     enterInviteCode: "Davet kodunu girin...",
     joinWithCode: "Katıl",
     inviteCodeDesc: "Arkadaşınla oynamak için davet kodunu girin",
-    playWithFriend: "👥 Arkadaşınla Oyna", // NEW
-    playWithFriendDesc: "Online arkadaşlarınla özel oyun", // NEW
+    playWithFriend: "👥 Arkadaşınla Oyna",
+    playWithFriendDesc: "Online arkadaşlarınla özel oyun",
     tournamentMode: "🏆 Turnuva Modu", 
     tournamentModeDesc: "4 veya 8 kişilik tek eleme turnuva",
     backToMenu: "Ana Menü",
     findOpponent: "Rakip Ara",
-    // Tournament center
     tournamentCenter: "🏆 Turnuva Merkezi",
     copyId: "ID Kopyala",
     leaveTournament: "Ayrıl",
@@ -94,7 +88,6 @@ export async function GamePage() {
     tournamentIdPlaceholder: "Turnuva ID girin",
     joinTournament: "Katıl",
     participants: "Katılımcılar",
-    // NEW: Friend game modal
     selectFriendTitle: "Arkadaş Seç",
     noOnlineFriends: "Online arkadaş yok",
     noOnlineFriendsDesc: "Şu anda online olan arkadaşınız bulunmuyor",
@@ -121,7 +114,6 @@ export async function GamePage() {
     rule2: "Control ball speed with paddle",
     rule3: "Different paddle positions change bounce angle",
     rule4: "Real-time physics engine",
-    // Game mode selection
     gameModeSelection: "🎮 Select Game Mode",
     localGameMode: "🏠 Local Game (2 Players)",
     localGameDesc: "Play with your friend on same computer",
@@ -131,13 +123,12 @@ export async function GamePage() {
     enterInviteCode: "Enter invite code...",
     joinWithCode: "Join",
     inviteCodeDesc: "Enter invite code to play with your friend",
-    playWithFriend: "👥 Play with Friend", // NEW
-    playWithFriendDesc: "Private game with online friends", // NEW
+    playWithFriend: "👥 Play with Friend",
+    playWithFriendDesc: "Private game with online friends",
     tournamentMode: "🏆 Tournament Mode",
     tournamentModeDesc: "4 or 8 player single elimination tournament",
     backToMenu: "Main Menu",
     findOpponent: "Find Opponent",
-    // Tournament center
     tournamentCenter: "🏆 Tournament Center",
     copyId: "Copy ID",
     leaveTournament: "Leave",
@@ -148,7 +139,6 @@ export async function GamePage() {
     tournamentIdPlaceholder: "Enter Tournament ID",
     joinTournament: "Join",
     participants: "Participants",
-    // NEW: Friend game modal
     selectFriendTitle: "Select Friend",
     noOnlineFriends: "No online friends",
     noOnlineFriendsDesc: "None of your friends are currently online",
@@ -175,23 +165,21 @@ export async function GamePage() {
     rule2: "Управляйте скоростью мяча с помощью ракетки",
     rule3: "Разные позиции ракетки меняют угол отскока",
     rule4: "Физический движок в реальном времени",
-    // Game mode selection
     gameModeSelection: "🎮 Выберите игровой режим",
     localGameMode: "🏠 Локальная игра (2 игрока)",
     localGameDesc: "Играйте с другом на одном компьютере",
     onlineGameMode: "🌐 Онлайн игра",
-    onlineGameDesc: "Играйте с случайным противником онлайн",
+    onlineGameDesc: "Играйте со случайным противником онлайн",
     gameInviteCode: "🎯 Код приглашения в игру",
     enterInviteCode: "Введите код приглашения...",
     joinWithCode: "Присоединиться",
     inviteCodeDesc: "Введите код приглашения, чтобы играть с другом",
-    playWithFriend: "👥 Играть с другом", // NEW
-    playWithFriendDesc: "Приватная игра с друзьями онлайн", // NEW
+    playWithFriend: "👥 Играть с другом",
+    playWithFriendDesc: "Приватная игра с друзьями онлайн",
     tournamentMode: "🏆 Турнирный режим",
     tournamentModeDesc: "Турнир на выбывание на 4 или 8 игроков",
     backToMenu: "Главное меню",
     findOpponent: "Найти противника",
-    // Tournament center
     tournamentCenter: "🏆 Турнирный центр",
     copyId: "Копировать ID",
     leaveTournament: "Покинуть",
@@ -202,7 +190,6 @@ export async function GamePage() {
     tournamentIdPlaceholder: "Введите ID турнира",
     joinTournament: "Присоединиться",
     participants: "Участники",
-    // NEW: Friend game modal
     selectFriendTitle: "Выберите друга",
     noOnlineFriends: "Нет друзей онлайн",
     noOnlineFriendsDesc: "Сейчас никто из ваших друзей не в сети",
@@ -220,28 +207,19 @@ export async function GamePage() {
   const app = document.querySelector<HTMLDivElement>('#app')!;
 
   app.innerHTML = `
-    <!-- Ana Container -->
     <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-24">
-      <!-- Oyun Elementleri -->
       <div class="absolute top-20 left-10 text-3xl opacity-20 animate-pulse">🏓</div>
       <div class="absolute bottom-20 right-10 text-2xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
       <div class="absolute top-1/2 left-5 text-xl opacity-10 animate-pulse" style="animation-delay: 2s;">⚡</div>
       <div class="absolute top-1/3 right-8 text-lg opacity-15 animate-bounce" style="animation-delay: 0.5s;">🎯</div>
       
-      <!-- Debug Info -->
-      <div class="fixed top-4 right-4 bg-gray-800/90 backdrop-blur-sm rounded-lg p-3 text-xs text-gray-300 z-50" id="debugInfo">
-        <div>WebSocket: <span id="wsStatus" class="text-red-400">Disconnected</span></div>
-        <div>Connection: <span id="connectionId" class="text-gray-400">None</span></div>
-        <div>Game ID: <span id="gameId" class="text-gray-400">None</span></div>
-        <div>Player: <span id="playerId" class="text-gray-400">None</span></div>
-      </div>
+      <!-- WebSocket debug kutucuğu kaldırıldı -->
 
       <div class="container mx-auto px-4 py-8">          
         <div class="max-w-6xl mx-auto">
-        
 
-        <!-- Local Mode Score Display -->
-        <div class="text-center mb-8" id="localScoreSection">
+        <!-- Local Mode Score Display (initially hidden) -->
+        <div class="text-center mb-8 hidden" id="localScoreSection">
           <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-8 border border-gray-700 shadow-2xl">
             <div class="flex justify-center items-center space-x-16">
               <div class="text-center">
@@ -258,50 +236,29 @@ export async function GamePage() {
             </div>
           </div>
         </div>
-        
-        <!-- Game Mode Selection -->
-        <div class="text-center mb-8">
+
+        <!-- Game Invite Code Section (only visible in menu) -->
+        <div class="text-center mb-8" id="gameInviteSection">
           <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 shadow-2xl">
-            <h2 class="text-2xl font-bold text-white mb-6" data-lang="gameModeSelection">🎮 Oyun Modu Seç</h2>
-            
-            <!-- Local Game Mode -->
-            <div class="mb-6">
-              <button id="localModeBtn" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white mb-2" data-lang="localGameMode">
-                🏠 Yerel Oyun (2 Oyuncu)
-              </button>
-              <p class="text-gray-400 text-sm" data-lang="localGameDesc">Aynı bilgisayarda arkadaşınla oyna</p>
-            </div>
-            
-            <!-- Online Game Mode -->
-            <div class="mb-6">
-              <button id="onlineModeBtn" class="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white mb-2" data-lang="onlineGameMode">
-                🌐 Online Oyun
-              </button>
-              <p class="text-gray-400 text-sm" data-lang="onlineGameDesc">Rastgele rakip ile online oyna</p>
-            </div>
-            
-            <!-- Game Invite Code -->
-            <div class="mb-6">
-              <div class="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
-                <h3 class="text-lg font-semibold text-white mb-3" data-lang="gameInviteCode">🎯 Oyun Davet Kodu</h3>
-                <div class="flex space-x-2">
-                  <input 
-                    type="text" 
-                    id="gameInviteCodeInput" 
-                    placeholder="Davet kodunu girin..." 
-                    class="flex-1 px-4 py-2 bg-gray-600 border border-gray-500 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                    data-placeholder-lang="enterInviteCode"
-                  >
-                  <button 
-                    id="joinWithCodeBtn" 
-                    class="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 px-6 py-2 rounded-lg font-bold text-white transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
-                    data-lang="joinWithCode"
-                  >
-                    Katıl
-                  </button>
-                </div>
-                <p class="text-gray-400 text-xs mt-2" data-lang="inviteCodeDesc">Arkadaşınla oynamak için davet kodunu girin</p>
+            <div class="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
+              <h3 class="text-lg font-semibold text-white mb-3" data-lang="gameInviteCode">🎯 Oyun Davet Kodu</h3>
+              <div class="flex space-x-2">
+                <input 
+                  type="text" 
+                  id="gameInviteCodeInput" 
+                  placeholder="Davet kodunu girin..." 
+                  class="flex-1 px-4 py-2 bg-gray-600 border border-gray-500 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  data-placeholder-lang="enterInviteCode"
+                >
+                <button 
+                  id="joinWithCodeBtn" 
+                  class="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 px-6 py-2 rounded-lg font-bold text-white transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                  data-lang="joinWithCode"
+                >
+                  Katıl
+                </button>
               </div>
+              <p class="text-gray-400 text-xs mt-2" data-lang="inviteCodeDesc">Arkadaşınla oynamak için davet kodunu girin</p>
             </div>
           </div>
         </div>
@@ -337,41 +294,23 @@ export async function GamePage() {
         </div>
         
         <!-- Game Table -->
-        <div class="bg-gray-800/90 backdrop-blur-sm rounded-3xl p-8 mb-8 border border-gray-700 shadow-2xl hover:border-gray-600 transition-all duration-300">
-          <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 relative border-2 border-green-500 shadow-inner">
-            <!-- Game Canvas Wrapper -->
+        <div class="bg-gray-800/90 backdrop-blur-sm rounded-3xl p-8 mb-8 border border-gray-700 shadow-2xl hover:border-gray-600 transition-all duration-300 relative">
+          <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 border-2 border-green-500 shadow-inner">
             <div class="bg-transparent rounded-xl overflow-hidden">
               <canvas id="gameCanvas" width="800" height="400" class="mx-auto block w-full h-auto rounded-xl"></canvas>
             </div>
           </div>
-        </div>
-        
-        <!-- Arkadaş Seçim Modali -->
-        <div id="friendSelectModal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-          <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
-          <div class="bg-gray-800/95 backdrop-blur-sm rounded-2xl shadow-2xl z-10 overflow-auto max-h-full w-full max-w-md mx-4 border border-gray-700">
-            <!-- Modal Başlık -->
-            <div class="px-6 py-4 border-b border-gray-700 flex justify-between items-center">
-              <h2 class="text-2xl font-bold text-white" data-lang="selectFriendTitle">Arkadaş Seç</h2>
-              <button id="closeModalBtn" class="text-gray-400 hover:text-white text-2xl font-bold transition-colors duration-200">
-                &times;
-              </button>
+          
+          <!-- Mobile Control Buttons -->
+          <div id="mobileControls" class="md:hidden absolute inset-0 pointer-events-none">
+            <div class="absolute left-2 top-1/2 transform -translate-y-1/2 flex flex-col space-y-5">
+              <button id="mobileUpLeft" class="mobile-btn mobile-btn-up pointer-events-auto bg-red-500 hover:bg-red-600 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-colors">↑</button>
+              <button id="mobileDownLeft" class="mobile-btn mobile-btn-down pointer-events-auto bg-red-500 hover:bg-red-600 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-colors">↓</button>
             </div>
-            <!-- Modal İçerik -->
-            <div class="p-6">
-              <p class="text-gray-300 mb-6 text-center" data-lang="noOnlineFriendsDesc">Şu anda online olan arkadaşınız bulunmuyor</p>
-              
-              <!-- Arkadaş Listesi -->
-              <div id="friendList" class="space-y-3">
-                <!-- Arkadaşlar buraya yüklenecek -->
-              </div>
-              
-              <!-- Davet Gönder Butonu -->
-              <div class="mt-6 text-center">
-                <button id="sendInviteBtn" class="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 px-8 py-3 rounded-xl font-bold text-white transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl" data-lang="inviteFriend">
-                  🚀 Davet Gönder
-                </button>
-              </div>
+            
+            <div class="absolute right-2 top-1/2 transform -translate-y-1/2 flex flex-col space-y-5">
+              <button id="mobileUpRight" class="mobile-btn mobile-btn-up pointer-events-auto bg-blue-500 hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-colors">↑</button>
+              <button id="mobileDownRight" class="mobile-btn mobile-btn-down pointer-events-auto bg-blue-500 hover:bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg transition-colors">↓</button>
             </div>
           </div>
         </div>
@@ -380,11 +319,9 @@ export async function GamePage() {
     </div>
   `;
 
-  // Event listeners
   const backBtn = document.getElementById('backToDashboard');
   if (backBtn) {
     backBtn.addEventListener('click', () => {
-      // NEW: Clean up game client before navigating away
       if (window.__gameClient) {
         console.log("Cleaning up game client before navigation...");
         try {
@@ -398,37 +335,8 @@ export async function GamePage() {
     });
   }
 
-  // Game mode selection event listeners
-  const localModeBtn = document.getElementById('localModeBtn');
-  const onlineModeBtn = document.getElementById('onlineModeBtn');
   const joinWithCodeBtn = document.getElementById('joinWithCodeBtn');
   const gameInviteCodeInput = document.getElementById('gameInviteCodeInput') as HTMLInputElement;
-
-  if (localModeBtn) {
-    localModeBtn.addEventListener('click', () => {
-      // Hide mode selection, show game controls
-      document.querySelector('.text-center.mb-8')?.classList.add('hidden');
-      document.getElementById('gameControls')?.classList.remove('hidden');
-      
-      // Start local mode
-      if (window.__gameClient) {
-        window.__gameClient.startLocalMode();
-      }
-    });
-  }
-
-  if (onlineModeBtn) {
-    onlineModeBtn.addEventListener('click', () => {
-      // Hide mode selection, show game controls
-      document.querySelector('.text-center.mb-8')?.classList.add('hidden');
-      document.getElementById('gameControls')?.classList.remove('hidden');
-      
-      // Start online mode
-      if (window.__gameClient) {
-        window.__gameClient.startOnlineMode();
-      }
-    });
-  }
 
   if (joinWithCodeBtn && gameInviteCodeInput) {
     joinWithCodeBtn.addEventListener('click', () => {
@@ -438,17 +346,11 @@ export async function GamePage() {
         return;
       }
       
-      // Validate game ID format (should start with GAME_)
       if (!inviteCode.startsWith('GAME_')) {
         alert('Geçersiz oyun ID formatı! Oyun ID\'si GAME_ ile başlamalıdır.');
         return;
       }
       
-      // Hide mode selection, show game controls
-      document.querySelector('.text-center.mb-8')?.classList.add('hidden');
-      document.getElementById('gameControls')?.classList.remove('hidden');
-      
-      // Show loading message
       const gameCanvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
       if (gameCanvas) {
         const ctx = gameCanvas.getContext('2d');
@@ -463,28 +365,12 @@ export async function GamePage() {
         }
       }
       
-      // Join game with invite code
       if (window.__gameClient) {
         window.__gameClient.joinGameWithCode(inviteCode);
       }
     });
   }
 
-  // Arkadaşlarla Oyna butonuna tıklandığında
-  const playWithFriendBtn = document.getElementById('playWithFriendBtn');
-  if (playWithFriendBtn) {
-    playWithFriendBtn.addEventListener('click', async () => {
-      const modal = document.getElementById('friendSelectModal');
-      if (modal) {
-        // Arkadaş listesini yükle
-        await loadFriendsForGame();
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    });
-  }
-
-  // Modali kapatma butonuna tıklandığında
   const closeModalBtn = document.getElementById('closeModalBtn');
   if (closeModalBtn) {
     closeModalBtn.addEventListener('click', () => {
@@ -496,7 +382,6 @@ export async function GamePage() {
     });
   }
 
-  // Modal dışına tıklandığında kapatma
   const modal = document.getElementById('friendSelectModal');
   if (modal) {
     modal.addEventListener('click', (e) => {
@@ -507,8 +392,6 @@ export async function GamePage() {
     });
   }
 
-
-  // Arkadaş listesini yükleme fonksiyonu
   async function loadFriendsForGame() {
     const friendList = document.getElementById('friendList');
     const lang = window.languages?.[window.currentLanguage!] || {};
@@ -516,7 +399,6 @@ export async function GamePage() {
     if (!friendList) return;
     
     try {
-      // DÜZELTME: Chat API'sini doğru şekilde kullan
       console.log('Game: getFriends called');
       const result = await chatAPI.getFriends();
       console.log('Game: getFriends result:', result);
@@ -526,8 +408,6 @@ export async function GamePage() {
       }
       
       const friends = result.data || [];
-      
-      // Sadece online arkadaşları filtrele
       const onlineFriends = friends.filter((friend: any) => friend.status === 'online');
       
       if (onlineFriends.length === 0) {
@@ -539,7 +419,6 @@ export async function GamePage() {
           </div>
         `;
         
-        // Davet butonunu devre dışı bırak
         const inviteBtn = document.getElementById('sendInviteBtn') as HTMLButtonElement;
         if (inviteBtn) inviteBtn.disabled = true;
       } else {
@@ -564,7 +443,6 @@ export async function GamePage() {
           </div>
         `).join('');
         
-        // Davet butonunu etkinleştir
         const inviteBtn = document.getElementById('sendInviteBtn') as HTMLButtonElement;
         if (inviteBtn) inviteBtn.disabled = false;
       }
@@ -580,29 +458,22 @@ export async function GamePage() {
     }
   }
 
-  // Bu fonksiyonu global olarak erişilebilir hale getir
   (window as any).loadFriendsForGame = loadFriendsForGame;
 
-
-
-  // Dil güncelleme fonksiyonu
   function updateLanguageDisplay() {
     if (!window.languages || !window.currentLanguage) return;
     
     const lang = window.languages[window.currentLanguage];
     document.title = lang.title || "Transcendence - Game";
 
-    // data-lang attribute'lu elementleri güncelle
     document.querySelectorAll("[data-lang]").forEach((el) => {
       const key = el.getAttribute("data-lang")!;
       if (lang[key]) el.textContent = lang[key];
     });
   }
 
-  // Register this function globally for navbar to call
   (window as any).updateGameLanguageDisplay = updateLanguageDisplay;
 
-  // Debug info güncelleme fonksiyonları
   window.updateDebugInfo = function (info: any) {
     Object.keys(info).forEach(key => {
       const element = document.getElementById(key);
@@ -610,15 +481,12 @@ export async function GamePage() {
     });
   };
 
-  // After ensuring/refreshing token, set a global and keep a local reference
   const finalToken = Token.getToken();
   if (finalToken) {
     window.__authToken = finalToken;
   }
 
-  // Instantiate TS client directly
   try {
-    // Ensure canvas exists before instantiation
     const canvas = document.getElementById('gameCanvas');
     if (!canvas) {
       console.error('gameCanvas not found');
@@ -626,12 +494,9 @@ export async function GamePage() {
     const gameClient = new PongGameClient({ token: window.__authToken });
     window.__gameClient = gameClient;
 
-    // NEW: Auto-start mode based on URL parameter
     if (autoMode === 'friend') {
       console.log('Auto-starting friend game mode from URL parameter');
-      // Remove the parameter from URL
       window.history.replaceState({}, document.title, '/game');
-      // Start online mode directly (friend games use online mode)
       setTimeout(() => {
         if (window.__gameClient) {
           window.__gameClient.startOnlineMode();
@@ -642,46 +507,5 @@ export async function GamePage() {
     console.error('PongGameClient init error:', e);
   }
 
-  // Dil güncelleme fonksiyonunu çalıştır
   updateLanguageDisplay();
-
-  // NEW: Show friend invite button function for online mode
-  function showPlayWithFriendButton() {
-    // Remove existing button if any
-    const existingBtn = document.getElementById('playWithFriendBtn');
-    if (existingBtn) existingBtn.remove();
-
-    const lang = window.languages?.[window.currentLanguage!] || {};
-    const playWithFriendBtn = document.createElement('button');
-    playWithFriendBtn.id = 'playWithFriendBtn';
-    playWithFriendBtn.className = 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
-    playWithFriendBtn.setAttribute('data-lang', 'playWithFriend');
-    playWithFriendBtn.textContent = lang.playWithFriend || '👥 Arkadaşınla Oyna';
-    
-    playWithFriendBtn.addEventListener('click', async () => {
-      const modal = document.getElementById('friendSelectModal');
-      if (modal) {
-        // Arkadaş listesini yükle
-        await loadFriendsForGame();
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-    });
-
-    // Insert before the online score section (alongside the multiplayerBtn)
-    const onlineScoreSection = document.getElementById('onlineScoreSection');
-    if (onlineScoreSection && onlineScoreSection.parentElement) {
-      onlineScoreSection.parentElement.insertBefore(playWithFriendBtn, onlineScoreSection);
-      // Style the button to be centered and have proper spacing
-      (playWithFriendBtn as HTMLElement).style.display = 'block';
-      (playWithFriendBtn as HTMLElement).style.margin = '0 auto 1.5rem auto';
-      (playWithFriendBtn as HTMLElement).style.textAlign = 'center';
-    }
-  }
-
-  // Call this function to show the button when entering online mode
-  if (window.__gameClient && window.__gameClient.isOnlineMode()) {
-    showPlayWithFriendButton();
-  }
 }
-

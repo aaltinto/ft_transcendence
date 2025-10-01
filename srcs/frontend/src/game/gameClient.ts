@@ -29,6 +29,54 @@ interface GameState {
 }
 
 export default class PongGameClient {
+
+  // Add the missing method to initialize local game state
+  private initializeLocalGame() {
+    // Set up a default local game state with two players and a ball
+    this.gameState = {
+      players: [
+        {
+          id: "player1",
+          username: "Oyuncu 1",
+          paddle: {
+            x: 30,
+            y: 160,
+            width: 18,
+            height: 80,
+            speed: 8,
+          },
+          score: 0,
+        },
+        {
+          id: "player2",
+          username: "Oyuncu 2",
+          paddle: {
+            x: 752,
+            y: 160,
+            width: 18,
+            height: 80,
+            speed: 8,
+          },
+          score: 0,
+        },
+      ],
+      ball: {
+        x: 400,
+        y: 200,
+        velocityX: Math.random() > 0.5 ? 5 : -5,
+        velocityY: (Math.random() - 0.5) * 6,
+        radius: 13,
+        speed: 7,
+      },
+      isRunning: false,
+      winner: undefined,
+      countdown: undefined,
+    };
+    this.ballTrail = [];
+    this.gameEnded = false;
+    this.render();
+    this.updateScore();
+  }
   private ws: WebSocket | null;
   private connectionId: string | null;
   private gameId: string | null;
@@ -121,6 +169,22 @@ export default class PongGameClient {
     this.showModeSelection(); // WebSocket bağlantısı yerine mod seçimi göster
   }
 
+  // Add this method to hide game invite section
+  private hideGameInviteSection() {
+    const inviteSection = document.getElementById('gameInviteSection');
+    if (inviteSection) {
+      inviteSection.style.display = 'none';
+    }
+  }
+
+  // Add this method to show game invite section
+  private showGameInviteSection() {
+    const inviteSection = document.getElementById('gameInviteSection');
+    if (inviteSection) {
+      inviteSection.style.display = 'block';
+    }
+  }
+
   showModeSelection() {
     // Canvas'ı temizle ve gizle
     if (this.canvas) {
@@ -132,6 +196,8 @@ export default class PongGameClient {
     }
     this.hideGameControls();
     this.hideScoreDisplay();
+    this.hideMobileControls(); // NEW: Hide mobile controls in menu
+    this.showGameInviteSection(); // Show invite section in menu
 
     // Mod seçim ekranını oluştur
     this.createModeSelectionScreen();
@@ -208,6 +274,7 @@ export default class PongGameClient {
       modeScreen.remove();
     }
 
+    this.hideGameInviteSection(); // Hide invite section when game starts
     // Game UI'ını göster
     this.showGameInterface();
     this.initializeLocalGame();
@@ -216,8 +283,35 @@ export default class PongGameClient {
     // NEW: Show local score display, hide online score display and title
     this.showLocalScoreDisplay();
     this.hideOnlineScoreDisplay();
+    this.showMobileControls(); // NEW: Show mobile controls for local mode
 
-    this.showConnectionStatus("Yerel oyun modu başlatıldı! 🏠", "success");
+    // Show local mode controls (start, pause, reset)
+    this.showLocalModeControls();
+  }
+
+  // New method to show local mode controls
+  private showLocalModeControls() {
+    const gameControls = document.getElementById('gameControls');
+    if (gameControls) {
+      gameControls.classList.remove('hidden');
+      gameControls.style.display = 'flex';
+    }
+
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    if (startBtn) startBtn.style.display = 'inline-block';
+    if (pauseBtn) pauseBtn.style.display = 'inline-block';
+    if (resetBtn) resetBtn.style.display = 'inline-block';
+
+    // Remove online buttons if they exist
+    const multiplayerBtn = document.getElementById('multiplayerBtn');
+    if (multiplayerBtn) multiplayerBtn.remove();
+    const playWithFriendBtn = document.getElementById('playWithFriendBtn');
+    if (playWithFriendBtn) playWithFriendBtn.remove();
+    const onlineButtonsContainer = document.getElementById('onlineButtonsContainer');
+    if (onlineButtonsContainer) onlineButtonsContainer.remove();
   }
 
   // NEW: Public method to start online mode (for external calls)
@@ -235,6 +329,7 @@ export default class PongGameClient {
         modeScreen.remove();
       }
 
+      this.hideGameInviteSection(); // Hide invite section when game starts
       // Show game interface
       this.showGameInterface();
       this.addBackToMenuButton();
@@ -242,13 +337,16 @@ export default class PongGameClient {
       // Show online score display, hide local score display
       this.showOnlineScoreDisplay();
       this.hideLocalScoreDisplay();
+      this.showMobileControls(); // NEW: Show mobile controls for online mode
+
+      // Show online mode controls (rakip ara, arkadaşla oyna)
+      this.showOnlineModeControls();
 
       // Connect WebSocket and show status
       this.connectWebSocket();
-      this.showConnectionStatus("Online arkadaş oyunu başlatılıyor... 🌐", "info");
 
       // KALDIRILDI: Otomatik oyun arama (auto-find game) burada başlatılmayacak
-      // Kullanıcı "Rakip Ara" butonuna basınca findMultiplayerGame çağrılacak
+      // Kullanıcı "Rakip Ara" butonuna basinca findMultiplayerGame çağrılacak
       // setTimeout(() => {
       //   if (this.ws && this.ws.readyState === WebSocket.OPEN) {…}
       // }, 1500);
@@ -282,7 +380,6 @@ export default class PongGameClient {
 
       // Connect WebSocket and show status
       this.connectWebSocket();
-      this.showConnectionStatus(`Davet kodu ile oyuna katılıyor: ${inviteCode}... 🎯`, "info");
 
       // Wait for WebSocket connection, then join with code
       setTimeout(() => {
@@ -293,36 +390,46 @@ export default class PongGameClient {
           }));
         } else {
           console.error('WebSocket not connected, cannot join with code');
-          this.showConnectionStatus("Bağlantı hatası! Tekrar deneyin.", "error");
         }
       }, 1000);
     }
   }
 
-  // startOnlineMode() {
-  //   this.gameMode = "online";
-  //   this.isMultiplayer = true;
-  //   this.gameEnded = false;
-  //   this.myPlayerIdAtMatch = null;
+  // New method to show online mode controls
+  private showOnlineModeControls() {
+    // Hide local game controls
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
 
-  //   // Mod seçim ekranını kaldır
-  //   const modeScreen = document.getElementById("modeSelectionScreen");
-  //   if (modeScreen) {
-  //     modeScreen.remove();
-  //   }
+    if (startBtn) startBtn.style.display = 'none';
+    if (pauseBtn) pauseBtn.style.display = 'none';
+    if (resetBtn) resetBtn.style.display = 'none';
 
-  //   // Game UI'ını göster
-  //   this.showGameInterface();
-  //   this.addBackToMenuButton();
+    // Remove existing buttons container if any
+    const existingContainer = document.getElementById('onlineButtonsContainer');
+    if (existingContainer) existingContainer.remove();
 
-  //   // NEW: Show online score display, hide local score display and title
-  //   this.showOnlineScoreDisplay();
-  //   this.hideLocalScoreDisplay();
-
-  //   // WebSocket bağlantısını başlat
-  //   this.connectWebSocket();
-  //   this.showConnectionStatus("Online moda geçiliyor... 🌐", "info");
-  // }
+    // Create a container for both buttons
+    const buttonsContainer = document.createElement('div');
+    buttonsContainer.id = 'onlineButtonsContainer';
+    buttonsContainer.className = 'flex justify-center space-x-4 mb-6';
+    
+    // Create multiplayer button
+    const multiplayerBtn = document.createElement('button');
+    multiplayerBtn.id = 'multiplayerBtn';
+    const lang = window.languages?.[window.currentLanguage!] || {};
+    multiplayerBtn.textContent = lang.findOpponent || '🔍 Rakip Ara';
+    multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg';
+    multiplayerBtn.addEventListener('click', () => this.findMultiplayerGame());
+    
+    buttonsContainer.appendChild(multiplayerBtn);
+    
+    const onlineScoreSection = document.getElementById('onlineScoreSection');
+    if (onlineScoreSection && onlineScoreSection.parentElement) {
+      onlineScoreSection.parentElement.insertBefore(buttonsContainer, onlineScoreSection);
+    }
+  }
 
   startTournamentMode() {
     this.gameMode = "tournament" as any;
@@ -336,6 +443,7 @@ export default class PongGameClient {
     const modeScreen = document.getElementById('modeSelectionScreen');
     if (modeScreen) modeScreen.remove();
 
+    this.hideGameInviteSection(); // Hide invite section when game starts
     // Show canvas and UI
     this.showGameInterface();
     this.addBackToMenuButton();
@@ -343,13 +451,35 @@ export default class PongGameClient {
     // NEW: Show online score display for tournament mode too
     this.showOnlineScoreDisplay();
     this.hideLocalScoreDisplay();
+    this.showMobileControls(); // NEW: Show mobile controls for tournament mode
+
+    // Hide all game controls for tournament mode
+    this.hideTournamentGameControls();
 
     // Ensure WS connection ready
     this.connectWebSocket();
-    this.showConnectionStatus('Turnuva moduna geçiliyor... 🏆', 'info');
 
     // Show tournament UI
     this.showTournamentInterface();
+  }
+
+  // New method to hide game controls in tournament mode
+  private hideTournamentGameControls() {
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    if (startBtn) startBtn.style.display = 'none';
+    if (pauseBtn) pauseBtn.style.display = 'none';
+    if (resetBtn) resetBtn.style.display = 'none';
+
+    // Also remove online buttons
+    const multiplayerBtn = document.getElementById('multiplayerBtn');
+    if (multiplayerBtn) multiplayerBtn.remove();
+    const playWithFriendBtn = document.getElementById('playWithFriendBtn');
+    if (playWithFriendBtn) playWithFriendBtn.remove();
+    const onlineButtonsContainer = document.getElementById('onlineButtonsContainer');
+    if (onlineButtonsContainer) onlineButtonsContainer.remove();
   }
 
   showTournamentInterface() {
@@ -376,7 +506,7 @@ export default class PongGameClient {
             <button id="create4Btn" class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 px-6 py-3 rounded-lg font-semibold">${lang.create4Tournament || "4 Kişilik Turnuva Oluştur"}</button>
             <button id="create8Btn" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-6 py-3 rounded-lg font-semibold">${lang.create8Tournament || "8 Kişilik Turnuva Oluştur"}</button>
             <button id="find4Btn" class="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-6 py-3 rounded-lg font-semibold">${lang.find4Tournament || "🔍 4'lü Turnuva Bul"}</button>
-            <button id="find8Btn" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 px-6 py-3 rounded-lg font-semibold">${lang.find8Tournament || "🔍 8'li Turnuva Bul"}</button>
+            <button id="find8Btn" class="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 px-6 py-3 rounded-lg font-semibold">${lang.find8Tournament || "🔍 8'li Turnuva Bul"}</div>
           </div>
           <div class="space-y-2 md:col-span-2">
             <div class="flex items-center space-x-2">
@@ -416,15 +546,15 @@ export default class PongGameClient {
     const find4 = document.getElementById('find4Btn') as HTMLButtonElement | null;
     const find8 = document.getElementById('find8Btn') as HTMLButtonElement | null;
     const joinBtn = document.getElementById('joinTournamentBtn') as HTMLButtonElement | null;
-    create4?.addEventListener('click', () => { this.showConnectionStatus('Turnuva oluşturma isteği gönderiliyor...', 'info'); this.sendWebSocketMessage('tournament_create', { size: 4 }); });
-    create8?.addEventListener('click', () => { this.showConnectionStatus('Turnuva oluşturma isteği gönderiliyor...', 'info'); this.sendWebSocketMessage('tournament_create', { size: 8 }); });
-    find4?.addEventListener('click', () => { this.showConnectionStatus('Turnuva aranıyor (4)... 🔍', 'info'); this.sendWebSocketMessage('tournament_find', { size: 4 }); });
-    find8?.addEventListener('click', () => { this.showConnectionStatus('Turnuva aranıyor (8)... 🔍', 'info'); this.sendWebSocketMessage('tournament_find', { size: 8 }); });
+    // --- EKSİK OLANLAR EKLENDİ ---
+    create4?.addEventListener('click', () => { this.sendWebSocketMessage('tournament_create', { size: 4 }); });
+    create8?.addEventListener('click', () => { this.sendWebSocketMessage('tournament_create', { size: 8 }); });
+    find4?.addEventListener('click', () => { this.sendWebSocketMessage('tournament_find', { size: 4 }); });
+    find8?.addEventListener('click', () => { this.sendWebSocketMessage('tournament_find', { size: 8 }); });
     joinBtn?.addEventListener('click', () => {
       const input = document.getElementById('tournamentIdInput') as HTMLInputElement | null;
       const id = input?.value?.trim();
       if (id) {
-        this.showConnectionStatus('Turnuvaya katılma isteği gönderiliyor...', 'info');
         this.sendWebSocketMessage('tournament_join', { tournamentId: id });
       }
     });
@@ -433,12 +563,12 @@ export default class PongGameClient {
     const copyBtn = document.getElementById('copyTournamentIdBtn');
     copyBtn?.addEventListener('click', async () => {
       const id = this.tournamentId || (this.tournamentBracket?.id);
-      if (!id) { this.showConnectionStatus('Önce bir turnuvaya katılın veya oluşturun', 'warning'); return; }
-      try { await navigator.clipboard.writeText(id); this.showConnectionStatus('Turnuva ID kopyalandı 📋', 'success'); } catch {}
+      if (!id) { return; }
+      try { await navigator.clipboard.writeText(id); } catch {}
     });
     const leaveBtn = document.getElementById('leaveTournamentBtn');
     leaveBtn?.addEventListener('click', () => {
-      if (!this.tournamentId) { this.showConnectionStatus('Katıldığınız turnuva yok', 'warning'); return; }
+      if (!this.tournamentId) { return; }
       this.sendWebSocketMessage('tournament_leave', { tournamentId: this.tournamentId });
     });
 
@@ -479,7 +609,6 @@ export default class PongGameClient {
     const token = this.getAuthToken();
     if (!token) {
       console.error("No access token found. Please login first.");
-      this.showConnectionStatus("Giriş yapmanız gerekiyor! 🔐", "error");
       return;
     }
 
@@ -492,14 +621,13 @@ export default class PongGameClient {
 
     const tryConnect = (urls: string[]) => {
       if (!urls.length) {
-        this.showConnectionStatus("WebSocket bağlanamadı ❌", "error");
-        this.updateDebugInfo({ wsStatus: "Disconnected" });
+        // this.updateDebugInfo({ wsStatus: "Disconnected" }); // KALDIRILDI
         this.wsConnecting = false;
         return;
       }
 
       const url = urls[0];
-      this.updateDebugInfo({ wsStatus: "Connecting..." });
+      // this.updateDebugInfo({ wsStatus: "Connecting..." }); // KALDIRILDI
       const ws = new WebSocket(url);
       this.wsConnecting = true;
       let opened = false;
@@ -530,14 +658,12 @@ export default class PongGameClient {
           }
           
           if (event.code === 1008) {
-            this.showConnectionStatus("Kimlik doğrulama başarısız! 🔐", "error");
             localStorage.removeItem("authToken");
             setTimeout(() => (window.location.href = "/login"), 2000);
             return;
           }
           
-          this.showConnectionStatus(`Bağlantı kesildi (${event.code}) ❌`, "error");
-          this.updateDebugInfo({ wsStatus: "Disconnected" });
+          // this.updateDebugInfo({ wsStatus: "Disconnected" }); // KALDIRILDI
           this.updateTournamentControlsConnected();
           
           // CRITICAL: Only attempt reconnection if STILL in online/tournament mode AND not destroyed
@@ -562,16 +688,14 @@ export default class PongGameClient {
         };
         this.ws.onerror = (error) => {
           console.error("WebSocket error:", error);
-          this.showConnectionStatus("Bağlantı hatası ⚠️", "error");
-          this.updateDebugInfo({ wsStatus: "Error" });
+          // this.updateDebugInfo({ wsStatus: "Error" }); // KALDIRILDI
         };
       };
 
       ws.onopen = () => {
         opened = true;
         this.wsConnecting = false;
-        this.showConnectionStatus("WebSocket bağlandı ✅", "success");
-        this.updateDebugInfo({ wsStatus: "Connected" });
+        // this.updateDebugInfo({ wsStatus: "Connected" }); // KALDIRILDI
         attachNormalHandlers();
         // Flush pending messages
         const queue = [...this.pendingMessages];
@@ -598,35 +722,20 @@ export default class PongGameClient {
     tryConnect(candidates);
   }
 
-  updateDebugInfo(info: object) {
-    if (window.updateDebugInfo) {
-      window.updateDebugInfo(info);
-    }
-  }
-
   handleWebSocketMessage(data: any) {
     switch (data.type) {
       case "connection_established":
         this.connectionId = data.connectionId;
         console.log("Connection ID:", this.connectionId);
-        this.updateDebugInfo({ connectionId: this.connectionId });
+        // this.updateDebugInfo({ connectionId: this.connectionId }); // KALDIRILDI
 
         // Authentication durumunu kontrol et
-        if (data.authenticated) {
-          this.showConnectionStatus(
-            "Kimlik doğrulandı ve bağlantı kuruldu ✅",
-            "success"
-          );
-        }
         this.updateTournamentControlsConnected(); // NEW: enable tournament UI
         break;
 
       case "authentication_error":
         console.error("Authentication error:", data.error);
-        this.showConnectionStatus(
-          "Kimlik doğrulama hatası: " + data.error + " 🔐",
-          "error"
-        );
+
         // Token'ı temizle ve login sayfasına yönlendir
         localStorage.removeItem("authToken");
         setTimeout(() => {
@@ -636,10 +745,7 @@ export default class PongGameClient {
 
       case "authentication_required":
         console.error("Authentication required:", data.error);
-        this.showConnectionStatus(
-          "Kimlik doğrulama gerekli: " + data.error + " 🔐",
-          "error"
-        );
+
         // Token'ı temizle ve login sayfasına yönlendir
         localStorage.removeItem("authToken");
         setTimeout(() => {
@@ -653,15 +759,12 @@ export default class PongGameClient {
         this.isMultiplayer = true;
         this.gameEnded = false;                 // NEW
         this.myPlayerIdAtMatch = data.playerId; // NEW snapshot
-        this.waitingForOpponent = false; // NEW: Clear waiting flag
-        this.updateDebugInfo({
-          gameId: this.gameId,
-          playerId: this.playerId,
-        });
-        this.showConnectionStatus(
-          `Oyuna katıldın (${data.playerId}) 🎮`,
-          "success"
-        );
+        this.waitingForOpponent = true; // NEW: Set waiting flag for both players
+        // this.updateDebugInfo({
+        //   gameId: this.gameId,
+        //   playerId: this.playerId,
+        // }); // KALDIRILDI
+
 
         // Multiplayer için efekt güncelleme loop'u
         if (this.multiplayerEffectLoop) {
@@ -673,42 +776,13 @@ export default class PongGameClient {
             this.updateMagicParticles();
           }
         }, 1000 / 30); // 30 FPS efekt güncelleme
-        break;
-
-      case "waiting_for_player":
-        this.showConnectionStatus(data.message + " ⏳", "info");
-        break;
-
-      case "game_ready":
-        this.showConnectionStatus(data.message + " 🚀", "success");
-        break;
-
-      case "game_state_update":
-        this.updateGameFromServer(data.gameState);
-        break;
-
-      case 'already_in_game':
-        this.showConnectionStatus(data.message + ' ⚠️', 'warning');
-        // Don't reset gameId here - let server handle cleanup
+        this.render(); // NEW: Render to show waiting message
         break;
       
       case "game_finished": {
         // NEW: handle once and compare against snapshot id
         if (this.gameEnded) break;
-        const myId = this.myPlayerIdAtMatch || this.playerId;
-        const youWon = data.winner === myId;
         
-        // NEW: Special message for forfeit victories
-        let message = "";
-        if (data.message && data.message.includes('ayrıldı')) {
-          message = youWon ? "Rakip oyundan ayrıldı - Kazandınız! 🎉" : "Oyundan ayrıldınız 😞";
-        } else if (data.message && data.message.includes('koptu')) {
-          message = youWon ? "Rakip bağlantısı koptu - Kazandınız! 🎉" : "Bağlantınız koptu 😞";
-        } else {
-          message = youWon ? "Oyun bitti: Kazandın! 🎉" : "Oyun bitti: Kaybettin 😢";
-        }
-        
-        this.showConnectionStatus(message, youWon ? "success" : "error");
         this.gameEnded = true;
         
         // NEW: Set winner in gameState and render to show on canvas
@@ -730,12 +804,11 @@ export default class PongGameClient {
           clearInterval(this.multiplayerEffectLoop);
           this.multiplayerEffectLoop = null;
         }
-        this.updateDebugInfo({ gameId: "None", playerId: "None" });
+        // this.updateDebugInfo({ gameId: "None", playerId: "None" }); // KALDIRILDI
         break;
       }
 
       case "player_disconnected":
-        this.showConnectionStatus(data.message + " 😞", "warning");
         // Cleanup multiplayer state so new game can be found
         this.isMultiplayer = false;
         this.gameId = null;
@@ -753,26 +826,17 @@ export default class PongGameClient {
           clearInterval(this.multiplayerEffectLoop);
           this.multiplayerEffectLoop = null;
         }
-        this.updateDebugInfo({ gameId: "None", playerId: "None" });
-        break;
-
-      case "join_error":
-        this.showConnectionStatus(
-          "Oyuna katılamadı: " + data.error + " ❌",
-          "error"
-        );
+        // this.updateDebugInfo({ gameId: "None", playerId: "None" }); // KALDIRILDI
         break;
 
       case 'tournament_created': {
         this.tournamentId = data.tournamentId;
-        this.showConnectionStatus(`Turnuva oluşturuldu: ${data.tournamentId}`, 'success');
         // Auto-join creator
         this.sendWebSocketMessage('tournament_join', { tournamentId: data.tournamentId });
         break;
       }
       case 'tournament_joined': {
         this.tournamentId = data.tournamentId;
-        this.showConnectionStatus(`Turnuvaya katıldın (${this.tournamentId})`, 'success');
         // ask for latest state if not provided
         if (!this.tournamentBracket) {
           this.sendWebSocketMessage('tournament_join', { tournamentId: this.tournamentId });
@@ -788,62 +852,32 @@ export default class PongGameClient {
         }
         break;
       }
-      case 'tournament_match_assigned': {
-        if (data.tournamentId === this.tournamentId) {
-          this.showConnectionStatus('Eşleşme bulundu! Maç başlıyor... 🎮', 'info');
-        }
-        break;
-      }
+
       case 'tournament_finished': {
         if (data.tournamentId === this.tournamentId) {
-          const w = data.winner;
           this.tournamentBracket = data.bracket || this.tournamentBracket;
           this.renderTournamentBracket();
           this.renderTournamentParticipants();
-          this.showConnectionStatus(`Turnuva bitti! Şampiyon: ${w?.username || w?.connectionId?.slice(0,6)}`, 'success');
         }
         break;
       }
-      case 'tournament_join_error':
-        this.showConnectionStatus('Turnuvaya katılma hatası: ' + (data.error || ''), 'error');
-        break;
+
       case 'tournament_left': {
         if (this.tournamentId && data.tournamentId === this.tournamentId) {
-          this.showConnectionStatus('Turnuvadan ayrıldın', 'info');
           this.tournamentId = null;
           this.tournamentBracket = null;
           this.showTournamentInterface();
         }
         break;
       }
-      case 'tournament_leave_error': {
-        this.showConnectionStatus('Ayrılma hatası: ' + (data.error||''), 'error');
+
+      case "game_state_update":
+        this.updateGameFromServer(data.gameState);
         break;
-      }
+
       default:
         console.warn("Unknown message type:", data.type);
     }
-  }
-
-  showConnectionStatus(message: string, type = "info") {
-    // Geçici durum mesajı göster
-    const statusDiv = document.createElement("div");
-    statusDiv.className = `fixed top-4 right-4 p-4 rounded-lg z-50 ${
-      type === "success"
-        ? "bg-green-600"
-        : type === "error"
-        ? "bg-red-600"
-        : type === "warning"
-        ? "bg-yellow-600"
-        : "bg-blue-600"
-    } text-white shadow-lg`;
-    statusDiv.textContent = message;
-
-    document.body.appendChild(statusDiv);
-
-    setTimeout(() => {
-      statusDiv.remove();
-    }, 5000);
   }
 
   updateGameFromServer(serverGameState: GameState) {
@@ -857,6 +891,9 @@ export default class PongGameClient {
 
     // Server'dan gelen state ile local state'i güncelle
     this.gameState = serverGameState;
+
+    // NEW: Clear waiting flag when game state is received
+    this.waitingForOpponent = false;
 
     // Efektleri kontrol et ve ekle
     if (prevBallPos && this.gameState.ball) {
@@ -919,12 +956,6 @@ export default class PongGameClient {
 
     // Handle winner only once and compare against snapshot id
     if (serverGameState.winner && !this.gameEnded) { // NEW guard
-      const myId = this.myPlayerIdAtMatch || this.playerId; // NEW snapshot
-      const youWon = serverGameState.winner === myId;
-      this.showConnectionStatus(
-        youWon ? "Kazandın! 🎉" : "Kaybettin! 😢",
-        youWon ? "success" : "error"
-      );
       this.gameEnded = true; // NEW
       // Cleanup multiplayer state
       this.isMultiplayer = false;
@@ -938,7 +969,7 @@ export default class PongGameClient {
         clearInterval(this.multiplayerEffectLoop);
         this.multiplayerEffectLoop = null;
       }
-      this.updateDebugInfo({ gameId: "None", playerId: "None" });
+      // this.updateDebugInfo({ gameId: "None", playerId: "None" }); // KALDIRILDI
     }
 
     // Render et
@@ -1001,7 +1032,6 @@ export default class PongGameClient {
           (this.gameMode === "online" || (this.gameMode as any) === "tournament")) {
         this.pendingMessages.push({ type, data });
         this.connectWebSocket();
-        this.showConnectionStatus("WebSocket bağlantısı kuruluyor, istek sıraya alındı ⏳", "warning");
       } else {
         console.log(`WebSocket message dropped - destroyed or mode changed to ${this.gameMode}`);
       }
@@ -1029,11 +1059,6 @@ export default class PongGameClient {
     if (startBtn) {
       startBtn.addEventListener("click", () => {
         if (this.gameMode === "online") {
-          // Check if we're waiting for opponent (invite code game)
-          if (this.waitingForOpponent) {
-            this.showConnectionStatus("Rakip bekleniyor... Oyun başlatılamaz! ⏳", "warning");
-            return;
-          }
           this.sendWebSocketMessage("find_game");
         } else {
           this.startGame();
@@ -1110,88 +1135,144 @@ export default class PongGameClient {
         this.sendWebSocketMessage('player_input', { input: { key: e.key, pressed: false } });
       }
     });
+
+    // Mobile control buttons
+    this.initializeMobileControls();
   }
 
-  findMultiplayerGame() {
-    // Disable button temporarily
-    const findBtn = document.querySelector('button') as HTMLButtonElement; // Adjust selector as needed
-    const lang = window.languages?.[window.currentLanguage!] || {};
-    const findOpponentText = lang.findOpponent || 'Rakip Ara';
-    if (findBtn && findBtn.textContent?.includes(findOpponentText.replace('🔍 ', ''))) {
-      findBtn.disabled = true;
-      findBtn.textContent = 'Aranıyor...';
-      setTimeout(() => {
-        findBtn.disabled = false;
-        findBtn.textContent = lang.findOpponent || '🔍 Rakip Ara';
-      }, 3000);
-    }
-    
-    console.log("Finding multiplayer game...");
-    
-    // Don't disable the button permanently, just show status
-    if (this.gameId && this.isMultiplayer) {
-      // If we're already in an active game, show warning but don't block
-      this.showConnectionStatus("Mevcut oyun varken yeni oyun aranamaz ⚠️", "warning");
-      return;
+  private initializeMobileControls() {
+    // Mobile control buttons for touch devices
+    const mobileUpLeft = document.getElementById('mobileUpLeft') as HTMLButtonElement | null;
+    const mobileDownLeft = document.getElementById('mobileDownLeft') as HTMLButtonElement | null;
+    const mobileUpRight = document.getElementById('mobileUpRight') as HTMLButtonElement | null;
+    const mobileDownRight = document.getElementById('mobileDownRight') as HTMLButtonElement | null;
+
+    if (mobileUpLeft) {
+      // Touch events
+      mobileUpLeft.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = true;
+        this.handleMobileInput('w', true);
+      });
+      mobileUpLeft.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = false;
+        this.handleMobileInput('w', false);
+      });
+      // Mouse events for testing
+      mobileUpLeft.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = true;
+        this.handleMobileInput('w', true);
+      });
+      mobileUpLeft.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = false;
+        this.handleMobileInput('w', false);
+      });
+      mobileUpLeft.addEventListener('mouseleave', (e) => {
+        e.preventDefault();
+        this.inputState['w'] = false;
+        this.handleMobileInput('w', false);
+      });
     }
 
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.sendWebSocketMessage("find_game");
-      this.showConnectionStatus("Online oyun aranıyor... 🔍", "info");
-      this.waitingForOpponent = true; // NEW: Set waiting flag
-      this.render(); // NEW: Immediately render the waiting message
-    } else {
-      console.error(
-        "WebSocket not connected. ReadyState:",
-        this.ws?.readyState
-      );
-      this.showConnectionStatus(
-        "WebSocket bağlantısı yok! Yeniden bağlanıyor... ❌",
-        "error"
-      );
-      this.connectWebSocket();
+    if (mobileDownLeft) {
+      mobileDownLeft.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = true;
+        this.handleMobileInput('s', true);
+      });
+      mobileDownLeft.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = false;
+        this.handleMobileInput('s', false);
+      });
+      // Mouse events for testing
+      mobileDownLeft.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = true;
+        this.handleMobileInput('s', true);
+      });
+      mobileDownLeft.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = false;
+        this.handleMobileInput('s', false);
+      });
+      mobileDownLeft.addEventListener('mouseleave', (e) => {
+        e.preventDefault();
+        this.inputState['s'] = false;
+        this.handleMobileInput('s', false);
+      });
+    }
+
+    if (mobileUpRight) {
+      mobileUpRight.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = true;
+        this.handleMobileInput('arrowup', true);
+      });
+      mobileUpRight.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = false;
+        this.handleMobileInput('arrowup', false);
+      });
+      // Mouse events for testing
+      mobileUpRight.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = true;
+        this.handleMobileInput('arrowup', true);
+      });
+      mobileUpRight.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = false;
+        this.handleMobileInput('arrowup', false);
+      });
+      mobileUpRight.addEventListener('mouseleave', (e) => {
+        e.preventDefault();
+        this.inputState['arrowup'] = false;
+        this.handleMobileInput('arrowup', false);
+      });
+    }
+
+    if (mobileDownRight) {
+      mobileDownRight.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = true;
+        this.handleMobileInput('arrowdown', true);
+      });
+      mobileDownRight.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = false;
+        this.handleMobileInput('arrowdown', false);
+      });
+      // Mouse events for testing
+      mobileDownRight.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = true;
+        this.handleMobileInput('arrowdown', true);
+      });
+      mobileDownRight.addEventListener('mouseup', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = false;
+        this.handleMobileInput('arrowdown', false);
+      });
+      mobileDownRight.addEventListener('mouseleave', (e) => {
+        e.preventDefault();
+        this.inputState['arrowdown'] = false;
+        this.handleMobileInput('arrowdown', false);
+      });
     }
   }
 
-  initializeLocalGame() {
-    // Initialize local game state
-    this.gameState = {
-      players: [
-        {
-          id: "player1",
-          paddle: {
-            x: 10,
-            y: 160,
-            width: 10,
-            height: 80,
-            speed: this.paddleSpeed,
-          },
-          score: 0,
-        },
-        {
-          id: "player2",
-          paddle: {
-            x: 780,
-            y: 160,
-            width: 10,
-            height: 80,
-            speed: this.paddleSpeed,
-          },
-          score: 0,
-        },
-      ],
-      ball: {
-        x: 400,
-        y: 200,
-        velocityX: 5,
-        velocityY: 3,
-        radius: 10,
-        speed: 8,
-      },
-      isRunning: false,
-    };
-
-    this.render();
+  private handleMobileInput(key: string, pressed: boolean) {
+    // Always update inputState for local game handling
+    this.inputState[key] = pressed;
+    
+    // Send to server if in netplay mode
+    if (this.isNetplay() && this.gameId) {
+      this.sendWebSocketMessage('player_input', { input: { key: key, pressed: pressed } });
+    }
   }
 
   handleInput() {
@@ -1200,27 +1281,34 @@ export default class PongGameClient {
 
     if (!this.gameState || !this.gameState.isRunning) return;
 
-    // Local game input handling
-    if (this.keys["w"] && this.gameState.players[0].paddle.y > 0) {
+    // Local game input handling - check both keys and inputState
+    const isWPressed = this.keys["w"] || this.inputState["w"];
+    const isSPressed = this.keys["s"] || this.inputState["s"];
+    const isArrowUpPressed = this.keys["arrowup"] || this.inputState["arrowup"];
+    const isArrowDownPressed = this.keys["arrowdown"] || this.inputState["arrowdown"];
+
+    // Player 1 (left paddle)
+    if (isWPressed && this.gameState.players[0].paddle.y > 0) {
       this.gameState.players[0].paddle.y -= this.paddleSpeed;
       if (this.gameState.players[0].paddle.y < 0) {
         this.gameState.players[0].paddle.y = 0;
       }
     }
-    if (this.keys["s"] && this.gameState.players[0].paddle.y < 320) {
+    if (isSPressed && this.gameState.players[0].paddle.y < 320) {
       this.gameState.players[0].paddle.y += this.paddleSpeed;
       if (this.gameState.players[0].paddle.y > 320) {
         this.gameState.players[0].paddle.y = 320;
       }
     }
 
-    if (this.keys["arrowup"] && this.gameState.players[1].paddle.y > 0) {
+    // Player 2 (right paddle)
+    if (isArrowUpPressed && this.gameState.players[1].paddle.y > 0) {
       this.gameState.players[1].paddle.y -= this.paddleSpeed;
       if (this.gameState.players[1].paddle.y < 0) {
         this.gameState.players[1].paddle.y = 0;
       }
     }
-    if (this.keys["arrowdown"] && this.gameState.players[1].paddle.y < 320) {
+    if (isArrowDownPressed && this.gameState.players[1].paddle.y < 320) {
       this.gameState.players[1].paddle.y += this.paddleSpeed;
       if (this.gameState.players[1].paddle.y > 320) {
         this.gameState.players[1].paddle.y = 320;
@@ -1726,76 +1814,26 @@ export default class PongGameClient {
 
   // NEW: UI helpers for showing/hiding controls and score
   private hideGameControls() {
-    const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
-    if (controls) (controls as HTMLElement).style.display = 'none';
+    const controls = document.getElementById('gameControls');
+    if (controls) {
+      controls.style.display = 'none';
+    }
+
+    // Also hide any mode-specific buttons
+    const multiplayerBtn = document.getElementById('multiplayerBtn');
+    if (multiplayerBtn) multiplayerBtn.remove();
+    const onlineButtonsContainer = document.getElementById('onlineButtonsContainer');
+    if (onlineButtonsContainer) onlineButtonsContainer.remove();
+    const backBtn = document.getElementById('backToMenuBtn');
+    if (backBtn) backBtn.remove();
   }
 
   private showGameControls() {
-    const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
+    const controls = document.querySelector('.flex.justify-center.space-x-6.mb-8') as HTMLElement;
     if (!controls) return;
-    (controls as HTMLElement).style.display = 'flex';
-
-    // For online or tournament, hide manual start/pause/reset
-    const hideManual = this.gameMode === 'online' || (this.gameMode as any) === 'tournament';
-    const startBtn = document.getElementById('startBtn');
-    const pauseBtn = document.getElementById('pauseBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    if (startBtn) startBtn.style.display = hideManual ? 'none' : 'inline-block';
-    if (pauseBtn) pauseBtn.style.display = hideManual ? 'none' : 'inline-block';
-    if (resetBtn) resetBtn.style.display = hideManual ? 'none' : 'inline-block';
-
-    // Remove existing multiplayer button
-    const oldMulti = document.getElementById('multiplayerBtn');
-    if (oldMulti) oldMulti.remove();
-
-    // Only online gets "Rakip Ara" button - positioned above the online score display
-    if (this.gameMode === 'online') {
-      // Remove existing button container if any
-      const existingContainer = document.getElementById('onlineButtonsContainer');
-      if (existingContainer) existingContainer.remove();
-
-      // Create a container for both buttons
-      const buttonsContainer = document.createElement('div');
-      buttonsContainer.id = 'onlineButtonsContainer';
-      buttonsContainer.className = 'flex justify-center space-x-4 mb-6';
-      
-      // Create multiplayer button
-      const multiplayerBtn = document.createElement('button');
-      multiplayerBtn.id = 'multiplayerBtn';
-      const lang = window.languages?.[window.currentLanguage!] || {};
-      multiplayerBtn.textContent = lang.findOpponent || '🔍 Rakip Ara';
-      multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg';
-      multiplayerBtn.addEventListener('click', () => this.findMultiplayerGame());
-      
-      // Create friend game button
-      const playWithFriendBtn = document.createElement('button');
-      playWithFriendBtn.id = 'playWithFriendBtn';
-      playWithFriendBtn.className = 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg';
-      playWithFriendBtn.setAttribute('data-lang', 'playWithFriend');
-      playWithFriendBtn.textContent = lang.playWithFriend || '👥 Arkadaşınla Oyna';
-      
-      playWithFriendBtn.addEventListener('click', async () => {
-        const modal = document.getElementById('friendSelectModal');
-        if (modal) {
-          // Load friends list and show modal
-          if ((window as any).loadFriendsForGame) {
-            await (window as any).loadFriendsForGame();
-          }
-          modal.classList.remove('hidden');
-          modal.classList.add('flex');
-        }
-      });
-
-      // Add both buttons to container
-      buttonsContainer.appendChild(multiplayerBtn);
-      buttonsContainer.appendChild(playWithFriendBtn);
-      
-      // Insert container before the online score section
-      const onlineScoreSection = document.getElementById('onlineScoreSection');
-      if (onlineScoreSection && onlineScoreSection.parentElement) {
-        onlineScoreSection.parentElement.insertBefore(buttonsContainer, onlineScoreSection);
-      }
-    }
+    
+    // Don't automatically show controls here - let mode-specific methods handle it
+    // This prevents controls from appearing inappropriately
   }
 
   private hideLocalScoreDisplay() {
@@ -1888,7 +1926,7 @@ export default class PongGameClient {
 
     // For local mode, move controls and score above the online score section
     if (window.__gameClient && window.__gameClient.gameMode === 'local') {
-      const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
+      const controls = document.querySelector('.flex.justify-center.space-x-6.mb-8');
       const localScoreSection = document.getElementById('localScoreSection');
       const onlineScoreSection = document.getElementById('onlineScoreSection');
       if (!controls || !onlineScoreSection) return;
@@ -1903,10 +1941,10 @@ export default class PongGameClient {
     }
 
     if (this.gameMode === 'online') {
-      // Online mod için buttonsContainer'dan önce ekle
-      const buttonsContainer = document.getElementById('onlineButtonsContainer');
-      if (buttonsContainer && buttonsContainer.parentElement) {
-        buttonsContainer.parentElement.insertBefore(backBtn, buttonsContainer);
+      // Online mod için onlineScoreSection'dan önce ekle
+      const onlineScoreSection = document.getElementById('onlineScoreSection');
+      if (onlineScoreSection && onlineScoreSection.parentElement) {
+        onlineScoreSection.parentElement.insertBefore(backBtn, onlineScoreSection);
         (backBtn as HTMLElement).style.margin = '0 auto 1.5rem auto';
         (backBtn as HTMLElement).style.display = 'block';
         (backBtn as HTMLElement).style.textAlign = 'center';
@@ -1922,7 +1960,7 @@ export default class PongGameClient {
       }
     } else {
       // Diğer modlar için eski konum
-      const controls = document.querySelector('.flex.justify-center.space-x-4.mb-8');
+      const controls = document.querySelector('.flex.justify-center.space-x-6.mb-8');
       if (controls && controls.parentElement) {
         controls.parentElement.insertBefore(backBtn, controls);
         (backBtn as HTMLElement).style.margin = '0 auto 1rem auto';
@@ -2008,13 +2046,14 @@ export default class PongGameClient {
       if (backBtn) backBtn.remove();
       const tScreen = document.getElementById('tournamentScreen');
       if (tScreen) tScreen.remove();
-     const modeScreen = document.getElementById('modeSelectionScreen');
+      const modeScreen = document.getElementById('modeSelectionScreen');
       if (modeScreen) modeScreen.remove();
     } catch (e) {
       console.log("Error cleaning UI elements:", e);
     }
 
-    console.log("PongGameClient destruction completed");
+    // KALDIRILDI: debug info güncellemesi
+    // console.log("PongGameClient destruction completed");
   }
 
   // NEW: Public method to check if client is in online mode
@@ -2092,12 +2131,13 @@ export default class PongGameClient {
     // Remove extra UI elements including friend button
     const multiplayerBtn = document.getElementById('multiplayerBtn');
     if (multiplayerBtn) multiplayerBtn.remove();
-    const playWithFriendBtn = document.getElementById('playWithFriendBtn');
-    if (playWithFriendBtn) playWithFriendBtn.remove();
+    const onlineButtonsContainer = document.getElementById('onlineButtonsContainer');
+    if (onlineButtonsContainer) onlineButtonsContainer.remove();
     const backBtn = document.getElementById('backToMenuBtn');
     if (backBtn) backBtn.remove();
     const tScreen = document.getElementById('tournamentScreen');
     if (tScreen) tScreen.remove();
+    this.hideMobileControls(); // NEW: Hide mobile controls when returning to menu
 
     // Reset scores for both displays
     const p1 = document.getElementById('player1Score'); 
@@ -2113,16 +2153,15 @@ export default class PongGameClient {
     const on2 = document.getElementById('onlinePlayer2Name'); 
     if (on2) on2.textContent = 'Oyuncu 2';
 
-    // Update debug info
-    this.updateDebugInfo({ 
-      wsStatus: "Disconnected", 
-      connectionId: "None", 
-      gameId: "None", 
-      playerId: "None" 
-    });
+    // KALDIRILDI: debug info güncellemesi
+    // this.updateDebugInfo({ 
+    //   wsStatus: "Disconnected", 
+    //   connectionId: "None", 
+    //   gameId: "None", 
+    //   playerId: "None" 
+    // }); // KALDIRILDI
 
     console.log("All cleanup completed, showing mode selection");
-    this.showConnectionStatus('Ana menüye dönüldü 🏠', 'info');
     this.showModeSelection();
   }
 
@@ -2191,5 +2230,34 @@ export default class PongGameClient {
   // Helper: treat online and tournament as netplay modes
   private isNetplay(): boolean {
     return this.gameMode === 'online' || (this.gameMode as any) === 'tournament';
+  }
+
+  // NEW: Show mobile controls
+  private showMobileControls() {
+    const mobileControls = document.getElementById('mobileControls');
+    if (!mobileControls) return;
+
+    // Only show on mobile devices (width <= 768px)
+    if (window.innerWidth <= 768) {
+      mobileControls.style.display = 'block';
+      // Optionally, you can adjust which buttons are enabled based on mode
+    }
+  }
+
+  // NEW: Hide mobile controls
+  private hideMobileControls() {
+    const mobileControls = document.getElementById('mobileControls');
+    if (mobileControls) {
+      mobileControls.style.display = 'none';
+    }
+  }
+
+  // NEW: Find multiplayer game (called by "Rakip Ara" button)
+  public findMultiplayerGame(): void {
+    if (this.isOnlineMode()) {
+      this.sendWebSocketMessage("find_game");
+      this.waitingForOpponent = true;
+      this.render();
+    }
   }
 }

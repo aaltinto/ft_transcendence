@@ -147,9 +147,7 @@ export class GameManager {
               message: 'İki oyuncu da bağlandı! Oyun 3 saniye içinde başlayacak...'
             });
             
-            setTimeout(() => {
               game.start();
-            }, 3000);
           }, 1000);
           
           return { gameId, playerId };
