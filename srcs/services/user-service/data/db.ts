@@ -43,6 +43,17 @@ function initDB() {
       FOREIGN KEY (winner_id) REFERENCES users(user_id)
     );
     `);
+
+  // NEW: Check if matches table exists and has the correct schema
+  const tableInfo = db.prepare(`PRAGMA table_info(matches)`).all() as any[];
+  const hasGameId = tableInfo.some((col: any) => col.name === 'game_id');
+  
+  if (!hasGameId) {
+    // Table doesn't exist or is old schema, drop and recreate
+    console.log('Creating matches table with correct schema...');
+    db.exec(`DROP TABLE IF EXISTS matches`);
+  }
+
   db.exec(`
     CREATE TABLE IF NOT EXISTS matches (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -57,7 +68,28 @@ function initDB() {
       played_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (tournament_id) REFERENCES tournaments(tournament_id) ON DELETE CASCADE
     );
-    `);
+  `);
+
+  // NEW: Migration for existing matches table - add missing columns if they don't exist
+  const matchesColumns = db.prepare(`PRAGMA table_info(matches)`).all() as any[];
+  const columnNames = matchesColumns.map((col: any) => col.name);
+  
+  if (!columnNames.includes('tournament_id')) {
+    console.log('Adding tournament_id column to matches table...');
+    db.exec(`ALTER TABLE matches ADD COLUMN tournament_id TEXT DEFAULT NULL`);
+  }
+  
+  if (!columnNames.includes('tournament_point_p_1')) {
+    console.log('Adding tournament_point_p_1 column to matches table...');
+    db.exec(`ALTER TABLE matches ADD COLUMN tournament_point_p_1 INTEGER DEFAULT NULL`);
+  }
+  
+  if (!columnNames.includes('tournament_point_p_2')) {
+    console.log('Adding tournament_point_p_2 column to matches table...');
+    db.exec(`ALTER TABLE matches ADD COLUMN tournament_point_p_2 INTEGER DEFAULT NULL`);
+  }
+
+  console.log('Matches table schema verified and updated');
 
   // Friends relationship table
   db.exec(`

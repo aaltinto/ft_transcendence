@@ -790,8 +790,8 @@ private async saveMatchResult(gameId: string, gameState: any) {
     }
 
     const isTournamentMatch = tournamentId !== null;
-    let tournamentPointP1: number;
-    let tournamentPointP2: number;
+    let tournamentPointP1: number | null;
+    let tournamentPointP2: number | null;
 
     const winnerPlayerId = gameState.winner;
     const player1Id = gameState.players[0]?.id;
@@ -803,37 +803,41 @@ private async saveMatchResult(gameId: string, gameState: any) {
       
       if (winnerPlayerId === player1Id) {
         tournamentPointP1 = points;
-        tournamentPointP2 = 0;
+        tournamentPointP2 = 1; // Changed from 0 to 1 - minimum point for loser
       } else if (winnerPlayerId === player2Id) {
-        tournamentPointP1 = 0;
+        tournamentPointP1 = 1; // Changed from 0 to 1 - minimum point for loser
         tournamentPointP2 = points;
       } else {
-        // Fallback - no clear winner
-        tournamentPointP1 = 0;
-        tournamentPointP2 = 0;
+        // Fallback - no clear winner (shouldn't happen)
+        tournamentPointP1 = 1;
+        tournamentPointP2 = 1;
       }
       
       console.log(`Tournament points - P1: ${tournamentPointP1}, P2: ${tournamentPointP2}`);
     } else {
-      // Normal PvP match: no tournament data
+      // Normal PvP match: no tournament data - use null
       tournamentId = null;
-      tournamentPointP1 = 0; // Changed from null to 0
-      tournamentPointP2 = 0; // Changed from null to 0
+      tournamentPointP1 = null;
+      tournamentPointP2 = null;
       
       console.log(`PvP match - no tournament data`);
     }
 
     // Prepare data for backend
-    const matchData = {
+    const matchData: any = {
       gameId: gameId,
       player_id_1: player1UserId,
       player_id_2: player2UserId,
       score_p_1: gameState.players[0]?.score || 0,
-      score_p_2: gameState.players[1]?.score || 0,
-      tournament_id: tournamentId,
-      tournament_point_p_1: tournamentPointP1,
-      tournament_point_p_2: tournamentPointP2
+      score_p_2: gameState.players[1]?.score || 0
     };
+
+    // Only add tournament fields if this is a tournament match
+    if (isTournamentMatch) {
+      matchData.tournament_id = tournamentId;
+      matchData.tournament_point_p_1 = tournamentPointP1;
+      matchData.tournament_point_p_2 = tournamentPointP2;
+    }
 
     console.log(`Match data for game ${gameId}:`, matchData);
 
@@ -890,7 +894,7 @@ private calculateTournamentPoints(round: number): number {
     case 1: return 10; // Quarter Final or Semi Final (for 4-player)
     case 2: return 20; // Semi Final (for 8-player) or Final (for 4-player)
     case 3: return 30; // Final (for 8-player)
-    default: return 0;
+    default: return 1;
   }
 }
 
