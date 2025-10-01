@@ -230,12 +230,6 @@ export async function ProfilePage(
   if (!response.ok) {
     app.innerHTML = `
       <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden flex items-center justify-center pt-24">
-        <!-- Basit Oyun Elementleri -->
-        <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
-        <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
-        <div class="absolute top-1/2 left-20 text-lg opacity-10 animate-bounce" style="animation-delay: 2s;">⚡</div>
-        <div class="absolute top-1/3 right-20 text-lg opacity-15 animate-pulse" style="animation-delay: 0.5s;">🎯</div>
-        
         <div class="relative z-10 bg-gray-800/90 backdrop-blur-sm rounded-2xl p-8 border border-gray-700 shadow-2xl max-w-lg w-full text-center">
           <div class="flex flex-col items-center">
             <div class="text-6xl mb-4 text-red-400">⚠️</div>
@@ -286,12 +280,6 @@ export async function ProfilePage(
   app.innerHTML = `
     <!-- Ana Container -->
     <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden">
-      <!-- Basit Oyun Elementleri -->
-      <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
-      <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
-      <div class="absolute top-1/2 left-20 text-lg opacity-10 animate-bounce" style="animation-delay: 2s;">⚡</div>
-      <div class="absolute top-1/3 right-20 text-lg opacity-15 animate-pulse" style="animation-delay: 0.5s;">🎯</div>
-      
       <!-- Profile Container -->
       <div class="relative z-10 container mx-auto px-4 py-8 pt-24">
         <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">

@@ -7,12 +7,6 @@ export function ForgotPassword() {
   app.innerHTML = `
     <!-- Ana Container -->
     <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative flex items-start justify-center p-4 pt-24 overflow-hidden">
-      <!-- Gelişmiş Oyun Elementleri -->
-      <div class="absolute top-20 left-10 text-3xl opacity-20 animate-pulse">🏓</div>
-      <div class="absolute bottom-20 right-10 text-2xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
-      <div class="absolute top-1/2 left-5 text-xl opacity-10 animate-pulse" style="animation-delay: 2s;">⚡</div>
-      <div class="absolute top-1/3 right-8 text-lg opacity-15 animate-bounce" style="animation-delay: 0.5s;">🎯</div>
-      
       <!-- Ana İçerik -->
       <div class="w-full max-w-md relative z-10">
         <div class="bg-gray-800/90 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-gray-700 hover:border-gray-600 transition-all duration-300">
