@@ -39,7 +39,7 @@ export async function DashboardPage() {
     window.languages = {
       tr: {
         title: "Transcendence - Gösterge Paneli",
-        welcome: "🎉 HOŞ GELDİN",
+        welcome: "HOŞ GELDİN",
         online: "Çevrimiçi",
         quickActions: "Hızlı İşlemler",
         profile: "Profil",
@@ -50,7 +50,7 @@ export async function DashboardPage() {
         logout: "Çıkış Yap",
         dashboard: "Dashboard",
         gameCenter: "Oyun Merkezi",
-        welcomeTitle: "🎮 Oyun Merkezine Hoş Geldin!",
+        welcomeTitle: "Oyun Merkezine Hoş Geldin!",
         welcomeSubtitle: "En eğlenceli pinpon deneyimi için hazır mısın?",
         classicPong: "Klasik Pong",
         classicPongDesc: "Nostaljik pinpon oyununu oyna",
@@ -86,7 +86,7 @@ export async function DashboardPage() {
       },
       en: {
         title: "Transcendence - Dashboard",
-        welcome: "🎉 WELCOME",
+        welcome: "WELCOME",
         online: "Online",
         quickActions: "Quick Actions",
         profile: "Profile",
@@ -97,7 +97,7 @@ export async function DashboardPage() {
         logout: "Logout",
         dashboard: "Dashboard",
         gameCenter: "Game Center",
-        welcomeTitle: "🎮 Welcome to Game Center!",
+        welcomeTitle: "Welcome to Game Center!",
         welcomeSubtitle: "Ready for the most fun ping pong experience?",
         classicPong: "Classic Pong",
         classicPongDesc: "Play nostalgic ping pong game",
@@ -133,7 +133,7 @@ export async function DashboardPage() {
       },
       ru: {
         title: "Transcendence - Панель управления",
-        welcome: "🎉 ДОБРО ПОЖАЛОВАТЬ",
+        welcome: "ДОБРО ПОЖАЛОВАТЬ",
         online: "Онлайн",
         quickActions: "Быстрые действия",
         profile: "Профиль",
@@ -144,7 +144,7 @@ export async function DashboardPage() {
         logout: "Выйти",
         dashboard: "Панель управления",
         gameCenter: "Игровой центр",
-        welcomeTitle: "🎮 Добро пожаловать в игровой центр!",
+        welcomeTitle: "Добро пожаловать в игровой центр!",
         welcomeSubtitle: "Готовы к самому увлекательному опыту игры в пинг-понг?",
         classicPong: "Классический понг",
         classicPongDesc: "Играйте в ностальгическую игру пинг-понг",
@@ -187,12 +187,6 @@ export async function DashboardPage() {
   app.innerHTML = `
   <!-- Ana Dashboard Container -->
   <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-24">
-    <!-- Basit Oyun Elementleri -->
-    <div class="absolute top-20 left-10 text-2xl opacity-20 animate-pulse">🏓</div>
-    <div class="absolute bottom-20 right-10 text-xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
-    <div class="absolute top-1/2 left-20 text-lg opacity-10 animate-bounce" style="animation-delay: 2s;">⚡</div>
-    <div class="absolute top-1/3 right-20 text-lg opacity-15 animate-pulse" style="animation-delay: 0.5s;">🎯</div>
-    
     <!-- Ana içerik -->
     <div class="relative z-10 container mx-auto px-4 py-8">
       <!-- Başlık bölümü -->

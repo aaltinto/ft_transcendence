@@ -208,13 +208,7 @@ export async function GamePage() {
 
   app.innerHTML = `
     <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-24">
-      <div class="absolute top-20 left-10 text-3xl opacity-20 animate-pulse">🏓</div>
-      <div class="absolute bottom-20 right-10 text-2xl opacity-15 animate-bounce" style="animation-delay: 1s;">🎮</div>
-      <div class="absolute top-1/2 left-5 text-xl opacity-10 animate-pulse" style="animation-delay: 2s;">⚡</div>
-      <div class="absolute top-1/3 right-8 text-lg opacity-15 animate-bounce" style="animation-delay: 0.5s;">🎯</div>
-      
       <!-- WebSocket debug kutucuğu kaldırıldı -->
-
       <div class="container mx-auto px-4 py-8">          
         <div class="max-w-6xl mx-auto">
 
