@@ -154,10 +154,15 @@ private async handleGameFinished(gameId: string, gameState: any) {
     const connection = this.connections.get(connectionId);
     const username = connection?.username;
 
-    // Bekleyen oyun var mı kontrol et
+    // Bekleyen oyun var mı kontrol et - SADECE invite code OLMAYAN oyunları ara
     for (const [gameId, game] of this.games) {
+      // NEW: Skip games with invite codes - they should only be joined via code
+      if (game.getInviteCode()) {
+        continue;
+      }
+      
       if (game.getPlayerCount() === 1 && !game.isGameRunning()) {
-        const playerId = game.addPlayer(username); // NEW: Pass username
+        const playerId = game.addPlayer(username);
         if (playerId) {
           if (connection) {
             connection.gameId = gameId;
@@ -179,10 +184,10 @@ private async handleGameFinished(gameId: string, gameState: any) {
       }
     }
 
-    // Yeni oyun oluştur
+    // Yeni oyun oluştur - WITHOUT invite code (normal matchmaking)
     const gameId = this.createGame();
     const game = this.games.get(gameId)!;
-    const playerId = game.addPlayer(username)!; // NEW: Pass username
+    const playerId = game.addPlayer(username)!;
     
     const newConnection = this.connections.get(connectionId);
     if (newConnection) {
@@ -948,16 +953,31 @@ private calculateTournamentPoints(round: number): number {
       return;
     }
 
-    console.log(`User ${connection.userId} trying to join game with code: ${code}`);
+    console.log(`User ${connection.userId} (${connection.username}) trying to join game with code: ${code}`);
 
     // Check if there's already a game with this code
-    const existingGame = Array.from(this.games.values()).find(game => 
-      game.getGameId() === code || game.getInviteCode() === code
-    );
+    let existingGame: PongGame | undefined;
+    for (const [gameId, game] of this.games) {
+      if (game.getInviteCode() === code) {
+        existingGame = game;
+        console.log(`Found existing game ${gameId} with invite code ${code}`);
+        break;
+      }
+    }
 
     if (existingGame) {
-      // Join existing game
       const gameId = existingGame.getGameId();
+      
+      // Check if game is already full
+      if (existingGame.getPlayerCount() >= 2) {
+        connection.socket.socket.send(JSON.stringify({
+          type: 'error',
+          message: 'Game is full'
+        }));
+        return;
+      }
+      
+      // Join existing game
       const playerId = existingGame.addPlayer(connection.username);
       
       if (playerId) {
@@ -965,19 +985,51 @@ private calculateTournamentPoints(round: number): number {
         connection.gameId = gameId;
         connection.playerId = playerId;
         
-        // Notify player
+        // Get opponent info
+        const players = existingGame.getPlayers();
+        const opponent = players.find((p: any) => p.id !== playerId);
+        
+        // Notify player who just joined
         connection.socket.socket.send(JSON.stringify({
           type: 'game_joined',
           gameId,
           playerId,
-          opponent: existingGame.getPlayers().find((p: any) => p.id !== playerId)?.username || 'Unknown'
+          opponent: opponent?.username || 'Unknown'
         }));
 
         console.log(`User ${connection.userId} joined existing game ${gameId} with code ${code}`);
+
+        // NEW: Notify the first player (who created the game) that opponent joined
+        for (const [otherConnId, otherConn] of this.connections) {
+          if (otherConn.gameId === gameId && otherConnId !== connectionId) {
+            otherConn.socket.socket.send(JSON.stringify({
+              type: 'opponent_joined',
+              gameId,
+              opponent: connection.username || 'Player 2'
+            }));
+            console.log(`Notified first player ${otherConnId} that opponent joined`);
+            break;
+          }
+        }
+
+        // NEW: Now both players are in the game - start it IMMEDIATELY (removed setTimeout delay)
+        if (existingGame.getPlayerCount() === 2) {
+          console.log(`Game ${gameId} now has 2 players - starting game immediately with countdown`);
+          
+          // Broadcast to both players that game is ready (removed setTimeout)
+          this.broadcastToGame(gameId, {
+            type: 'game_ready',
+            message: 'İki oyuncu da hazır! Oyun başlıyor...'
+          });
+
+          // Start game immediately (removed setTimeout - was 2000ms)
+          console.log(`Starting game ${gameId}`);
+          existingGame.start();
+        }
       } else {
         connection.socket.socket.send(JSON.stringify({
           type: 'error',
-          message: 'Game is full or cannot join'
+          message: 'Failed to join game'
         }));
       }
     } else {
@@ -1002,7 +1054,8 @@ private calculateTournamentPoints(round: number): number {
           gameId,
           playerId,
           inviteCode: code,
-          message: 'Game created with invite code. Waiting for opponent...'
+          waitingForCode: true,
+          message: 'Oyun oluşturuldu. Rakip bekleniyor...'
         }));
 
         console.log(`User ${connection.userId} created new game ${gameId} with code ${code}`);

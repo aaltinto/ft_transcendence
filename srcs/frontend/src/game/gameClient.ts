@@ -362,13 +362,16 @@ export default class PongGameClient {
       this.isMultiplayer = true;
       this.gameEnded = false;
       this.myPlayerIdAtMatch = null;
-      this.waitingForOpponent = true; // NEW: Set waiting flag for invite code games
+      this.waitingForOpponent = true;
 
       // Remove mode selection screen if it exists
       const modeScreen = document.getElementById("modeSelectionScreen");
       if (modeScreen) {
         modeScreen.remove();
       }
+
+      // Hide game invite section
+      this.hideGameInviteSection();
 
       // Show game interface
       this.showGameInterface();
@@ -377,21 +380,26 @@ export default class PongGameClient {
       // Show online score display, hide local score display
       this.showOnlineScoreDisplay();
       this.hideLocalScoreDisplay();
+      this.showMobileControls();
 
       // Connect WebSocket and show status
       this.connectWebSocket();
 
       // Wait for WebSocket connection, then join with code
-      setTimeout(() => {
+      const attemptJoin = () => {
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+          console.log('Sending join_game_with_code message:', inviteCode);
           this.ws.send(JSON.stringify({
             type: 'join_game_with_code',
             code: inviteCode
           }));
         } else {
-          console.error('WebSocket not connected, cannot join with code');
+          console.log('WebSocket not ready, retrying in 500ms...');
+          setTimeout(attemptJoin, 500);
         }
-      }, 1000);
+      };
+
+      setTimeout(attemptJoin, 1000);
     }
   }
 
@@ -727,7 +735,6 @@ export default class PongGameClient {
       case "connection_established":
         this.connectionId = data.connectionId;
         console.log("Connection ID:", this.connectionId);
-        // this.updateDebugInfo({ connectionId: this.connectionId }); // KALDIRILDI
 
         // Authentication durumunu kontrol et
         this.updateTournamentControlsConnected(); // NEW: enable tournament UI
@@ -753,30 +760,88 @@ export default class PongGameClient {
         }, 3000);
         break;
 
-      case "game_joined":
+      // NEW: Handle game created with invite code
+      case "game_created":
         this.gameId = data.gameId;
         this.playerId = data.playerId;
         this.isMultiplayer = true;
-        this.gameEnded = false;                 // NEW
-        this.myPlayerIdAtMatch = data.playerId; // NEW snapshot
-        this.waitingForOpponent = true; // NEW: Set waiting flag for both players
-        // this.updateDebugInfo({
-        //   gameId: this.gameId,
-        //   playerId: this.playerId,
-        // }); // KALDIRILDI
-
-
-        // Multiplayer için efekt güncelleme loop'u
+        this.gameEnded = false;
+        this.myPlayerIdAtMatch = data.playerId;
+        this.waitingForOpponent = true;
+        
+        console.log(`Game created with code: ${data.inviteCode}`);
+        
+        // NEW: Clear all effects when creating a new game with code
+        this.clearAllEffects();
+        
+        // NEW: Start multiplayer effect loop immediately for first player too
         if (this.multiplayerEffectLoop) {
           clearInterval(this.multiplayerEffectLoop);
         }
         this.multiplayerEffectLoop = setInterval(() => {
-          if (this.isMultiplayer && this.gameState) {
+          if (this.isMultiplayer) {
+            this.time += 0.1;
+            this.updateMagicParticles();
+          }
+        }, 1000 / 30);
+        
+        // Hide game invite section
+        this.hideGameInviteSection();
+        
+        // Show waiting message
+        this.render();
+        break;
+
+      // NEW: Handle opponent joined notification
+      case "opponent_joined":
+        console.log(`Opponent joined: ${data.opponent}`);
+        this.waitingForOpponent = false;
+        
+        // NEW: Ensure effect loop is running for first player when opponent joins
+        if (!this.multiplayerEffectLoop) {
+          this.multiplayerEffectLoop = setInterval(() => {
+            if (this.isMultiplayer) {
+              this.time += 0.1;
+              this.updateMagicParticles();
+            }
+          }, 1000 / 30);
+        }
+        
+        break;
+
+      case "game_joined":
+        this.gameId = data.gameId;
+        this.playerId = data.playerId;
+        this.isMultiplayer = true;
+        this.gameEnded = false;
+        this.myPlayerIdAtMatch = data.playerId;
+        
+        // NEW: Check if this is joining with invite code
+        if (data.opponent) {
+          // This means game already had a player - we're the second player
+          this.waitingForOpponent = false;
+          console.log(`Joined game with opponent: ${data.opponent}`);
+        } else {
+          // We're the first player, waiting for opponent
+          this.waitingForOpponent = true;
+        }
+
+        // NEW: Clear all effects when joining a game
+        this.clearAllEffects();
+
+        // Multiplayer için efekt güncelleme loop'u - HER ZAMAN başlat
+        if (this.multiplayerEffectLoop) {
+          clearInterval(this.multiplayerEffectLoop);
+        }
+        this.multiplayerEffectLoop = setInterval(() => {
+          if (this.isMultiplayer) {
             this.time += 0.1;
             this.updateMagicParticles();
           }
         }, 1000 / 30); // 30 FPS efekt güncelleme
-        this.render(); // NEW: Render to show waiting message
+        
+        console.log(`Effect loop started for player ${this.playerId}`);
+        this.render();
         break;
       
       case "game_finished": {
@@ -894,6 +959,17 @@ export default class PongGameClient {
 
     // NEW: Clear waiting flag when game state is received
     this.waitingForOpponent = false;
+
+    // NEW: Ensure effect loop is running when receiving game state
+    if (!this.multiplayerEffectLoop && this.isMultiplayer) {
+      console.log("Effect loop was missing, restarting it");
+      this.multiplayerEffectLoop = setInterval(() => {
+        if (this.isMultiplayer) {
+          this.time += 0.1;
+          this.updateMagicParticles();
+        }
+      }, 1000 / 30);
+    }
 
     // Efektleri kontrol et ve ekle
     if (prevBallPos && this.gameState.ball) {
@@ -1575,6 +1651,20 @@ export default class PongGameClient {
         player2ScoreElem.textContent = String(this.gameState.players[1].score);
       }
     }
+  }
+
+  // NEW: Method to clear all visual effects
+  private clearAllEffects() {
+    // Clear all effect arrays
+    this.ballTrail = [];
+    this.magicParticles = [];
+    this.lightningBolts = [];
+    this.sparkles = [];
+    
+    // Regenerate magic particles for clean slate
+    this.generateMagicParticles();
+    
+    console.log("All visual effects cleared");
   }
 
   render() {

@@ -308,7 +308,7 @@ export class PongGame {
     };
   }
 
-  // NEW: Invite code methods
+  // NEW: Invite code methods (already exist but ensure they're public)
   setInviteCode(code: string): void {
     this.inviteCode = code;
   }
@@ -317,12 +317,12 @@ export class PongGame {
     return this.inviteCode;
   }
 
-  // NEW: Get game ID
+  // NEW: Get game ID (already exists)
   getGameId(): string {
     return this.gameId;
   }
 
-  // NEW: Get players array
+  // NEW: Get players array (already exists)
   getPlayers(): Player[] {
     return this.players;
   }

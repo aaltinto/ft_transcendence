@@ -342,15 +342,14 @@ export async function GamePage() {
     joinWithCodeBtn.addEventListener('click', () => {
       const inviteCode = gameInviteCodeInput.value.trim();
       if (!inviteCode) {
-        alert('Lütfen bir oyun ID\'si girin!');
+        // REMOVED: alert replaced with console.log
+        console.warn('Lütfen bir oyun kodu girin!');
         return;
       }
       
-      if (!inviteCode.startsWith('GAME_')) {
-        alert('Geçersiz oyun ID formatı! Oyun ID\'si GAME_ ile başlamalıdır.');
-        return;
-      }
+      console.log(`Attempting to join game with code: ${inviteCode}`);
       
+      // Clear the canvas and show loading message
       const gameCanvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
       if (gameCanvas) {
         const ctx = gameCanvas.getContext('2d');
@@ -360,13 +359,27 @@ export async function GamePage() {
           ctx.fillStyle = '#ffffff';
           ctx.font = '24px Arial';
           ctx.textAlign = 'center';
-          ctx.fillText('Oyun ID ile katılıyor...', gameCanvas.width / 2, gameCanvas.height / 2);
-          ctx.fillText(inviteCode, gameCanvas.width / 2, gameCanvas.height / 2 + 40);
+          ctx.fillText('Oyuna katılıyor...', gameCanvas.width / 2, gameCanvas.height / 2);
+          ctx.fillText(`Kod: ${inviteCode}`, gameCanvas.width / 2, gameCanvas.height / 2 + 40);
         }
       }
       
+      // Join game with the provided code
       if (window.__gameClient) {
         window.__gameClient.joinGameWithCode(inviteCode);
+        
+        // Clear input field
+        gameInviteCodeInput.value = '';
+      } else {
+        console.error('Game client not initialized');
+        // REMOVED: alert - just log error
+      }
+    });
+    
+    // NEW: Allow Enter key to submit code
+    gameInviteCodeInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        joinWithCodeBtn.click();
       }
     });
   }
