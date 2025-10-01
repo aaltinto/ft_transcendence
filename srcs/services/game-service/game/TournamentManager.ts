@@ -1,6 +1,3 @@
-// NEW: Import RabbitMQ publishQueue
-import { publishQueue } from '../message.js';
-
 export type TournamentSize = 4 | 8;
 
 interface TournamentPlayer {
@@ -261,7 +258,6 @@ export class TournamentManager {
         }
       };
 
-      await publishQueue('tournament_results', message);
       console.log(`Tournament result saved for tournament ${tournamentId}`);
     } catch (error) {
       console.error(`Error saving tournament result for tournament ${tournamentId}:`, error);
