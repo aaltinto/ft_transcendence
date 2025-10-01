@@ -587,7 +587,12 @@ export async function ProfilePage(
                   <div>
                     <div class="font-bold text-white">Turnuva: ${participants}</div>
                     <div class="text-gray-300 text-sm">
-                      ${match.winner_id ? `Kazanan: <span class="text-green-400">${match.winner_id}</span>` : "Kazanan yok"}
+                      ${match.winner_id 
+                        ? (() => {
+                            const winner = match.players.find((p: any) => p.id === match.winner_id);
+                            return `Kazanan: <span class="text-green-400">${winner ? winner.username : match.winner_id}</span>`;
+                          })()
+                        : "Kazanan yok"}
                     </div>
                   </div>
                 </div>
