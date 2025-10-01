@@ -4,7 +4,9 @@ SERVICE ?= auth
 all: crt up
 
 up: build-frontend
-	docker compose -f $(COMPOSE_LOCATION) up --build
+	docker compose -f $(COMPOSE_LOCATION)  up --build
+	
+
 
 build-frontend:
 	@echo "Building frontend..."

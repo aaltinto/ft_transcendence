@@ -1,5 +1,6 @@
 import Fastify from 'fastify';
 import dotenv from 'dotenv';
+import crypto from 'crypto';
 import proxy from '@fastify/http-proxy';
 import cookie from '@fastify/cookie'
 import {
@@ -19,6 +20,18 @@ app.register(cookie, {
 
 app.addHook('preHandler', async (request, reply) => {
     console.log(`Incoming request: ${request.method} ${request.url}`);
+    // Skip JWT check for chat WS when ticket-based auth is used
+    try {
+        const urlStr = request.url || '';
+        if (urlStr.startsWith('/chat-ws') && (urlStr.includes('ticket=') || (request.query && (request.query as any).ticket))) {
+            console.log('Ticket-based /chat-ws request, skipping JWT verification');
+            return;
+        }
+        if (urlStr.startsWith('/ws') && (urlStr.includes('ticket=') || (request.query && (request.query as any).ticket))) {
+            console.log('Ticket-based /ws request, skipping JWT verification');
+            return;
+        }
+    } catch {}
     if (requiresJWT(request.url)) {
         console.log("Checking token..")
         const token = gateway.getToken(request);
@@ -32,7 +45,13 @@ app.addHook('preHandler', async (request, reply) => {
             return reply.status(result.status).send({success: false, error: result.error})
         }
         if (result.payload) {
-            request.headers['x-user-data'] = JSON.stringify(result.payload);
+            const data = JSON.stringify(result.payload);
+            const secret = process.env.GATEWAY_SIGNING_SECRET || '';
+            const sig = crypto.createHmac('sha256', secret).update(data).digest('hex');
+
+            request.headers['x-user-data'] = data;
+            request.headers['x-user-sig'] = sig;
+            request.headers['x-auth-issued-by'] = 'api-gateway';
             if (request.method == "GET" && request.url == "/auth/refresh") {
                 console.log("adding refresh token into header");
                 request.headers['x-refresh-token'] = token;
@@ -41,6 +60,44 @@ app.addHook('preHandler', async (request, reply) => {
         console.log("Token accepted");
     } else {
         console.log("No token reqired");
+    }
+});
+
+app.post('/chat-ws-ticket', async (request, reply) => {
+    try {
+        const userDataRaw = request.headers['x-user-data'] as string | undefined;
+        if (!userDataRaw) {
+            return reply.status(401).send({ success: false, error: 'Unauthorized' });
+        }
+        const userData = JSON.parse(userDataRaw);
+        const expMs = Date.now() + 5 * 60 * 1000; // 5 minutes
+        const payload = { id: userData.id, username: userData.username, exp: expMs };
+        const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
+        const secret = process.env.GATEWAY_SIGNING_SECRET || '';
+        const sig = crypto.createHmac('sha256', secret).update(data).digest('base64url');
+        const ticket = `${data}.${sig}`;
+        return reply.send({ success: true, ticket, exp: expMs });
+    } catch (err) {
+        return reply.status(500).send({ success: false, error: 'Failed to issue ticket' });
+    }
+});
+
+app.post('/game-ws-ticket', async (request, reply) => {
+    try {
+        const userDataRaw = request.headers['x-user-data'] as string | undefined;
+        if (!userDataRaw) {
+            return reply.status(401).send({ success: false, error: 'Unauthorized' });
+        }
+        const userData = JSON.parse(userDataRaw);
+        const expMs = Date.now() + 5 * 60 * 1000; // 5 minutes
+        const payload = { id: userData.id, username: userData.username, exp: expMs };
+        const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
+        const secret = process.env.GATEWAY_SIGNING_SECRET || '';
+        const sig = crypto.createHmac('sha256', secret).update(data).digest('base64url');
+        const ticket = `${data}.${sig}`;
+        return reply.send({ success: true, ticket, exp: expMs });
+    } catch (err) {
+        return reply.status(500).send({ success: false, error: 'Failed to issue game ticket' });
     }
 });
 

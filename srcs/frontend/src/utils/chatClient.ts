@@ -1,4 +1,5 @@
 import tokenClass from './token.js';
+import fetchWithAuth from './fetch.js';
 import { getApiBaseUrl } from '../router/index.js';
 
 // Chat message types
@@ -91,14 +92,23 @@ export class ChatClient {
         throw new Error('No token available');
       }
       
-      console.log('🔍 Token for WebSocket (first 100 chars):', token.substring(0, 100));
-      console.log('🔍 Token parts:', token.split('.').length);
-      
-      // API base URL'ini al ve WebSocket URL'ini oluştur
+      // Ticket al
       const apiBaseUrl = getApiBaseUrl();
+      const ticketResp = await fetchWithAuth(apiBaseUrl + '/chat-ws-ticket', { method: 'POST' });
+      if (!ticketResp.ok) {
+        const txt = await ticketResp.text();
+        throw new Error('Failed to get chat ticket: ' + txt);
+      }
+      const ticketJson = await ticketResp.json();
+      const ticket = ticketJson.ticket as string;
+      if (!ticket) {
+        throw new Error('Ticket missing in response');
+      }
+
+      // WebSocket URL'ini ticket ile oluştur
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = apiBaseUrl.replace(/^https?:/, protocol) + '/chat-ws/?token=' + encodeURIComponent(token);
-      console.log('🔌 WebSocket URL:', wsUrl);
+      const wsUrl = apiBaseUrl.replace(/^https?:/, protocol) + '/chat-ws/?ticket=' + encodeURIComponent(ticket);
+      console.log('🔌 WebSocket URL (ticket):', wsUrl);
       
       this.ws = new WebSocket(wsUrl);
 
