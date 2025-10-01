@@ -1,8 +1,7 @@
-import { navigateTo } from "../router";   //* Bu importların mantıgı eger süslü parantez ıcınde import edılmısse bır fonksıyon o fonksıyon export ile tanımlanmıstır.
-import fetchWithAuth from "../utils/fetch";   //* fakat burada oldugu gıb suslu olmadan kullanılıyorsa bu fonksıyon export default ile tanımlanmıstır ve boyle tanımlanan fonksıyonlar dosyanın ana fonksıyonu olur. Sen bu fonksıyonu dosyada "function" dıye tanımlarsan bu fonksıyonu baska bır dosyada kullanmak ıstedıgınde fonksıyonun ısmının aynını yazmak zorunda degılsın o dosyada bu fonksıyonun adını "func" yada "ensar" da yapıp kullanabılırsın ve bu export default fonksıyonlar her dosya ıcın sadece bır kere olusturulabılır.
+import { navigateTo } from "../router"; //* Bu importların mantıgı eger süslü parantez ıcınde import edılmısse bır fonksıyon o fonksıyon export ile tanımlanmıstır.
+import fetchWithAuth from "../utils/fetch"; //* fakat burada oldugu gıb suslu olmadan kullanılıyorsa bu fonksıyon export default ile tanımlanmıstır ve boyle tanımlanan fonksıyonlar dosyanın ana fonksıyonu olur. Sen bu fonksıyonu dosyada "function" dıye tanımlarsan bu fonksıyonu baska bır dosyada kullanmak ıstedıgınde fonksıyonun ısmının aynını yazmak zorunda degılsın o dosyada bu fonksıyonun adını "func" yada "ensar" da yapıp kullanabılırsın ve bu export default fonksıyonlar her dosya ıcın sadece bır kere olusturulabılır.
 import { qs, qsa } from "../utils/qs";
 import { searchbar } from "./Searchbar";
-
 
 export function getNavbar() {
   return `<nav class="fixed top-0 left-0 right-0 z-50 bg-slate-900 border-b border-white/10 px-2 sm:px-4 md:px-8 py-3 sm:py-4">
@@ -44,46 +43,7 @@ export function getNavbar() {
   class="avatar-placeholder w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full border-2 border-white/30 shadow-lg flex items-center justify-center cursor-pointer transition-all duration-200 hover:border-purple-400 text-xs sm:text-sm md:text-base">
   👤</div>
   <!-- Quick Actions Menu -->
-  <div id="quickActionsMenu"
-  class="absolute top-10 sm:top-11 md:top-12 right-0 w-56 sm:w-60 md:w-64 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg hidden z-50">
-  <div class="p-2 sm:p-3 md:p-4">
-  <h3 class="text-sm sm:text-base md:text-lg font-bold text-white mb-2 sm:mb-3 md:mb-4 text-center" data-lang="quickActions">Hızlı İşlemler</h3>
-  <div class="space-y-2 sm:space-y-3">
-  <button id="btn-profile-header"
-  class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl transition-all duration-200 transform hover:scale-105 text-xs sm:text-sm md:text-base">👤
-  <span data-lang="profile">Profil</span></button>
-  <button id="btn-settings-header"
-  class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl transition-all duration-200 flex items-center justify-between text-xs sm:text-sm md:text-base">
-  <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
-  <span id="settingsArrowHeader">▼</span>
-  </button>
-  <div id="settingsMenuHeader"
-  class="hidden bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10 ml-2 sm:ml-3 md:ml-4 space-y-1 sm:space-y-2">
-  
-  <button id="btn-language-header"
-  class="w-full text-left px-2 sm:px-3 py-1.5 sm:py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between text-xs sm:text-sm">
-  <span>🌐 <span data-lang="languageOptions">Dil Seçenekleri</span></span>
-  <span id="languageArrowHeader">▼</span>
-  </button>
-  <div id="languageOptionsHeader" class="bg-white/10 rounded-lg p-1 sm:p-2 ml-3 sm:ml-4 md:ml-6 space-y-0.5 sm:space-y-1 hidden">
-  <button data-langcode="tr"
-  class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">🇹🇷
-  Türkçe</button>
-  <button data-langcode="en"
-  class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">🇺🇸
-  English</button>
-  <button data-langcode="ru"
-  class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">🇷🇺
-  Русский</button>
-  </div>
-  
-  <button id="logout-btn-header"
-  class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl text-xs sm:text-sm md:text-base">🚪 <span
-  data-lang="logout">Çıkış Yap</span></button>
-  </div>
-  </div>
-  </div>
-  </div>
+  <div id="quickActionsMenu" >
   </div>
   </nav>`;
 }
@@ -94,31 +54,31 @@ export function Navbar() {
     window.languages = {
       tr: {},
       en: {},
-      ru: {}
+      ru: {},
     };
   }
 
   // Navbar çevirileri - sadece eksik olanları ekle
   if (!window.languages.tr.searchUsers) {
     Object.assign(window.languages.tr, {
-      searchUsers: "Kullanıcı ara..."
+      searchUsers: "Kullanıcı ara...",
     });
   }
 
   if (!window.languages.en.searchUsers) {
     Object.assign(window.languages.en, {
-      searchUsers: "Search users..."
+      searchUsers: "Search users...",
     });
   }
 
   if (!window.languages.ru.searchUsers) {
     Object.assign(window.languages.ru, {
-      searchUsers: "Поиск пользователей..."
+      searchUsers: "Поиск пользователей...",
     });
   }
 
   if (!window.currentLanguage) {
-    window.currentLanguage = localStorage.getItem('language') || "tr";
+    window.currentLanguage = localStorage.getItem("language") || "tr";
   }
 
   const homeLogoBtn = qs("#homeLogoBtn");
@@ -130,27 +90,127 @@ export function Navbar() {
 
   searchbar();
 
+  const quickActions = `
+  <div class="absolute top-10 sm:top-11 md:top-12 right-0 w-56 sm:w-60 md:w-64 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg z-50">
+    <div class="p-2 sm:p-3 md:p-4">
+      <h3 class="text-sm sm:text-base md:text-lg font-bold text-white mb-2 sm:mb-3 md:mb-4 text-center"
+          data-lang="quickActions">Hızlı İşlemler</h3>
+      <div class="space-y-2 sm:space-y-3">
+        <button id="btn-profile-header"
+            class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl transition-all duration-200 transform hover:scale-105 text-xs sm:text-sm md:text-base">👤
+            <span data-lang="profile">Profil</span></button>
+        <button id="btn-settings-header"
+            class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl transition-all duration-200 flex items-center justify-between text-xs sm:text-sm md:text-base">
+            <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
+            <span id="settingsArrowHeader">▼</span>
+        </button>
+        <div id="settingsMenuHeader">
+          
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
+
+  const settings = `
+  <div class=" bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10 ml-2 sm:ml-3 md:ml-4 space-y-1 sm:space-y-2">
+    <button id="btn-language-header"
+        class="w-full text-left px-2 sm:px-3 py-1.5 sm:py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between text-xs sm:text-sm">
+        <span>🌐 <span data-lang="languageOptions">Dil Seçenekleri</span></span>
+        <span id="languageArrowHeader">▼</span>
+    </button>
+    <div id="languageOptionsHeader">
+    
+    </div>
+    <button id="logout-btn-header"
+        class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl text-xs sm:text-sm md:text-base">🚪
+        <span data-lang="logout">Çıkış Yap</span></button>
+  </div>
+  `;
+
+  const languageSettings = `
+  <div class="bg-white/10 rounded-lg p-1 sm:p-2 ml-3 sm:ml-4 md:ml-6 space-y-0.5 sm:space-y-1 ">
+      <button data-langcode="tr"
+          class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">🇹🇷
+          Türkçe</button>
+      <button data-langcode="en"
+          class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">🇺🇸
+          English</button>
+      <button data-langcode="ru"
+          class="w-full text-left px-1.5 sm:px-2 py-0.5 sm:py-1 text-white hover:bg-white/20 rounded text-xs sm:text-sm">🇷🇺
+          Русский</button>
+  </div>
+  `;
+
   // Quick Actions Menu toggle
+  let languageOptionsExpandedHeader = false;
+  const toggleLanguageSelectorHeader = () => {
+    const options = qs("#languageOptionsHeader");
+    const arrow = qs("#languageArrowHeader");
+    if (options && arrow) {
+      languageOptionsExpandedHeader = !languageOptionsExpandedHeader;
+      if (languageOptionsExpandedHeader) {
+        options.innerHTML = languageSettings;
+        arrow.style.transform = "rotate(180deg)";
+
+        qsa("#languageOptionsHeader button[data-langcode]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            window.changeLanguage!(btn.getAttribute("data-langcode")!);
+            toggleQuickActionsMenu();
+          })
+        );
+      } else {
+        options.innerHTML = ``;
+        arrow.style.transform = "rotate(0deg)";
+      }
+    }
+  };
+
+  let settingsMenuExpandedHeader = false;
+  const toggleSettingsMenuHeader = () => {
+    const menu = qs("#settingsMenuHeader");
+    const arrow = qs("#settingsArrowHeader");
+    if (menu && arrow) {
+      settingsMenuExpandedHeader = !settingsMenuExpandedHeader;
+      if (settingsMenuExpandedHeader) {
+        menu.innerHTML = settings;
+        arrow.style.transform = "rotate(180deg)";
+
+        const languageHeaderBtn = qs("#btn-language-header");
+        if (languageHeaderBtn) {
+          languageHeaderBtn.addEventListener(
+            "click",
+            toggleLanguageSelectorHeader
+          );
+        }
+      } else {
+        menu.innerHTML = ``;
+        languageOptionsExpandedHeader = false;
+        arrow.style.transform = "rotate(0deg)";
+      }
+    }
+  };
+
   let quickActionsMenuOpen = false;
   const toggleQuickActionsMenu = () => {
     const menu = qs("#quickActionsMenu");
     quickActionsMenuOpen = !quickActionsMenuOpen;
     if (quickActionsMenuOpen) {
-      menu.classList.remove("hidden");
+      menu.innerHTML = quickActions;
+
+      const settingsHeaderBtn = qs("#btn-settings-header");
+      if (settingsHeaderBtn) {
+        settingsHeaderBtn.addEventListener("click", toggleSettingsMenuHeader);
+      }
     } else {
-      menu.classList.add("hidden");
-      // Close all submenus when main menu closes
-      const settingsMenuHeader = qs("#settingsMenuHeader");
-      const languageOptionsHeader = qs("#languageOptionsHeader");
-      const themeOptionsHeader = qs("#themeOptionsHeader");
-      if (settingsMenuHeader) settingsMenuHeader.classList.add("hidden");
-      if (languageOptionsHeader) languageOptionsHeader.classList.add("hidden");
-      if (themeOptionsHeader) themeOptionsHeader.classList.add("hidden");
+      languageOptionsExpandedHeader = false;
+      settingsMenuExpandedHeader = false;
+      menu.innerHTML = ``;
     }
   };
 
   // Avatar click handler
-  const headerAvatar = qs("#headerAvatar")
+  const headerAvatar = qs("#headerAvatar");
   if (headerAvatar) {
     headerAvatar.addEventListener("click", toggleQuickActionsMenu);
   }
@@ -171,100 +231,17 @@ export function Navbar() {
     }
   });
 
-  // Settings menu (header version)
-  let settingsMenuExpandedHeader = false;
-  const toggleSettingsMenuHeader = () => {
-    const menu = qs("#settingsMenuHeader");
-    const arrow = qs("#settingsArrowHeader");
-    if (menu && arrow) {
-      settingsMenuExpandedHeader = !settingsMenuExpandedHeader;
-      if (settingsMenuExpandedHeader) {
-        menu.classList.remove("hidden");
-        arrow.style.transform = "rotate(180deg)";
-      } else {
-        menu.classList.add("hidden");
-        arrow.style.transform = "rotate(0deg)";
-        const languageOptionsHeader = qs("#languageOptionsHeader");
-        const themeOptionsHeader = qs("#themeOptionsHeader");
-        if (languageOptionsHeader)
-          languageOptionsHeader.classList.add("hidden");
-        if (themeOptionsHeader) themeOptionsHeader.classList.add("hidden");
-      }
-    }
-  };
-
-  const settingsHeaderBtn = qs("#btn-settings-header");
-  if (settingsHeaderBtn) {
-    settingsHeaderBtn.addEventListener("click", toggleSettingsMenuHeader);
-  }
-
-  // Language (header version)
-  let languageOptionsExpandedHeader = false;
-  const toggleLanguageSelectorHeader = () => {
-    const options = qs("#languageOptionsHeader");
-    const arrow = qs("#languageArrowHeader");
-    if (options && arrow) {
-      languageOptionsExpandedHeader = !languageOptionsExpandedHeader;
-      if (languageOptionsExpandedHeader) {
-        options.classList.remove("hidden");
-        arrow.style.transform = "rotate(180deg)";
-      } else {
-        options.classList.add("hidden");
-        arrow.style.transform = "rotate(0deg)";
-      }
-    }
-  };
-
-  const languageHeaderBtn = qs("#btn-language-header");
-  if (languageHeaderBtn) {
-    languageHeaderBtn.addEventListener("click", toggleLanguageSelectorHeader);
-  }
-
-  // Theme (header version)
-  let themeOptionsExpandedHeader = false;
-  const toggleThemeSelectorHeader = () => {
-    const options = qs("#themeOptionsHeader");
-    const arrow = qs("#themeArrowHeader");
-    if (options && arrow) {
-      themeOptionsExpandedHeader = !themeOptionsExpandedHeader;
-      if (themeOptionsExpandedHeader) {
-        options.classList.remove("hidden");
-        arrow.style.transform = "rotate(180deg)";
-      } else {
-        options.classList.add("hidden");
-        arrow.style.transform = "rotate(0deg)";
-      }
-    }
-  };
-
-  const themeHeaderBtn = qs("#btn-theme-header");
-  if (themeHeaderBtn) {
-    themeHeaderBtn.addEventListener("click", toggleThemeSelectorHeader);
-  }
-
-  // Language
-  let languageOptionsExpanded = false;
-  window.toggleLanguageSelector = () => {
-    const options = qs("#languageOptions");   //* Dil seçenekleri butonunun elementini optionsta tutuyoruz artık.
-    const arrow = qs("#languageArrow");       //* Aynı şekilde dil seçenekleri butonunun yanındaki ok butonunun eşementini arrowda tutuyoruz. artık
-    languageOptionsExpanded = !languageOptionsExpanded;
-    if (languageOptionsExpanded) {
-      options.classList.remove("hidden");
-      arrow.style.transform = "rotate(180deg)";
-    } else {
-      options.classList.add("hidden");
-      arrow.style.transform = "rotate(0deg)";
-    }
-  };
   // Language change
-  function updateLanguageDisplay() {    //* Sayfadaki tüm metinleri seçilen dile çevirir.
+  function updateLanguageDisplay() {
+    //* Sayfadaki tüm metinleri seçilen dile çevirir.
     const lang = window.languages![window.currentLanguage!];
     document.title = lang.title;
-    qsa("[data-lang]").forEach((el) => {    //* forEach arraydeki her elemanı bu fonksiyona sokar.
-      const key = el.getAttribute("data-lang")!;  //* burada kelimenin profil oldugunu dusunelım. Eger tukceyse suan data-lang el turkce sekılıne donsuturucek kelımeyı.
-      if (lang[key]) el.textContent = lang[key];  //* en sonunda da el.textConetente kaydedecegız bu profıl kelımesının turkce halını.
+    qsa("[data-lang]").forEach((el) => {
+      //* forEach arraydeki her elemanı bu fonksiyona sokar.
+      const key = el.getAttribute("data-lang")!; //* burada kelimenin profil oldugunu dusunelım. Eger tukceyse suan data-lang el turkce sekılıne donsuturucek kelımeyı.
+      if (lang[key]) el.textContent = lang[key]; //* en sonunda da el.textConetente kaydedecegız bu profıl kelımesının turkce halını.
     });
-    
+
     // Placeholder çevirilerini güncelle
     qsa("[data-lang-placeholder]").forEach((el) => {
       const key = el.getAttribute("data-lang-placeholder")!;
@@ -273,9 +250,9 @@ export function Navbar() {
   }
   window.changeLanguage = (code: string) => {
     window.currentLanguage = code;
-    localStorage.setItem('language', code);
+    localStorage.setItem("language", code);
     updateLanguageDisplay();
-    
+
     // Call page-specific language updates for dynamic content
     if ((window as any).updateDashboardLanguageDisplay) {
       (window as any).updateDashboardLanguageDisplay();
@@ -286,57 +263,19 @@ export function Navbar() {
     if ((window as any).updateGameLanguageDisplay) {
       (window as any).updateGameLanguageDisplay();
     }
-    
+
     // Chat sayfası için özel resetleme sistemi (dinamik içerik nedeniyle)
     if ((window as any).resetChatPageForLanguage) {
       (window as any).resetChatPageForLanguage();
     } else if ((window as any).updateChatLanguageDisplay) {
       (window as any).updateChatLanguageDisplay();
     }
-    
-    window.showNotification &&  //* Bildirim fonksıyonu varsa ve
-      window.showNotification("🌐", window.languages![code].languageOptions);   //* Bildirimi gösteriyor. Bildirimin o dil için çeviri yaptığını o dilde tanımlıyor. Yani ne oluyor: Kullanıcıya "🌐 Языковые параметры" gibi bir bildirim gösterir
+
+    window.showNotification && //* Bildirim fonksıyonu varsa ve
+      window.showNotification("🌐", window.languages![code].languageOptions); //* Bildirimi gösteriyor. Bildirimin o dil için çeviri yaptığını o dilde tanımlıyor. Yani ne oluyor: Kullanıcıya "🌐 Языковые параметры" gibi bir bildirim gösterir
     window.toggleLanguageSelector && window.toggleLanguageSelector();
   };
   // Header language options
-  qsa("#languageOptionsHeader button[data-langcode]").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      window.changeLanguage!(btn.getAttribute("data-langcode")!);   //* sonlara konulan ! ler bu değerin kesinlikle null olmayacağının garantisini veriyor. window.changeLanguage ise hemen yukarıda tanımlı. getAttribute fonksıyonu da hangı dıl ise (tr, en, ru) o dılde bonduruyor btn kelimesini donduruyor ve changeLanguage fonksıyonunda bu dıl guncellenıyor.
-      toggleQuickActionsMenu();
-    })
-  );
-
-  // Theme change
-  window.changeTheme = (theme: string) => {
-    console.log("Changing theme to:", theme);
-    const body = document.body;
-    body.classList.remove("theme-default", "theme-night", "theme-day");
-
-    if (theme === "night") {
-      body.classList.add("theme-night");
-      localStorage.setItem("theme", "night");
-    } else if (theme === "day") {
-      body.classList.add("theme-day");
-      localStorage.setItem("theme", "day");
-    } else {
-      body.classList.add("theme-default");
-      localStorage.setItem("theme", "default");
-    }
-
-    console.log("Theme applied. Body classes:", body.className);
-    window.toggleThemeSelector && window.toggleThemeSelector();
-    window.showNotification &&
-      window.showNotification("🎨", `Tema "${theme}" olarak değiştirildi`);
-  };
-  // Header theme options
-  qsa("#themeOptionsHeader button[data-theme]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const themeValue = btn.getAttribute("data-theme");
-      console.log("Header theme button clicked:", themeValue);
-      window.changeTheme!(themeValue!);
-      toggleQuickActionsMenu();
-    });
-  });
 
   // Header menu button handlers
   // Simple event delegation for menu buttons

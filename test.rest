@@ -16,7 +16,7 @@
 # {}
 
 # GET https://localhost:8443/user/statistics/leaderboard?limit=10&offset=0
-# Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFjY2Vzcy1rZXktMSJ9.eyJpZCI6MSwidXNlcl9pZCI6ImFkbWluXzEyMyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc1OTIxMjYwNywiZXhwIjoxNzU5MjEzNTA3LCJhdWQiOiJhcGktZ2F0ZXdheSIsImlzcyI6ImF1dGgtc2VydmljZSJ9.jfZLpugFb2hLhXG64fWCvVLVO_Lt4gAz37kfSq_CsYGYvKbBZSKkOe26h9UowC5q1gJ39YTjskLaQxS9j5AxuaYE1W65Af7AOfpS2WiZFC7qfyjPxAAaDqut4OMBZEC-54msJTGUf5AqPO8VNLK1QlnY6ip4hWCvNAfft8NP3JJUPQYgxQHoTYv6vdyHZaJ0bPXzHpi5ztAzitfscTLNq9RmbGPBW056x8tfd_-PpRJx0EiTJvxYti05FOAsAMuuIoKe2-q8z08wh04BhgbT1yCcEiCDljlWTqYZCN9d15XJpGz7UyBjbBUlLEbz6xt8-lOGyAN2l46O5XibMBniHA
+# Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFjY2Vzcy1rZXktMSJ9.eyJpZCI6MSwidXNlcl9pZCI6ImFkbWluXzEyMyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc1OTI4MTI0MiwiZXhwIjoxNzU5MjgyMTQyLCJhdWQiOiJhcGktZ2F0ZXdheSIsImlzcyI6ImF1dGgtc2VydmljZSJ9.tBSo_w5PC02Y48CPFQiMFwBGpUZjPqVp0MrDlf-1wVTRNLJJknNOay6rxtaNvd_82a1Q1_JpmNkotKbOx0NkeWZeqatRYEAP2eMPEr7A2ZBBVgoz8SevCUcQTuUrrTZIrgPdLmxQyeF54ZsDTTImOYs8xAHOkeWU8a9AKebuQJ7OBjUxz3aqQcpUeZrTDrwoasvfD5SO2KoHAgWZnFjZbkn9mUAtNlP0o3f8DmNHDTWKWaAIRCNH9TrNWs0pW4meLsTbAhpmFmde720D2NUiVom6MUFVL2y7OYOKqYjmxqv0kqm1BTFOR_SeptxyloXiCY13VkQ4WBrkmwlNHCXcaA
 
 PUT https://localhost:8443/user/statistics/game/pvp
 Content-Type: application/json
@@ -24,49 +24,49 @@ Content-Type: application/json
 {
   "gameId": 123,
   "player_id_1": "admin_123",
-  "player_id_2": "aaltntop_4aff632b-5bfb-4389-9ce2-97b8c959f95b",
+  "player_id_2": "aaltntop_93008136-f508-4da4-acc9-057c7371f4af",
   "score_p_1": 3,
   "score_p_2": 7
 }
 
 
-PUT https://localhost:8443/user/statistics/game/pvp
-Content-Type: application/json
+# PUT https://localhost:8443/user/statistics/game/pvp
+# Content-Type: application/json
 
-{
-  "gameId": "321",
-  "player_id_1": "KaraMurat_7cc21472-f901-493c-ab31-10149e4846d9",
-  "player_id_2": "abdüley_4c142c7a-8548-4fbf-952e-52dd0e65f132",
-  "score_p_1": 1,
-  "score_p_2": 2,
-  "tournament_id": "123",
-  "tournament_point_p_1": 100,
-  "tournament_point_p_2": 10
-}
+# {
+#   "gameId": "321",
+#   "player_id_1": "KaraMurat_7cc21472-f901-493c-ab31-10149e4846d9",
+#   "player_id_2": "abdüley_4c142c7a-8548-4fbf-952e-52dd0e65f132",
+#   "score_p_1": 1,
+#   "score_p_2": 2,
+#   "tournament_id": "123",
+#   "tournament_point_p_1": 100,
+#   "tournament_point_p_2": 10
+# }
 
 
-POST https://localhost:8443/user/statistics/game/tournament
-Content-Type: application/json
+# POST https://localhost:8443/user/statistics/game/tournament
+# Content-Type: application/json
 
-{
-  "tournament_id": "123",
-  "p1": "admin_123",
-  "p2": "aaltntop_4aff632b-5bfb-4389-9ce2-97b8c959f95b",
-  "p3": "abdüley_4c142c7a-8548-4fbf-952e-52dd0e65f132",
-  "p4": "KaraMurat_7cc21472-f901-493c-ab31-10149e4846d9"
-}
+# {
+#   "tournament_id": "123",
+#   "p1": "admin_123",
+#   "p2": "aaltntop_4aff632b-5bfb-4389-9ce2-97b8c959f95b",
+#   "p3": "abdüley_4c142c7a-8548-4fbf-952e-52dd0e65f132",
+#   "p4": "KaraMurat_7cc21472-f901-493c-ab31-10149e4846d9"
+# }
 
-GET https://localhost:8443/user/statistics/admin_123/recent-matches?limit=5&offset=0
-Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFjY2Vzcy1rZXktMSJ9.eyJpZCI6MSwidXNlcl9pZCI6ImFkbWluXzEyMyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc1OTIxMDEyNiwiZXhwIjoxNzU5MjExMDI2LCJhdWQiOiJhcGktZ2F0ZXdheSIsImlzcyI6ImF1dGgtc2VydmljZSJ9.PcVyq3cQVEfdniYSgo1TSFdG9h6uUp0vhwwSbzn-YEeuuj9NUMYxydQQ5AYfpzIv0G4gSS1aLhkHG9OA-pwiZPsa0SClnq4xrAvpZ-6vaYnR9M0Mj4wizVbiv6TlF54JLPxL0CnsMTNLSPAOUKh_kdYjyT6UOmaZQWoRudR14EyRbCrTc3rjIjFvPLa5pfFfk0SnVhVIu9AkQoSihStFapLOygcA68lRRu7ZYpN5s4t7F_3PrtbSeOsQT6rR1yPLbVRAWGSKEP3mVT3zTzODzM3Hd3lriLlRw8CF_6wkyR5_fQB7CdQuSfSJtCFBRELqy5lIvdiFzRsUbX7M0EoA9Q
+# GET https://localhost:8443/user/statistics/admin_123/recent-matches?limit=5&offset=0
+# Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFjY2Vzcy1rZXktMSJ9.eyJpZCI6MSwidXNlcl9pZCI6ImFkbWluXzEyMyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc1OTIxMDEyNiwiZXhwIjoxNzU5MjExMDI2LCJhdWQiOiJhcGktZ2F0ZXdheSIsImlzcyI6ImF1dGgtc2VydmljZSJ9.PcVyq3cQVEfdniYSgo1TSFdG9h6uUp0vhwwSbzn-YEeuuj9NUMYxydQQ5AYfpzIv0G4gSS1aLhkHG9OA-pwiZPsa0SClnq4xrAvpZ-6vaYnR9M0Mj4wizVbiv6TlF54JLPxL0CnsMTNLSPAOUKh_kdYjyT6UOmaZQWoRudR14EyRbCrTc3rjIjFvPLa5pfFfk0SnVhVIu9AkQoSihStFapLOygcA68lRRu7ZYpN5s4t7F_3PrtbSeOsQT6rR1yPLbVRAWGSKEP3mVT3zTzODzM3Hd3lriLlRw8CF_6wkyR5_fQB7CdQuSfSJtCFBRELqy5lIvdiFzRsUbX7M0EoA9Q
 
-POST https://localhost:8443/user/statistics/game/tournament/winner
-Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFjY2Vzcy1rZXktMSJ9.eyJpZCI6MSwidXNlcl9pZCI6ImFkbWluXzEyMyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc1OTIxMzM4NywiZXhwIjoxNzU5MjE0Mjg3LCJhdWQiOiJhcGktZ2F0ZXdheSIsImlzcyI6ImF1dGgtc2VydmljZSJ9.SBIvfBL2UU2lbba_ZOldCF9bUH2TDJx31J749M8_DhpjKB6WyG_0bOAcR_ucQQmAxcJ5BP0UrVXNkzdwmbpQ-54QmDRt1h5xXLXnki6w8YTH6-EVJsCQKCstRaWS0QDfODYe5ic0EjcifIpcOAE0lFJ6xgYWwRUddyIQW7xQ-JBuEFo7TUKZNGQFxXOrALUAekfLZIDWgRa7WAVeGmHklno3wqhJzKeLU3p7sV0qRUZwG0YPAktUYstHjclr_9yXmo0Tc7Td1Wtb-jLio1SC8pPGvfjktj_l8Kg_pjMbRBA51ihVUhtraUh3LN8RwncG_K0YI2sE-otJesHKFdn_fg
+# POST https://localhost:8443/user/statistics/game/tournament/winner
+# Content-Type: application/json
+# Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFjY2Vzcy1rZXktMSJ9.eyJpZCI6MSwidXNlcl9pZCI6ImFkbWluXzEyMyIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc1OTIxMzM4NywiZXhwIjoxNzU5MjE0Mjg3LCJhdWQiOiJhcGktZ2F0ZXdheSIsImlzcyI6ImF1dGgtc2VydmljZSJ9.SBIvfBL2UU2lbba_ZOldCF9bUH2TDJx31J749M8_DhpjKB6WyG_0bOAcR_ucQQmAxcJ5BP0UrVXNkzdwmbpQ-54QmDRt1h5xXLXnki6w8YTH6-EVJsCQKCstRaWS0QDfODYe5ic0EjcifIpcOAE0lFJ6xgYWwRUddyIQW7xQ-JBuEFo7TUKZNGQFxXOrALUAekfLZIDWgRa7WAVeGmHklno3wqhJzKeLU3p7sV0qRUZwG0YPAktUYstHjclr_9yXmo0Tc7Td1Wtb-jLio1SC8pPGvfjktj_l8Kg_pjMbRBA51ihVUhtraUh3LN8RwncG_K0YI2sE-otJesHKFdn_fg
 
-{
-  "tournament_id": "123",
-  "winner_id": "admin_123"
-}
+# {
+#   "tournament_id": "123",
+#   "winner_id": "admin_123"
+# }
 
 # POST https://localhost:8443/auth/2fa/verify
 # Content-Type: application/json
