@@ -12,6 +12,12 @@ export const serviceEndpoints = new Map([
 
 export function requiresJWT(url: string) {
   const parts = url.split("/");
+  if (url.startsWith('/ws') && (url.includes('ticket='))) {
+    return false;
+  }
+  if (url.startsWith('/chat-ws') && (url.includes('ticket='))) {
+    return false;
+  }
   if (parts[1] === "auth" && url !== "/auth/refresh" && url !== "/auth/logout") {
     return false;
   }
