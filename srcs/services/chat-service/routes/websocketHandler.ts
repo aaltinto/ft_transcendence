@@ -1,8 +1,4 @@
-import { WebSocket } from 'ws';
-import {
-    IncomingMessage,
-    PrivateMessagePayload
-} from '../types/index.js';
+import { IncomingMessage,PrivateMessagePayload } from '../types/index.js';
 import { ChatController } from '../classes/ChatController.js';
 
 
