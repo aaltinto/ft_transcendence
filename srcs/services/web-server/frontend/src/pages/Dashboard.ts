@@ -503,12 +503,21 @@ export async function DashboardPage() {
       if (lang[key]) el.textContent = lang[key];
     });
     
-    // Update dynamic leaderboard content
-    renderLeaderboard(3, 0);
+    // Update dynamic leaderboard content only if it's already loaded
+    const leaderboardList = document.getElementById('leaderboardList');
+    if (leaderboardList && leaderboardList.innerHTML.trim() !== '') {
+      // Only re-render if leaderboard is already populated
+      renderLeaderboard(3, 0);
+    }
   }
 
-  // Register updateLanguageDisplay globally for navbar to call
   (window as any).updateDashboardLanguageDisplay = updateLanguageDisplay;
+
+  window.addEventListener('languageChanged', () => {
+    if (window.location.pathname === '/' || window.location.pathname === '/dashboard') {
+      updateLanguageDisplay();
+    }
+  });
 
   // Load saved theme
   const savedTheme = localStorage.getItem("theme") || "default";

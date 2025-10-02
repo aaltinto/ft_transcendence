@@ -152,7 +152,7 @@ export async function ChatPage() {
   
   app.innerHTML = `
     <!-- Ana Container -->
-    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-24">
+    <div class="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 relative overflow-hidden pt-24" style="padding-top:70px;">
       
       <!-- Mobile Sidebar Overlay -->
       <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden hidden"></div>
@@ -311,22 +311,7 @@ export async function ChatPage() {
         <!-- Message Input -->
         <div id="messageInput" class="hidden bg-gray-800/90 backdrop-blur-sm border-t border-gray-700 p-3 lg:p-4">
           <div class="flex items-end space-x-2 lg:space-x-3">
-              <!-- Game Invite Button -->
-              <button id="gameInviteBtn" class="p-2 rounded-full hover:bg-purple-700/50 transition-colors" title="Oyun Daveti Gönder">
-                <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
-              </button>
-              
-              <!-- File Upload Button -->
-              <button id="fileUploadBtn" class="p-2 rounded-full hover:bg-gray-700/50 transition-colors">
-                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
-                </svg>
-              </button>
-              <input type="file" id="fileInput" class="hidden" accept="image/*,.pdf,.doc,.docx,.txt">
-              
-              <!-- Message Input -->
+          
               <div class="flex-1 relative">
                 <textarea 
                   id="messageTextarea"
@@ -396,6 +381,7 @@ async function initializeChatFunctionality(userId: number) {
   setupMobileResponsiveness();  
   setupChatFunctionality();  
   setupChatEventListeners();
+  setupResponsiveEventListeners(); 
 
   const blockBtn = document.getElementById('blockUserBtn');
   if (blockBtn) {
@@ -1052,44 +1038,78 @@ async function displayBlockedUsers(blockedUserIds: number[] = []) {
 function showSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
+  const chatArea = document.querySelector('.flex-1.flex.flex-col') as HTMLElement;
+  
+  console.log('showSidebar called');
+  console.log('chatArea found:', chatArea);
+  console.log('window.innerWidth:', window.innerWidth);
+  
   if (sidebar && overlay) {
     sidebar.classList.remove('-translate-x-full');
     sidebar.classList.add('translate-x-0');
     overlay.classList.remove('hidden');
+    
+    // Mobile'da chat alanını gizle
+    if (chatArea && window.innerWidth < 1024) {
+      console.log('Hiding chat area on mobile');
+      chatArea.classList.add('hidden', 'lg:flex');
+    } else {
+      console.log('Not hiding chat area - chatArea:', !!chatArea, 'width:', window.innerWidth);
+    }
   }
 }
 
 function hideSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
+  const chatArea = document.querySelector('.flex-1.flex.flex-col') as HTMLElement;
+  
+  console.log('hideSidebar called');
+  console.log('chatArea found:', chatArea);
+  
   if (sidebar && overlay) {
     sidebar.classList.add('-translate-x-full');
     sidebar.classList.remove('translate-x-0');
     overlay.classList.add('hidden');
+    
+    // Chat alanını tekrar göster
+    if (chatArea) {
+      console.log('Showing chat area - removing hidden, adding flex');
+      chatArea.classList.remove('hidden');
+      chatArea.classList.add('flex');
+    }
   }
 }
 
-// Responsive event listeners
-document.addEventListener('DOMContentLoaded', () => {
+function setupResponsiveEventListeners() {
   const showSidebarBtn = document.getElementById('showSidebarBtn');
   const showSidebarBtnEmpty = document.getElementById('showSidebarBtnEmpty');
   const closeSidebarBtn = document.getElementById('closeSidebarBtn');
   const overlay = document.getElementById('sidebarOverlay');
   
+  console.log('Setting up responsive event listeners...');
+  console.log('showSidebarBtn:', showSidebarBtn);
+  console.log('showSidebarBtnEmpty:', showSidebarBtnEmpty);
+  console.log('closeSidebarBtn:', closeSidebarBtn);
+  
   if (showSidebarBtn) {
     showSidebarBtn.addEventListener('click', showSidebar);
+    console.log('showSidebarBtn event listener added');
   }
   
   if (showSidebarBtnEmpty) {
     showSidebarBtnEmpty.addEventListener('click', showSidebar);
+    console.log('showSidebarBtnEmpty event listener added');
   }
   
   if (closeSidebarBtn) {
     closeSidebarBtn.addEventListener('click', hideSidebar);
+    console.log('closeSidebarBtn event listener added');
   }
   
   if (overlay) {
     overlay.addEventListener('click', hideSidebar);
+    console.log('overlay event listener added');
   }
   
   // Window resize event - desktop'ta sidebar'ı göster
@@ -1104,7 +1124,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   });
-});
+}
 
 
 // Dil değiştirme event listener'ı ekle
