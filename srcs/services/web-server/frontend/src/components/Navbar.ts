@@ -253,6 +253,11 @@ export function Navbar() {
     localStorage.setItem("language", code);
     updateLanguageDisplay();
 
+    // Dispatch language changed event for other pages to listen
+    window.dispatchEvent(new CustomEvent('languageChanged', { 
+      detail: { language: code } 
+    }));
+
     // Call page-specific language updates for dynamic content
     if ((window as any).updateDashboardLanguageDisplay) {
       (window as any).updateDashboardLanguageDisplay();
