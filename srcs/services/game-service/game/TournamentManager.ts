@@ -65,10 +65,14 @@ export class TournamentManager {
 
   joinTournament(tournamentId: string, player: TournamentPlayer): { ok: boolean; error?: string; tournament?: Tournament } {
     const t = this.tournaments.get(tournamentId);
-    if (!t) return { ok: false, error: 'Tournament not found' };
-    if (t.state !== 'waiting') return { ok: false, error: 'Tournament already started' };
-    if (t.players.find(p => p.connectionId === player.connectionId)) return { ok: true, tournament: t };
-    if (t.players.length >= t.size) return { ok: false, error: 'Tournament is full' };
+    if (!t)
+      return { ok: false, error: 'Tournament not found' };
+    if (t.state !== 'waiting')
+      return { ok: false, error: 'Tournament already started' };
+    if (t.players.find(p => p.connectionId === player.connectionId))
+      return { ok: true, tournament: t };
+    if (t.players.length >= t.size)
+      return { ok: false, error: 'Tournament is full' };
     t.players.push(player);
     if (t.players.length === t.size) {
       // seed players and start
@@ -85,7 +89,8 @@ export class TournamentManager {
   // NEW: Enhanced leave tournament with disconnection handling
   leaveTournament(tournamentId: string, connectionId: string) {
     const t = this.tournaments.get(tournamentId);
-    if (!t) return { ok: false, error: 'Tournament not found' };
+    if (!t)
+      return { ok: false, error: 'Tournament not found' };
 
     // If tournament is running, handle as forfeit
     if (t.state === 'running') {
@@ -246,23 +251,23 @@ export class TournamentManager {
   }
 
   // Update saveTournamentResult to NOT parse IDs as integers
-  private async saveTournamentResult(tournamentId: string, matchId: string, winnerId: string) {
-    try {
-      const message = {
-        type: 'tournament_result',
-        data: {
-          tournament_id: tournamentId, // Keep as string
-          match_id: matchId, // Keep as string
-          winner_id: winnerId, // Keep as string (will be converted to int in backend if it's a number)
-          played_at: new Date().toISOString()
-        }
-      };
+  // private async saveTournamentResult(tournamentId: string, matchId: string, winnerId: string) {
+  //   try {
+  //     const message = {
+  //       type: 'tournament_result',
+  //       data: {
+  //         tournament_id: tournamentId, // Keep as string
+  //         match_id: matchId, // Keep as string
+  //         winner_id: winnerId, // Keep as string (will be converted to int in backend if it's a number)
+  //         played_at: new Date().toISOString()
+  //       }
+  //     };
 
-      console.log(`Tournament result saved for tournament ${tournamentId}`);
-    } catch (error) {
-      console.error(`Error saving tournament result for tournament ${tournamentId}:`, error);
-    }
-  }
+  //     console.log(`Tournament result saved for tournament ${tournamentId}`);
+  //   } catch (error) {
+  //     console.error(`Error saving tournament result for tournament ${tournamentId}:`, error);
+  //   }
+  // }
 
   private async seedAndStart(t: Tournament) {
     t.state = 'running';
@@ -397,7 +402,6 @@ export class TournamentManager {
     }
   }
 
-
   // NEW: Made public for GameManager access
   public collectAllConnections(t: Tournament): string[] {
     return Array.from(new Set(t.players.map(p => p.connectionId)));
@@ -483,19 +487,19 @@ export class TournamentManager {
   }
 
   // NEW: Get the round of a specific match in a tournament
-  getMatchRound(tournamentId: string, matchId: string): number | null {
-    const tournament = this.tournaments.get(tournamentId);
-    if (!tournament) {
-      console.error(`Tournament ${tournamentId} not found`);
-      return null;
-    }
+  //   getMatchRound(tournamentId: string, matchId: string): number | null {
+  //     const tournament = this.tournaments.get(tournamentId);
+  //     if (!tournament) {
+  //       console.error(`Tournament ${tournamentId} not found`);
+  //       return null;
+  //     }
 
-    const match = tournament.matches[matchId];
-    if (!match) {
-      console.error(`Match ${matchId} not found in tournament ${tournamentId}`);
-      return null;
-    }
+  //     const match = tournament.matches[matchId];
+  //     if (!match) {
+  //       console.error(`Match ${matchId} not found in tournament ${tournamentId}`);
+  //       return null;
+  //     }
 
-    return match.round;
-  }
+  //     return match.round;
+  //   }
 }

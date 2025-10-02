@@ -214,7 +214,7 @@ export default class PongGameClient {
     modeScreen.id = "modeSelectionScreen";
     modeScreen.className = "text-center mb-8";
     const lang = window.languages?.[window.currentLanguage!] || {};
-    
+
     modeScreen.innerHTML = `
       <div class="game-card rounded-2xl p-8 max-w-md mx-auto">
         <h3 class="text-3xl font-bold mb-6 text-center text-purple-300">${lang.gameModeSelection || "🎮 Oyun Modu Seçin"}</h3>
@@ -356,7 +356,7 @@ export default class PongGameClient {
   // NEW: Join game with invite code
   public joinGameWithCode(inviteCode: string) {
     console.log('Joining game with invite code:', inviteCode);
-    
+
     if (this.gameMode === 'menu') {
       this.gameMode = "online";
       this.isMultiplayer = true;
@@ -422,7 +422,7 @@ export default class PongGameClient {
     const buttonsContainer = document.createElement('div');
     buttonsContainer.id = 'onlineButtonsContainer';
     buttonsContainer.className = 'flex justify-center space-x-4 mb-6';
-    
+
     // Create multiplayer button
     const multiplayerBtn = document.createElement('button');
     multiplayerBtn.id = 'multiplayerBtn';
@@ -430,9 +430,9 @@ export default class PongGameClient {
     multiplayerBtn.textContent = lang.findOpponent || '🔍 Rakip Ara';
     multiplayerBtn.className = 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-6 py-2 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 shadow-lg';
     multiplayerBtn.addEventListener('click', () => this.findMultiplayerGame());
-    
+
     buttonsContainer.appendChild(multiplayerBtn);
-    
+
     const onlineScoreSection = document.getElementById('onlineScoreSection');
     if (onlineScoreSection && onlineScoreSection.parentElement) {
       onlineScoreSection.parentElement.insertBefore(buttonsContainer, onlineScoreSection);
@@ -499,7 +499,7 @@ export default class PongGameClient {
     wrapper.id = 'tournamentScreen';
     wrapper.className = 'text-center mb-8';
     const lang = window.languages?.[window.currentLanguage!] || {};
-    
+
     wrapper.innerHTML = `
       <div class="game-card rounded-2xl p-6 max-w-5xl mx-auto">
         <div class="flex items-center justify-between mb-4">
@@ -572,7 +572,7 @@ export default class PongGameClient {
     copyBtn?.addEventListener('click', async () => {
       const id = this.tournamentId || (this.tournamentBracket?.id);
       if (!id) { return; }
-      try { await navigator.clipboard.writeText(id); } catch {}
+      try { await navigator.clipboard.writeText(id); } catch { }
     });
     const leaveBtn = document.getElementById('leaveTournamentBtn');
     leaveBtn?.addEventListener('click', () => {
@@ -601,13 +601,13 @@ export default class PongGameClient {
       console.log("WebSocket connection skipped - client is destroyed");
       return;
     }
-    
+
     // Only connect in online and tournament modes
     if (this.gameMode !== "online" && (this.gameMode as any) !== "tournament") {
       console.log("WebSocket connection skipped - not in online/tournament mode");
       return;
     }
-    
+
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.updateTournamentControlsConnected();
       return;
@@ -645,7 +645,7 @@ export default class PongGameClient {
         this.ws.onmessage = (event) => {
           // NEW: Ignore messages if destroyed
           if (this.isDestroyed) return;
-          
+
           try {
             const data = JSON.parse(event.data);
             console.log("WebSocket message received:", data);
@@ -658,32 +658,32 @@ export default class PongGameClient {
           console.log("WebSocket disconnected:", event.code, event.reason);
           this.wsConnecting = false;
           this.ws = null;
-          
+
           // NEW: Don't attempt reconnection if destroyed
           if (this.isDestroyed) {
             console.log("Client destroyed - not attempting reconnection");
             return;
           }
-          
+
           if (event.code === 1008) {
             localStorage.removeItem("authToken");
             setTimeout(() => (window.location.href = "/login"), 2000);
             return;
           }
-          
+
           // this.updateDebugInfo({ wsStatus: "Disconnected" }); // KALDIRILDI
           this.updateTournamentControlsConnected();
-          
+
           // CRITICAL: Only attempt reconnection if STILL in online/tournament mode AND not destroyed
-          if (event.code !== 1000 && 
-              (this.gameMode === "online" || (this.gameMode as any) === "tournament") &&
-              !this.isDestroyed) {
-            
+          if (event.code !== 1000 &&
+            (this.gameMode === "online" || (this.gameMode as any) === "tournament") &&
+            !this.isDestroyed) {
+
             console.log("Scheduling reconnection attempt...");
             setTimeout(() => {
               // TRIPLE-CHECK: Verify mode hasn't changed, not destroyed, and still relevant
-              if (!this.isDestroyed && 
-                  (this.gameMode === "online" || (this.gameMode as any) === "tournament")) {
+              if (!this.isDestroyed &&
+                (this.gameMode === "online" || (this.gameMode as any) === "tournament")) {
                 console.log("Attempting to reconnect - still in online/tournament mode");
                 this.connectWebSocket();
               } else {
@@ -768,12 +768,12 @@ export default class PongGameClient {
         this.gameEnded = false;
         this.myPlayerIdAtMatch = data.playerId;
         this.waitingForOpponent = true;
-        
+
         console.log(`Game created with code: ${data.inviteCode}`);
-        
+
         // NEW: Clear all effects when creating a new game with code
         this.clearAllEffects();
-        
+
         // NEW: Start multiplayer effect loop immediately for first player too
         if (this.multiplayerEffectLoop) {
           clearInterval(this.multiplayerEffectLoop);
@@ -784,10 +784,10 @@ export default class PongGameClient {
             this.updateMagicParticles();
           }
         }, 1000 / 30);
-        
+
         // Hide game invite section
         this.hideGameInviteSection();
-        
+
         // Show waiting message
         this.render();
         break;
@@ -796,7 +796,7 @@ export default class PongGameClient {
       case "opponent_joined":
         console.log(`Opponent joined: ${data.opponent}`);
         this.waitingForOpponent = false;
-        
+
         // NEW: Ensure effect loop is running for first player when opponent joins
         if (!this.multiplayerEffectLoop) {
           this.multiplayerEffectLoop = setInterval(() => {
@@ -806,7 +806,7 @@ export default class PongGameClient {
             }
           }, 1000 / 30);
         }
-        
+
         break;
 
       case "game_joined":
@@ -815,7 +815,7 @@ export default class PongGameClient {
         this.isMultiplayer = true;
         this.gameEnded = false;
         this.myPlayerIdAtMatch = data.playerId;
-        
+
         // NEW: Check if this is joining with invite code
         if (data.opponent) {
           // This means game already had a player - we're the second player
@@ -839,23 +839,23 @@ export default class PongGameClient {
             this.updateMagicParticles();
           }
         }, 1000 / 30); // 30 FPS efekt güncelleme
-        
+
         console.log(`Effect loop started for player ${this.playerId}`);
         this.render();
         break;
-      
+
       case "game_finished": {
         // NEW: handle once and compare against snapshot id
         if (this.gameEnded) break;
-        
+
         this.gameEnded = true;
-        
+
         // NEW: Set winner in gameState and render to show on canvas
         if (this.gameState) {
           this.gameState.winner = data.winner;
         }
         this.render();
-        
+
         // Cleanup multiplayer state so matchmaking can start again immediately
         this.isMultiplayer = false;
         this.gameId = null;
@@ -996,14 +996,14 @@ export default class PongGameClient {
     if (serverGameState.players.length >= 2) {
       const player1 = serverGameState.players[0];
       const player2 = serverGameState.players[1];
-      
+
       if (this.isNetplay()) {
         // Update online score display
         const onlinePlayer1ScoreElem = document.getElementById("onlinePlayer1Score");
         const onlinePlayer2ScoreElem = document.getElementById("onlinePlayer2Score");
         const onlinePlayer1NameElem = document.getElementById("onlinePlayer1Name");
         const onlinePlayer2NameElem = document.getElementById("onlinePlayer2Name");
-        
+
         if (onlinePlayer1ScoreElem && player1.score !== undefined) {
           onlinePlayer1ScoreElem.textContent = String(player1.score);
         }
@@ -1020,7 +1020,7 @@ export default class PongGameClient {
         // Update local score display (fallback)
         const player1ScoreElem = document.getElementById("player1Score");
         const player2ScoreElem = document.getElementById("player2Score");
-        
+
         if (player1ScoreElem && player1.score !== undefined) {
           player1ScoreElem.textContent = String(player1.score);
         }
@@ -1091,7 +1091,7 @@ export default class PongGameClient {
       console.log("WebSocket message blocked - client is destroyed");
       return;
     }
-    
+
     // STRICT: Only send messages in online/tournament modes
     if (this.gameMode !== "online" && (this.gameMode as any) !== "tournament") {
       console.log(`WebSocket message blocked - not in online/tournament mode (current: ${this.gameMode})`);
@@ -1104,8 +1104,8 @@ export default class PongGameClient {
       console.log("WebSocket message sent:", type);
     } else {
       // Only queue and connect if STILL in appropriate mode AND not destroyed
-      if (!this.isDestroyed && 
-          (this.gameMode === "online" || (this.gameMode as any) === "tournament")) {
+      if (!this.isDestroyed &&
+        (this.gameMode === "online" || (this.gameMode as any) === "tournament")) {
         this.pendingMessages.push({ type, data });
         this.connectWebSocket();
       } else {
@@ -1344,7 +1344,7 @@ export default class PongGameClient {
   private handleMobileInput(key: string, pressed: boolean) {
     // Always update inputState for local game handling
     this.inputState[key] = pressed;
-    
+
     // Send to server if in netplay mode
     if (this.isNetplay() && this.gameId) {
       this.sendWebSocketMessage('player_input', { input: { key: key, pressed: pressed } });
@@ -1639,7 +1639,7 @@ export default class PongGameClient {
     if (this.gameState == null) {
       return;
     }
-    
+
     // Update local mode scores only
     if (this.gameMode === "local") {
       const player1ScoreElem = document.getElementById("player1Score");
@@ -1660,10 +1660,10 @@ export default class PongGameClient {
     this.magicParticles = [];
     this.lightningBolts = [];
     this.sparkles = [];
-    
+
     // Regenerate magic particles for clean slate
     this.generateMagicParticles();
-    
+
     console.log("All visual effects cleared");
   }
 
@@ -1704,7 +1704,7 @@ export default class PongGameClient {
       const myId = this.myPlayerIdAtMatch || this.playerId;
       const youWon = this.gameState.winner === myId;
       const message = youWon ? "KAZANDIN!" : "KAYBETTIN!";
-      
+
       this.ctx.fillStyle = "#FFFFFF";
       this.ctx.font = "72px Arial";
       this.ctx.textAlign = "center";
@@ -1921,7 +1921,7 @@ export default class PongGameClient {
   private showGameControls() {
     const controls = document.querySelector('.flex.justify-center.space-x-6.mb-8') as HTMLElement;
     if (!controls) return;
-    
+
     // Don't automatically show controls here - let mode-specific methods handle it
     // This prevents controls from appearing inappropriately
   }
@@ -1952,7 +1952,7 @@ export default class PongGameClient {
   //   playWithFriendBtn.className = 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
   //   playWithFriendBtn.setAttribute('data-lang', 'playWithFriend');
   //   playWithFriendBtn.textContent = lang.playWithFriend || '👥 Arkadaşınla Oyna';
-    
+
   //   playWithFriendBtn.addEventListener('click', async () => {
   //     const modal = document.getElementById('friendSelectModal');
   //     if (modal) {
@@ -2007,7 +2007,7 @@ export default class PongGameClient {
     if (existing) existing.remove();
 
     const lang = window.languages?.[window.currentLanguage!] || {};
-    
+
     const backBtn = document.createElement('button');
     backBtn.id = 'backToMenuBtn';
     backBtn.textContent = `← ${lang.backToMenu || "Ana Menü"}`;
@@ -2021,7 +2021,7 @@ export default class PongGameClient {
       const onlineScoreSection = document.getElementById('onlineScoreSection');
       if (!controls || !onlineScoreSection) return;
       (controls as HTMLElement).style.display = 'flex';
-      
+
       if (onlineScoreSection.parentElement) {
         onlineScoreSection.parentElement.insertBefore(controls, onlineScoreSection);
         if (localScoreSection) {
@@ -2070,42 +2070,42 @@ export default class PongGameClient {
     // Clean up WebSocket with proper disconnect message and forced close
     if (this.ws) {
       console.log("Destroying WebSocket connection");
-      
-      try { 
-        if (this.ws.readyState === WebSocket.OPEN) { 
+
+      try {
+        if (this.ws.readyState === WebSocket.OPEN) {
           // Try to send disconnect message but don't wait
           this.ws.send(JSON.stringify({ type: 'disconnect_player' }));
           console.log("Sent disconnect_player message");
-        } 
+        }
       } catch (e) {
         console.log("Failed to send disconnect message:", e);
       }
-      
+
       // Remove event handlers to prevent them from firing
       this.ws.onclose = null;
       this.ws.onerror = null;
       this.ws.onmessage = null;
-      
+
       // Force close
-      try { 
+      try {
         this.ws.close(1000, 'Client destroyed');
         console.log("WebSocket closed with code 1000");
       } catch (e) {
         console.log("Failed to close WebSocket:", e);
       }
-      
+
       this.ws = null;
       this.wsConnecting = false;
     }
 
     // Clear all intervals
-    if (this.inputLoop) { 
-      clearInterval(this.inputLoop); 
+    if (this.inputLoop) {
+      clearInterval(this.inputLoop);
       this.inputLoop = null;
       console.log("Input loop cleared");
     }
-    if (this.multiplayerEffectLoop) { 
-      clearInterval(this.multiplayerEffectLoop); 
+    if (this.multiplayerEffectLoop) {
+      clearInterval(this.multiplayerEffectLoop);
       this.multiplayerEffectLoop = null;
       console.log("Multiplayer effect loop cleared");
     }
@@ -2154,9 +2154,9 @@ export default class PongGameClient {
   private backToMenu() {
     // NEW: Use destroy if we're completely done, otherwise just cleanup
     if (this.isDestroyed) return;
-    
+
     console.log("backToMenu called - starting cleanup");
-    
+
     // FIRST: Set mode to menu to prevent any reconnection attempts
     this.gameMode = 'menu' as any;
     console.log("Game mode set to menu");
@@ -2167,42 +2167,42 @@ export default class PongGameClient {
     // Clean up WebSocket with proper disconnect message and forced close
     if (this.ws) {
       console.log("Cleaning up WebSocket connection");
-      
-      try { 
-        if (this.ws.readyState === WebSocket.OPEN) { 
-          this.sendWebSocketMessage('disconnect_player'); 
+
+      try {
+        if (this.ws.readyState === WebSocket.OPEN) {
+          this.sendWebSocketMessage('disconnect_player');
           console.log("Sent disconnect_player message");
-        } 
+        }
       } catch (e) {
         console.log("Failed to send disconnect message:", e);
-           }
-      
+      }
+
       // Remove event handlers to prevent them from firing
       this.ws.onclose = null;
       this.ws.onerror = null;
       this.ws.onmessage = null;
-      
+
       // Force close with normal code
-      try { 
+      try {
         this.ws.close(1000, 'User returned to menu');
         console.log("WebSocket closed with code 1000");
       } catch (e) {
         console.log("Failed to close WebSocket:", e);
       }
-      
+
       this.ws = null;
       this.wsConnecting = false;
     }
 
     // Clear all intervals
-    if (this.inputLoop) { 
-      clearInterval(this.inputLoop); 
+    if (this.inputLoop) {
+      clearInterval(this.inputLoop);
       this.inputLoop = null;
       console.log("Input loop cleared");
     }
-    if (this.multiplayerEffectLoop) { 
-      clearInterval(this.multiplayerEffectLoop); 
-      this.multiplayerEffectLoop = null; 
+    if (this.multiplayerEffectLoop) {
+      clearInterval(this.multiplayerEffectLoop);
+      this.multiplayerEffectLoop = null;
       console.log("Multiplayer effect loop cleared");
     }
 
@@ -2230,17 +2230,17 @@ export default class PongGameClient {
     this.hideMobileControls(); // NEW: Hide mobile controls when returning to menu
 
     // Reset scores for both displays
-    const p1 = document.getElementById('player1Score'); 
+    const p1 = document.getElementById('player1Score');
     if (p1) p1.textContent = '0';
-    const p2 = document.getElementById('player2Score'); 
+    const p2 = document.getElementById('player2Score');
     if (p2) p2.textContent = '0';
-    const op1 = document.getElementById('onlinePlayer1Score'); 
+    const op1 = document.getElementById('onlinePlayer1Score');
     if (op1) op1.textContent = '0';
-    const op2 = document.getElementById('onlinePlayer2Score'); 
+    const op2 = document.getElementById('onlinePlayer2Score');
     if (op2) op2.textContent = '0';
-    const on1 = document.getElementById('onlinePlayer1Name'); 
+    const on1 = document.getElementById('onlinePlayer1Name');
     if (on1) on1.textContent = 'Oyuncu 1';
-    const on2 = document.getElementById('onlinePlayer2Name'); 
+    const on2 = document.getElementById('onlinePlayer2Name');
     if (on2) on2.textContent = 'Oyuncu 2';
 
     // KALDIRILDI: debug info güncellemesi
@@ -2264,7 +2264,7 @@ export default class PongGameClient {
     const my = this.connectionId;
     players.forEach(p => {
       const li = document.createElement('li');
-      const name = p.username || (p.connectionId?.slice(0,6));
+      const name = p.username || (p.connectionId?.slice(0, 6));
       li.textContent = name + (my && p.connectionId === my ? ' (Sen)' : '');
       list.appendChild(li);
     });
@@ -2296,21 +2296,21 @@ export default class PongGameClient {
         <div class="space-y-3">
           <div class="text-center font-semibold text-indigo-300">${roundTitle}</div>
           ${list.map((m: any) => {
-            const a = m.players?.[0]; const b = m.players?.[1]; const w = m.winner;
-            const nA = a ? (a.username || a.connectionId.slice(0,6)) : 'Bekleniyor';
-            const nB = b ? (b.username || b.connectionId.slice(0,6)) : 'Bekleniyor';
-            const winA = w && a && w.connectionId === a.connectionId;
-            const winB = w && b && w.connectionId === b.connectionId;
-            return `
-              <div class="match-card bg-gray-800/60 border border-gray-700 rounded p-3 text-sm ${ ((a && a.connectionId === this.connectionId) || (b && b.connectionId === this.connectionId)) ? 'my-path' : '' }">
+        const a = m.players?.[0]; const b = m.players?.[1]; const w = m.winner;
+        const nA = a ? (a.username || a.connectionId.slice(0, 6)) : 'Bekleniyor';
+        const nB = b ? (b.username || b.connectionId.slice(0, 6)) : 'Bekleniyor';
+        const winA = w && a && w.connectionId === a.connectionId;
+        const winB = w && b && w.connectionId === b.connectionId;
+        return `
+              <div class="match-card bg-gray-800/60 border border-gray-700 rounded p-3 text-sm ${((a && a.connectionId === this.connectionId) || (b && b.connectionId === this.connectionId)) ? 'my-path' : ''}">
                 <div class="flex justify-between">
                   <span class="${winA ? 'text-green-400 font-bold' : ''}">${nA}</span>
                   <span class="opacity-60">vs</span>
                   <span class="${winB ? 'text-green-400 font-bold' : ''}">${nB}</span>
                 </div>
-                ${w ? `<div class=\"mt-1 text-xs text-green-400\">Kazanan: ${(w.username || w.connectionId.slice(0,6))}</div>` : ''}
+                ${w ? `<div class=\"mt-1 text-xs text-green-400\">Kazanan: ${(w.username || w.connectionId.slice(0, 6))}</div>` : ''}
               </div>`;
-          }).join('')}
+      }).join('')}
         </div>`;
       columns.push(col);
     }

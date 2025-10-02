@@ -39,7 +39,7 @@ export class PongGame {
   private lastBroadcast: number = 0; // Broadcast throttling için
   private countdown: number = 0; // NEW: Track countdown
   private inviteCode?: string; // NEW: Invite code for private games
-  
+
   private readonly CANVAS_WIDTH = 800;
   private readonly CANVAS_HEIGHT = 400;
   private readonly PADDLE_WIDTH = 10;
@@ -84,7 +84,7 @@ export class PongGame {
 
   addPlayer(username?: string): string | null {
     if (this.players.length >= 2) return null;
-    
+
     const playerId = `player${this.players.length + 1}`;
     const player: Player = {
       id: playerId,
@@ -98,7 +98,7 @@ export class PongGame {
       },
       score: 0
     };
-    
+
     this.players.push(player);
     this.broadcastState();
     return playerId;
@@ -108,14 +108,14 @@ export class PongGame {
     if (this.gameRunning || this.gameLoop || this.players.length < 2) {
       return;
     }
-    
+
     this.countdown = 3;
     this.broadcastState();
-    
+
     const countdownInterval = setInterval(() => {
       this.countdown--;
       this.broadcastState();
-      
+
       if (this.countdown <= 0) {
         clearInterval(countdownInterval);
         this.gameRunning = true;
@@ -151,7 +151,7 @@ export class PongGame {
     for (const player of this.players) {
       this.updatePlayerPaddle(player.id);
     }
-    
+
     // Update ball position
     this.ball.x += this.ball.velocityX;
     this.ball.y += this.ball.velocityY;
@@ -195,46 +195,46 @@ export class PongGame {
 
   private checkPaddleCollisions(): boolean {
     let collisionOccurred = false;
-    
+
     for (const player of this.players) {
       const paddle = player.paddle;
-      
+
       if (this.ball.x - this.BALL_RADIUS <= paddle.x + paddle.width &&
-          this.ball.x + this.BALL_RADIUS >= paddle.x &&
-          this.ball.y - this.BALL_RADIUS <= paddle.y + paddle.height &&
-          this.ball.y + this.BALL_RADIUS >= paddle.y) {
-        
+        this.ball.x + this.BALL_RADIUS >= paddle.x &&
+        this.ball.y - this.BALL_RADIUS <= paddle.y + paddle.height &&
+        this.ball.y + this.BALL_RADIUS >= paddle.y) {
+
         const ballCenterX = this.ball.x;
         const paddleCenterX = paddle.x + paddle.width / 2;
-        
+
         if ((ballCenterX < paddleCenterX && this.ball.velocityX > 0) ||
-            (ballCenterX > paddleCenterX && this.ball.velocityX < 0)) {
-          
+          (ballCenterX > paddleCenterX && this.ball.velocityX < 0)) {
+
           this.ball.velocityX = -this.ball.velocityX;
-          
+
           if (ballCenterX < paddleCenterX) {
             this.ball.x = paddle.x - this.BALL_RADIUS - 1;
           } else {
             this.ball.x = paddle.x + paddle.width + this.BALL_RADIUS + 1;
           }
-          
+
           const hitPos = (this.ball.y - (paddle.y + paddle.height / 2)) / (paddle.height / 2);
           this.ball.velocityY = hitPos * 5;
           this.ball.velocityY = Math.max(-8, Math.min(8, this.ball.velocityY));
-          
+
           collisionOccurred = true;
           break;
         }
       }
     }
-    
+
     return collisionOccurred;
   }
 
   private endGame() {
     this.pause();
     const winner = this.players[0].score >= 5 ? this.players[0] : this.players[1];
-    
+
     if (this.stateCallback) {
       this.stateCallback({
         ...this.getGameState(),
@@ -251,37 +251,37 @@ export class PongGame {
     if (!this.activeInputs.has(playerId)) {
       this.activeInputs.set(playerId, new Set());
     }
-    
+
     const playerInputs = this.activeInputs.get(playerId)!;
     const key = input.key.toLowerCase();
-    
+
     if (input.pressed) {
       playerInputs.add(key);
     } else {
       playerInputs.delete(key);
     }
-    
+
     // Paddle'ı hemen hareket ettir
     this.updatePlayerPaddle(playerId);
   }
-  
+
   private updatePlayerPaddle(playerId: string) {
     const player = this.players.find(p => p.id === playerId);
     if (!player) return;
-    
+
     const playerInputs = this.activeInputs.get(playerId);
     if (!playerInputs) return;
-    
+
     const paddle = player.paddle;
     const speed = paddle.speed;
-    
+
     // Yukarı hareket
     if (playerInputs.has('arrowup') || playerInputs.has('w')) {
       if (paddle.y > 0) {
         paddle.y = Math.max(0, paddle.y - speed);
       }
     }
-    
+
     // Aşağı hareket
     if (playerInputs.has('arrowdown') || playerInputs.has('s')) {
       if (paddle.y < this.CANVAS_HEIGHT - paddle.height) {

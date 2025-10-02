@@ -14,9 +14,9 @@ declare global {
 
 export async function GamePage() {
   const Token = new tokenClass();
-  
+
   Navbar();
-  
+
   const token = Token.getToken();
   if (!token) {
     const result = await Token.refreshToken();
@@ -74,7 +74,7 @@ export async function GamePage() {
     inviteCodeDesc: "Arkadaşınla oynamak için davet kodunu girin",
     playWithFriend: "👥 Arkadaşınla Oyna",
     playWithFriendDesc: "Online arkadaşlarınla özel oyun",
-    tournamentMode: "🏆 Turnuva Modu", 
+    tournamentMode: "🏆 Turnuva Modu",
     tournamentModeDesc: "4 veya 8 kişilik tek eleme turnuva",
     backToMenu: "Ana Menü",
     findOpponent: "Rakip Ara",
@@ -184,7 +184,7 @@ export async function GamePage() {
     copyId: "Копировать ID",
     leaveTournament: "Покинуть",
     create4Tournament: "Создать турнир на 4 игрока",
-    create8Tournament: "Создать турнир на 8 игроков", 
+    create8Tournament: "Создать турнир на 8 игроков",
     find4Tournament: "🔍 Найти турнир на 4 игрока",
     find8Tournament: "🔍 Найти турнир на 8 игроков",
     tournamentIdPlaceholder: "Введите ID турнира",
@@ -340,9 +340,9 @@ export async function GamePage() {
         console.warn('Lütfen bir oyun kodu girin!');
         return;
       }
-      
+
       console.log(`Attempting to join game with code: ${inviteCode}`);
-      
+
       // Clear the canvas and show loading message
       const gameCanvas = document.getElementById('gameCanvas') as HTMLCanvasElement;
       if (gameCanvas) {
@@ -357,11 +357,11 @@ export async function GamePage() {
           ctx.fillText(`Kod: ${inviteCode}`, gameCanvas.width / 2, gameCanvas.height / 2 + 40);
         }
       }
-      
+
       // Join game with the provided code
       if (window.__gameClient) {
         window.__gameClient.joinGameWithCode(inviteCode);
-        
+
         // Clear input field
         gameInviteCodeInput.value = '';
       } else {
@@ -369,7 +369,7 @@ export async function GamePage() {
         // REMOVED: alert - just log error
       }
     });
-    
+
     // NEW: Allow Enter key to submit code
     gameInviteCodeInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
@@ -402,21 +402,21 @@ export async function GamePage() {
   async function loadFriendsForGame() {
     const friendList = document.getElementById('friendList');
     const lang = window.languages?.[window.currentLanguage!] || {};
-    
+
     if (!friendList) return;
-    
+
     try {
       console.log('Game: getFriends called');
       const result = await chatAPI.getFriends();
       console.log('Game: getFriends result:', result);
-      
+
       if (!result.success) {
         throw new Error(result.error || 'Failed to load friends');
       }
-      
+
       const friends = result.data || [];
       const onlineFriends = friends.filter((friend: any) => friend.status === 'online');
-      
+
       if (onlineFriends.length === 0) {
         friendList.innerHTML = `
           <div class="text-center py-8">
@@ -425,7 +425,7 @@ export async function GamePage() {
             <p class="text-sm text-gray-400 mt-2">${lang.noOnlineFriendsDesc || 'Şu anda online olan arkadaşınız bulunmuyor'}</p>
           </div>
         `;
-        
+
         const inviteBtn = document.getElementById('sendInviteBtn') as HTMLButtonElement;
         if (inviteBtn) inviteBtn.disabled = true;
       } else {
@@ -435,10 +435,10 @@ export async function GamePage() {
             <label for="friend-${friend.id}" class="flex items-center space-x-4 cursor-pointer flex-1">
               <div class="relative">
                 <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
-                  ${friend.avatar_url ? 
-                    `<img src="${friend.avatar_url}" class="w-12 h-12 rounded-full object-cover">` : 
-                    friend.username.charAt(0).toUpperCase()
-                  }
+                  ${friend.avatar_url ?
+            `<img src="${friend.avatar_url}" class="w-12 h-12 rounded-full object-cover">` :
+            friend.username.charAt(0).toUpperCase()
+          }
                 </div>
                 <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-gray-800"></div>
               </div>
@@ -449,7 +449,7 @@ export async function GamePage() {
             </label>
           </div>
         `).join('');
-        
+
         const inviteBtn = document.getElementById('sendInviteBtn') as HTMLButtonElement;
         if (inviteBtn) inviteBtn.disabled = false;
       }
@@ -469,7 +469,7 @@ export async function GamePage() {
 
   function updateLanguageDisplay() {
     if (!window.languages || !window.currentLanguage) return;
-    
+
     const lang = window.languages[window.currentLanguage];
     document.title = lang.title || "Transcendence - Game";
 
