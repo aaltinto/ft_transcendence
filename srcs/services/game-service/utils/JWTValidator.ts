@@ -35,7 +35,7 @@ export class JWTValidator {
           '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
         ).join(''));
       }
-    } catch {}
+    } catch { }
     // Node fallback using global Buffer if available
     const B: any = (globalThis as any).Buffer;
     if (B) {
