@@ -2,6 +2,7 @@ import { navigateTo } from "../router"; //* Bu importların mantıgı eger süsl
 import fetchWithAuth from "../utils/fetch"; //* fakat burada oldugu gıb suslu olmadan kullanılıyorsa bu fonksıyon export default ile tanımlanmıstır ve boyle tanımlanan fonksıyonlar dosyanın ana fonksıyonu olur. Sen bu fonksıyonu dosyada "function" dıye tanımlarsan bu fonksıyonu baska bır dosyada kullanmak ıstedıgınde fonksıyonun ısmının aynını yazmak zorunda degılsın o dosyada bu fonksıyonun adını "func" yada "ensar" da yapıp kullanabılırsın ve bu export default fonksıyonlar her dosya ıcın sadece bır kere olusturulabılır.
 import { qs, qsa } from "../utils/qs";
 import { searchbar } from "./Searchbar";
+import { i18n } from "../utils/i18n";
 
 export function getNavbar() {
   return `<nav class="fixed top-0 left-0 right-0 z-50 bg-slate-900 border-b border-white/10 px-2 sm:px-4 md:px-8 py-3 sm:py-4">
@@ -20,7 +21,7 @@ export function getNavbar() {
   <!-- User Search Component -->
   <div class="user-search-container relative flex-1 max-w-[120px] sm:max-w-xs md:max-w-md">
   <div class="relative">
-  <input type="text" id="userSearchInput" placeholder="🔍" data-lang-placeholder="searchUsers"
+  <input type="text" id="userSearchInput" placeholder="🔍" data-i18n-placeholder="searchUsers"
   class="user-search-input w-full bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 pr-8 sm:pr-10 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200 text-xs sm:text-sm md:text-base"
   autocomplete="off">
   <div class="absolute inset-y-0 right-0 flex items-center pr-2 sm:pr-3 pointer-events-none">
@@ -49,51 +50,9 @@ export function getNavbar() {
 }
 
 export function Navbar() {
-  // Navbar için dil desteği ekle
-  if (!window.languages) {
-    window.languages = {
-      tr: {},
-      en: {},
-      ru: {},
-    };
-  }
-
-  // Navbar çevirileri - sadece eksik olanları ekle
-  if (!window.languages.tr.searchUsers) {
-    Object.assign(window.languages.tr, {
-      searchUsers: "Kullanıcı ara...",
-      quickActions: "Hızlı İşlemler",
-      profile: "Profil",
-      settings: "Ayarlar",
-      languageOptions: "Dil Seçenekleri",
-      logout: "Çıkış Yap",
-    });
-  }
-
-  if (!window.languages.en.searchUsers) {
-    Object.assign(window.languages.en, {
-      searchUsers: "Search users...",
-      quickActions: "Quick Actions",
-      profile: "Profile",
-      settings: "Settings",
-      languageOptions: "Language Options",
-      logout: "Logout",
-    });
-  }
-
-  if (!window.languages.ru.searchUsers) {
-    Object.assign(window.languages.ru, {
-      searchUsers: "Поиск пользователей...",
-      quickActions: "Быстрые действия",
-      profile: "Профиль",
-      settings: "Настройки",
-      languageOptions: "Языковые параметры",
-      logout: "Выйти",
-    });
-  }
-
-  if (!window.currentLanguage) {
-    window.currentLanguage = localStorage.getItem("language") || "tr";
+  // Initialize i18n if not already done
+  if (!window.i18n) {
+    window.i18n = i18n;
   }
 
   const homeLogoBtn = qs("#homeLogoBtn");
@@ -105,43 +64,47 @@ export function Navbar() {
 
   searchbar();
 
-  const quickActions = `
-  <div class="absolute top-10 sm:top-11 md:top-12 right-0 w-56 sm:w-60 md:w-64 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg z-50">
-    <div class="p-2 sm:p-3 md:p-4">
-      <h3 class="text-sm sm:text-base md:text-lg font-bold text-white mb-2 sm:mb-3 md:mb-4 text-center"
-          data-lang="quickActions">Hızlı İşlemler</h3>
-      <div class="space-y-2 sm:space-y-3">
-        <button id="btn-profile-header"
-            class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl transition-all duration-200 transform hover:scale-105 text-xs sm:text-sm md:text-base">👤
-            <span data-lang="profile">Profil</span></button>
-        <button id="btn-settings-header"
-            class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl transition-all duration-200 flex items-center justify-between text-xs sm:text-sm md:text-base">
-            <span>⚙️ <span data-lang="settings">Ayarlar</span></span>
-            <span id="settingsArrowHeader">▼</span>
-        </button>
-        <div id="settingsMenuHeader">
-          
+  function createQuickActionsHTML() {
+    return `
+    <div class="absolute top-10 sm:top-11 md:top-12 right-0 w-56 sm:w-60 md:w-64 bg-black/90 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg z-50">
+      <div class="p-2 sm:p-3 md:p-4">
+        <h3 class="text-sm sm:text-base md:text-lg font-bold text-white mb-2 sm:mb-3 md:mb-4 text-center"
+            data-i18n="quickActions">${i18n.t('quickActions')}</h3>
+        <div class="space-y-2 sm:space-y-3">
+          <button id="btn-profile-header"
+              class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl transition-all duration-200 transform hover:scale-105 text-xs sm:text-sm md:text-base">👤
+              <span data-i18n="profile">${i18n.t('profile')}</span></button>
+          <button id="btn-settings-header"
+              class="sidebar-btn w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl transition-all duration-200 flex items-center justify-between text-xs sm:text-sm md:text-base">
+              <span>⚙️ <span data-i18n="settings">${i18n.t('settings')}</span></span>
+              <span id="settingsArrowHeader">▼</span>
+          </button>
+          <div id="settingsMenuHeader">
+            
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  `;
+    `;
+  }
 
-  const settings = `
-  <div class=" bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10 ml-2 sm:ml-3 md:ml-4 space-y-1 sm:space-y-2">
-    <button id="btn-language-header"
-        class="w-full text-left px-2 sm:px-3 py-1.5 sm:py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between text-xs sm:text-sm">
-        <span>🌐 <span data-lang="languageOptions">Dil Seçenekleri</span></span>
-        <span id="languageArrowHeader">▼</span>
-    </button>
-    <div id="languageOptionsHeader">
-    
+  function createSettingsHTML() {
+    return `
+    <div class=" bg-white/5 rounded-xl p-2 sm:p-3 border border-white/10 ml-2 sm:ml-3 md:ml-4 space-y-1 sm:space-y-2">
+      <button id="btn-language-header"
+          class="w-full text-left px-2 sm:px-3 py-1.5 sm:py-2 text-white hover:bg-white/20 rounded-lg flex items-center justify-between text-xs sm:text-sm">
+          <span>🌐 <span data-i18n="languageOptions">${i18n.t('languageOptions')}</span></span>
+          <span id="languageArrowHeader">▼</span>
+      </button>
+      <div id="languageOptionsHeader">
+      
+      </div>
+      <button id="logout-btn-header"
+          class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl text-xs sm:text-sm md:text-base">🚪
+          <span data-i18n="logout">${i18n.t('logout')}</span></button>
     </div>
-    <button id="logout-btn-header"
-        class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 sm:py-2.5 md:py-3 px-2 sm:px-3 md:px-4 rounded-xl text-xs sm:text-sm md:text-base">🚪
-        <span data-lang="logout">Çıkış Yap</span></button>
-  </div>
-  `;
+    `;
+  }
 
   const languageSettings = `
   <div class="bg-white/10 rounded-lg p-1 sm:p-2 ml-3 sm:ml-4 md:ml-6 space-y-0.5 sm:space-y-1 ">
@@ -188,15 +151,8 @@ export function Navbar() {
     if (menu && arrow) {
       settingsMenuExpandedHeader = !settingsMenuExpandedHeader;
       if (settingsMenuExpandedHeader) {
-        menu.innerHTML = settings;
+        menu.innerHTML = createSettingsHTML();
         arrow.style.transform = "rotate(180deg)";
-
-        // Settings menüsü oluşturulduktan sonra çevirileri uygula
-        const lang = window.languages![window.currentLanguage!];
-        qsa("#settingsMenuHeader [data-lang]").forEach((el) => {
-          const key = el.getAttribute("data-lang")!;
-          if (lang[key]) el.textContent = lang[key];
-        });
 
         const languageHeaderBtn = qs("#btn-language-header");
         if (languageHeaderBtn) {
@@ -218,14 +174,7 @@ export function Navbar() {
     const menu = qs("#quickActionsMenu");
     quickActionsMenuOpen = !quickActionsMenuOpen;
     if (quickActionsMenuOpen) {
-      menu.innerHTML = quickActions;
-
-      // Menü oluşturulduktan sonra çevirileri uygula
-      const lang = window.languages![window.currentLanguage!];
-      qsa("#quickActionsMenu [data-lang]").forEach((el) => {
-        const key = el.getAttribute("data-lang")!;
-        if (lang[key]) el.textContent = lang[key];
-      });
+      menu.innerHTML = createQuickActionsHTML();
 
       const settingsHeaderBtn = qs("#btn-settings-header");
       if (settingsHeaderBtn) {
@@ -262,72 +211,40 @@ export function Navbar() {
 
   // Language change
   function updateLanguageDisplay() {
-    //* Sayfadaki tüm metinleri seçilen dile çevirir.
-    const lang = window.languages![window.currentLanguage!];
-    console.log("Navbar updateLanguageDisplay - Current language:", window.currentLanguage);
-    console.log("Navbar updateLanguageDisplay - Available translations:", lang);
+    // Update DOM using i18n system
+    i18n.updateDOM();
     
-    document.title = lang.title;
-    qsa("[data-lang]").forEach((el) => {
-      //* forEach arraydeki her elemanı bu fonksiyona sokar.
-      const key = el.getAttribute("data-lang")!; //* burada kelimenin profil oldugunu dusunelım. Eger tukceyse suan data-lang el turkce sekılıne donsuturucek kelımeyı.
-      console.log(`Navbar translating key: ${key} to: ${lang[key]}`);
-      if (lang[key]) el.textContent = lang[key]; //* en sonunda da el.textConetente kaydedecegız bu profıl kelımesının turkce halını.
-    });
-
-    // Placeholder çevirilerini güncelle
-    qsa("[data-lang-placeholder]").forEach((el) => {
-      const key = el.getAttribute("data-lang-placeholder")!;
-      console.log(`Navbar translating placeholder key: ${key} to: ${lang[key]}`);
-      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
-    });
-  }
-  window.changeLanguage = (code: string) => {
-    window.currentLanguage = code;
-    localStorage.setItem("language", code);
-    updateLanguageDisplay();
-
-    // Açık navbar menülerini de güncelle
-    if (quickActionsMenuOpen) {
-      const lang = window.languages![code];
-      qsa("#quickActionsMenu [data-lang]").forEach((el) => {
-        const key = el.getAttribute("data-lang")!;
-        if (lang[key]) el.textContent = lang[key];
-      });
+    // If Quick Actions menu is open, recreate it with updated translations
+    const menu = qs("#quickActionsMenu");
+    if (menu && quickActionsMenuOpen) {
+      // Recreate the menu content with updated translations
+      menu.innerHTML = createQuickActionsHTML();
       
-      if (settingsMenuExpandedHeader) {
-        qsa("#settingsMenuHeader [data-lang]").forEach((el) => {
-          const key = el.getAttribute("data-lang")!;
-          if (lang[key]) el.textContent = lang[key];
-        });
+      // Re-attach event listeners
+      const settingsHeaderBtn = qs("#btn-settings-header");
+      if (settingsHeaderBtn) {
+        settingsHeaderBtn.addEventListener("click", toggleSettingsMenuHeader);
+      }
+      
+      // If settings submenu is also open, recreate it too
+      const settingsMenu = qs("#settingsMenuHeader");
+      if (settingsMenu && settingsMenuExpandedHeader) {
+        settingsMenu.innerHTML = createSettingsHTML();
+        
+        // Re-attach language button event listener
+        const languageHeaderBtn = qs("#btn-language-header");
+        if (languageHeaderBtn) {
+          languageHeaderBtn.addEventListener("click", toggleLanguageSelectorHeader);
+        }
       }
     }
-
-    // Dispatch language changed event for other pages to listen
-    window.dispatchEvent(new CustomEvent('languageChanged', { 
-      detail: { language: code } 
-    }));
-
-    // Call page-specific language updates for dynamic content
-    if ((window as any).updateDashboardLanguageDisplay) {
-      (window as any).updateDashboardLanguageDisplay();
-    }
-    if ((window as any).updateProfileLanguageDisplay) {
-      (window as any).updateProfileLanguageDisplay();
-    }
-    if ((window as any).updateGameLanguageDisplay) {
-      (window as any).updateGameLanguageDisplay();
-    }
-
-    // Chat sayfası için özel resetleme sistemi (dinamik içerik nedeniyle)
-    if ((window as any).resetChatPageForLanguage) {
-      (window as any).resetChatPageForLanguage();
-    } else if ((window as any).updateChatLanguageDisplay) {
-      (window as any).updateChatLanguageDisplay();
-    }
-
-    window.showNotification && //* Bildirim fonksıyonu varsa ve
-      window.showNotification("🌐", window.languages![code].languageOptions); //* Bildirimi gösteriyor. Bildirimin o dil için çeviri yaptığını o dilde tanımlıyor. Yani ne oluyor: Kullanıcıya "🌐 Языковые параметры" gibi bir bildirim gösterir
+  }
+  window.changeLanguage = (code: string) => {
+    // Use new i18n system
+    i18n.setLanguage(code as any);
+    
+    // Show notification
+    window.showNotification && 
     window.toggleLanguageSelector && window.toggleLanguageSelector();
   };
   // Header language options
@@ -368,6 +285,11 @@ export function Navbar() {
       navigateTo("/login");
       return;
     }
+  });
+
+  // Listen for language changes
+  window.addEventListener('languageChanged', () => {
+    updateLanguageDisplay();
   });
 
   // Initialize

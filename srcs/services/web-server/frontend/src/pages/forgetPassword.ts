@@ -1,8 +1,16 @@
 import { qs } from "../utils/qs";
 import { navigateTo } from "../router";
+import { i18n } from "../utils/i18n";
 
 export function ForgotPassword() {
   const app = qs("#app")!;
+
+  // Initialize i18n if not already done
+  if (!window.i18n) {
+    window.i18n = i18n;
+  }
+
+  document.title = i18n.t('forgotPasswordTitle');
 
   app.innerHTML = `
     <!-- Ana Container -->
@@ -17,8 +25,8 @@ export function ForgotPassword() {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
               </svg>
             </div>
-            <h2 class="text-3xl font-bold text-white mb-3 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Şifremi Unuttum</h2>
-            <p class="text-gray-300 text-base">Hesabınızla ilişkili e-posta adresini girin</p>
+            <h2 class="text-3xl font-bold text-white mb-3 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent" data-i18n="forgotPasswordTitle">Şifremi Unuttum</h2>
+            <p class="text-gray-300 text-base" data-i18n="forgotPasswordSubtitle">Hesabınızla ilişkili e-posta adresini girin</p>
           </div>
 
           <!-- İçerik -->
@@ -30,7 +38,7 @@ export function ForgotPassword() {
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
                   </svg>
                 </div>
-                <p class="text-blue-200 text-sm">Şifrenizi sıfırlamak için e-posta adresinizi girin.</p>
+                <p class="text-blue-200 text-sm" data-i18n="forgotPasswordInfo">Şifrenizi sıfırlamak için e-posta adresinizi girin.</p>
               </div>
             </div>
             
@@ -38,7 +46,7 @@ export function ForgotPassword() {
             <form id="findAccount" class="space-y-6">
               <!-- Email Input -->
               <div class="space-y-3">
-                <label for="email" class="block text-sm font-semibold text-gray-200 mb-2">
+                <label for="email" class="block text-sm font-semibold text-gray-200 mb-2" data-i18n="emailAddress">
                   E-posta Adresi
                 </label>
                 <div class="relative group">
@@ -46,6 +54,7 @@ export function ForgotPassword() {
                     type="email" 
                     id="email" 
                     name="email" 
+                    data-i18n-placeholder="emailPlaceholder"
                     placeholder="ornek@email.com" 
                     required
                     class="w-full px-4 py-4 pl-14 bg-gray-700/50 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 hover:border-gray-500 hover:bg-gray-700/70 group-hover:shadow-lg"
@@ -67,7 +76,7 @@ export function ForgotPassword() {
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                   </svg>
-                  Devam Et
+                  <span data-i18n="continueButton">Devam Et</span>
                 </span>
                 <span id="spinner" class="hidden">
                   <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -91,7 +100,7 @@ export function ForgotPassword() {
               <svg class="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
               </svg>
-              Giriş Sayfasına Dön
+              <span data-i18n="backToLogin">Giriş Sayfasına Dön</span>
             </button>
           </div>
         </div>
@@ -101,6 +110,21 @@ export function ForgotPassword() {
 
   // Body class'ını temizle (Tailwind kullanıyoruz)
   document.body.className = '';
+
+  // Language update function
+  function updateLanguageDisplay() {
+    document.title = i18n.t('forgotPasswordTitle');
+    i18n.updateDOM();
+  }
+
+  // Listen for language changes
+  window.addEventListener('languageChanged', () => {
+    if (window.location.pathname === '/forgot-password') {
+      updateLanguageDisplay();
+    }
+  });
+
+  updateLanguageDisplay(); // Initial update
 
   const backToLoginBtn = document.getElementById("backToLogin");
   if (backToLoginBtn) {
@@ -144,8 +168,7 @@ export function ForgotPassword() {
 
         if (!text) {
           console.log("Empty answer from server. Please try again later");
-          messageElement.textContent =
-            "Empty answer from server. Please try again later";
+          messageElement.textContent = i18n.t('emptyServerResponse');
           return;
         }
         const data = await JSON.parse(text);
@@ -169,8 +192,8 @@ export function ForgotPassword() {
                   </svg>
                 </div>
                 <div>
-                  <p class="text-green-200 text-base font-medium">E-posta adresinize gönderilen kod ile yeni şifrenizi girin.</p>
-                  <p class="text-green-300 text-sm mt-1">Kodu kontrol edin ve aşağıdaki alanları doldurun.</p>
+                  <p class="text-green-200 text-base font-medium" data-i18n="resetPasswordInfo">${i18n.t('resetPasswordInfo')}</p>
+                  <p class="text-green-300 text-sm mt-1" data-i18n="checkEmailCode">${i18n.t('checkEmailCode')}</p>
                 </div>
               </div>
             </div>
@@ -178,15 +201,16 @@ export function ForgotPassword() {
             <form id="resetPassword" class="space-y-6">
               <!-- New Password Input -->
               <div class="space-y-3">
-                <label for="password" class="block text-sm font-semibold text-gray-200 mb-2">
-                  Yeni Şifre
+                <label for="password" class="block text-sm font-semibold text-gray-200 mb-2" data-i18n="newPassword">
+                  ${i18n.t('newPassword')}
                 </label>
                 <div class="relative group">
                   <input 
                     type="password" 
                     id="password" 
                     name="password" 
-                    placeholder="Yeni şifrenizi girin" 
+                    data-i18n-placeholder="newPasswordPlaceholder"
+                    placeholder="${i18n.t('newPasswordPlaceholder')}" 
                     required
                     class="w-full px-4 py-4 pl-14 bg-gray-700/50 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover:border-gray-500 hover:bg-gray-700/70 group-hover:shadow-lg"
                   >
@@ -200,15 +224,16 @@ export function ForgotPassword() {
               
               <!-- Code Input -->
               <div class="space-y-3">
-                <label for="code" class="block text-sm font-semibold text-gray-200 mb-2">
-                  Doğrulama Kodu
+                <label for="code" class="block text-sm font-semibold text-gray-200 mb-2" data-i18n="verificationCode">
+                  ${i18n.t('verificationCode')}
                 </label>
                 <div class="relative group">
                   <input 
                     type="text" 
                     id="code" 
                     name="code" 
-                    placeholder="E-posta kodunuzu girin" 
+                    data-i18n-placeholder="verificationCodePlaceholder"
+                    placeholder="${i18n.t('verificationCodePlaceholder')}" 
                     required
                     class="w-full px-4 py-4 pl-14 bg-gray-700/50 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 text-center text-lg tracking-widest hover:border-gray-500 hover:bg-gray-700/70 group-hover:shadow-lg"
                   >
@@ -228,7 +253,7 @@ export function ForgotPassword() {
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
-                Şifreyi Sıfırla
+                <span data-i18n="resetPassword">${i18n.t('resetPassword')}</span>
               </button>
               
               <!-- Message Area -->
@@ -266,14 +291,13 @@ export function ForgotPassword() {
                   return;
                 }
                 resetMessage.textContent =
-                  data.message || "Password reset successful!";
+                  data.message || i18n.t('resetPasswordSuccess');
                 setTimeout(() => {
                   navigateTo('/login');
                 }, 2000);
               } catch (err) {
                 console.log('Error:',err);
-                resetMessage.textContent =
-                  "Unexpected error! Please try again later";
+                resetMessage.textContent = i18n.t('unexpectedError');
               }
             });
           }
@@ -284,7 +308,7 @@ export function ForgotPassword() {
         spinner.classList.add("hidden");
         submitBtn.disabled = false;
         console.log("Error:", err);
-        messageElement.textContent = "Unexpected error! Please try again later";
+        messageElement.textContent = i18n.t('unexpectedError');
       }
     });
   }

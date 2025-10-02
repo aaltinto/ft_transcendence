@@ -6,6 +6,7 @@ import { friendNotifications } from '../utils/friendNotifications.js';
 import tokenClass from '../utils/token.js';
 import { navigateTo } from '../router/index.js';
 import { Navbar } from '../components/Navbar';
+import { i18n } from '../utils/i18n';
 
 let currentChatUser: User | null = null;
 const locallyBlockedUserIds = new Set<number>();
@@ -181,14 +182,14 @@ export async function ChatPage() {
           <!-- Navigation Tabs -->
           <div class="flex border-b border-gray-700">
             <button id="friendsListTab" class="flex-1 px-4 py-3 text-sm font-medium text-blue-400 border-b-2 border-blue-400 bg-blue-900/20">
-              <span data-lang="friends">Arkadaşlar</span>
+              <span data-i18n="friends">Arkadaşlar</span>
             </button>
             <button id="friendRequestsTab" class="flex-1 px-4 py-3 text-sm font-medium text-gray-400 hover:text-gray-200 border-b-2 border-transparent hover:border-gray-500 transition-colors duration-200">
-              <span data-lang="requests">İstekler</span>
+              <span data-i18n="requests">İstekler</span>
               <span id="friendRequestsCount" class="ml-2 bg-red-500 text-white text-xs rounded-full px-2 py-1 hidden">0</span>
             </button>
             <button id="blockedUsersTab" class="flex-1 px-4 py-3 text-sm font-medium text-gray-400 hover:text-gray-200 border-b-2 border-transparent hover:border-gray-500 transition-colors duration-200">
-              <span data-lang="blockedTab">Engellenmiş</span>
+              <span data-i18n="blockedTab">Engellenmiş</span>
             </button>
           </div>
 
@@ -200,8 +201,8 @@ export async function ChatPage() {
                 <div class="flex items-center justify-center py-12">
                   <div class="text-center text-gray-400">
                     <div class="text-4xl mb-3">💬</div>
-                    <p class="text-base" data-lang="noConversations">Henüz konuşma yok</p>
-                    <p class="text-sm text-gray-500 mt-1" data-lang="startConversation">Arkadaşlarınızla sohbet başlatın</p>
+                    <p class="text-base" data-i18n="noConversations">Henüz konuşma yok</p>
+                    <p class="text-sm text-gray-500 mt-1" data-i18n="startConversation">Arkadaşlarınızla sohbet başlatın</p>
                   </div>
                 </div>
               </div>
@@ -213,8 +214,8 @@ export async function ChatPage() {
                 <div class="flex items-center justify-center py-12">
                   <div class="text-center text-gray-400">
                     <div class="text-4xl mb-3">📨</div>
-                    <p class="text-base" data-lang="noFriendRequests">Arkadaşlık isteği yok</p>
-                    <p class="text-sm text-gray-500 mt-1" data-lang="newRequestsAppear">Yeni istekler burada görünecek</p>
+                    <p class="text-base" data-i18n="noFriendRequests">Arkadaşlık isteği yok</p>
+                    <p class="text-sm text-gray-500 mt-1" data-i18n="newRequestsAppear">Yeni istekler burada görünecek</p>
                   </div>
                 </div>
               </div>
@@ -226,8 +227,8 @@ export async function ChatPage() {
                 <div class="flex items-center justify-center py-12">
                   <div class="text-center text-gray-400">
                     <div class="text-4xl mb-3">🚫</div>
-                    <p class="text-base" data-lang="noBlockedUsers">Engellenmiş kullanıcı yok</p>
-                    <p class="text-sm text-gray-500 mt-1" data-lang="blockedUsersAppear">Engellenmiş kullanıcılar burada görünecek</p>
+                    <p class="text-base" data-i18n="noBlockedUsers">Engellenmiş kullanıcı yok</p>
+                    <p class="text-sm text-gray-500 mt-1" data-i18n="blockedUsersAppear">Engellenmiş kullanıcılar burada görünecek</p>
                   </div>
                 </div>
               </div>
@@ -252,8 +253,8 @@ export async function ChatPage() {
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
                 </svg>
               </div>
-              <h3 class="text-2xl font-semibold text-white mb-2" data-lang="welcomeToChat">Sohbete Hoş Geldin</h3>
-              <p class="text-gray-300" data-lang="selectConversation">Mesajlaşmaya başlamak için bir konuşma seçin</p>
+              <h3 class="text-2xl font-semibold text-white mb-2" data-i18n="welcomeToChat">Sohbete Hoş Geldin</h3>
+              <p class="text-gray-300" data-i18n="selectConversation">Mesajlaşmaya başlamak için bir konuşma seçin</p>
             </div>
           </div>
 
@@ -304,7 +305,7 @@ export async function ChatPage() {
                 <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
                 <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
               </div>
-              <span id="typingText" class="text-sm" data-lang="typing">yazıyor...</span>
+              <span id="typingText" class="text-sm" data-i18n="typing">yazıyor...</span>
             </div>
           </div>
 
@@ -339,26 +340,10 @@ export async function ChatPage() {
   
   // Dil güncelleme fonksiyonu - Chat sayfasında dinamik içerik olduğu için sayfa resetleme gerekiyor
   function updateLanguageDisplay() {
-    const lang = window.languages![window.currentLanguage!];
-    document.title = lang.title || "Transcendence - Chat";
+    document.title = i18n.t('title') || "Transcendence - Chat";
     
-    // data-lang attribute'lu elementleri güncelle
-    document.querySelectorAll("[data-lang]").forEach((el) => {
-      const key = el.getAttribute("data-lang")!;
-      if (lang[key]) el.textContent = lang[key];
-    });
-
-    // Title attribute'lerini güncelle
-    document.querySelectorAll("[data-title-lang]").forEach((el) => {
-      const key = el.getAttribute("data-title-lang")!;
-      if (lang[key]) el.setAttribute("title", lang[key]);
-    });
-
-    // Placeholder'ları güncelle
-    document.querySelectorAll("[data-placeholder-lang]").forEach((el) => {
-      const key = el.getAttribute("data-placeholder-lang")!;
-      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
-    });
+    // Update DOM using i18n system
+    i18n.updateDOM();
   }
 
   // Global window nesnesine ekle ki navbar'dan erişilebilsin
@@ -803,15 +788,13 @@ function displayFriendsList(friends: any[]) {
   const container = document.getElementById('friendsList');
   if (!container) return;
 
-  const lang = window.languages![window.currentLanguage!];
-
   if (friends.length === 0) {
     container.innerHTML = `
       <div class="flex items-center justify-center py-12">
         <div class="text-center text-gray-400">
           <div class="text-4xl mb-3">👥</div>
-          <p class="text-base">${lang.noFriendsYet || 'No friends yet'}</p>
-          <p class="text-sm text-gray-500 mt-1">${lang.searchUsers || 'Search for users to add friends'}</p>
+          <p class="text-base">${i18n.t('noConversations')}</p>
+          <p class="text-sm text-gray-500 mt-1">${i18n.t('startConversation')}</p>
         </div>
       </div>
     `;
@@ -829,7 +812,7 @@ function displayFriendsList(friends: any[]) {
           <div class="flex-1">
             <div class="text-gray-900 dark:text-white font-medium">${friend.username}</div>
             <div class="text-sm ${friend.status === 'online' ? 'text-green-500' : 'text-gray-500 dark:text-gray-400'}">
-              ${friend.status === 'online' ? (lang.online || 'Online') : (lang.offline || 'Offline')}
+              ${friend.status === 'online' ? i18n.t('online') : i18n.t('offline')}
             </div>
           </div>
           <div class="text-gray-400">
@@ -912,11 +895,11 @@ async function displayBlockedUsers(blockedUserIds: number[] = []) {
           </div>
           <div>
             <div class="text-gray-900 dark:text-white font-medium">${user.username}</div>
-            <div class="text-xs text-gray-500 dark:text-gray-400">${lang.blockedStatus || 'Blocked'}</div>
+            <div class="text-xs text-gray-500 dark:text-gray-400">${i18n.t('offline')}</div>
           </div>
         </div>
         <button class="text-sm px-3 py-1 rounded-md bg-gray-200 dark:bg-gray-600 hover:bg-gray-300 dark:hover:bg-gray-500"
-                onclick="unblockUserFromList(${user.id})">${lang.unblock || 'Unblock'}</button>
+                onclick="unblockUserFromList(${user.id})">${i18n.t('cancel')}</button>
       </div>
     `).join('');
 

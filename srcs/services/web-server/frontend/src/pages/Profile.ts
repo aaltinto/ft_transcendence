@@ -6,6 +6,7 @@ import { navigateTo } from "../router";
 import { qs } from "../utils/qs";
 import token from "../utils/token";
 import { Navbar } from "../components/Navbar";
+import { i18n } from "../utils/i18n";
 
 declare global {
   interface Window {
@@ -104,7 +105,15 @@ export async function ProfilePage(
 
   console.log("User Id:", username);
 
-  // Profile sayfası için dil desteği
+  // Initialize i18n system
+  if (!window.i18n) {
+    window.i18n = i18n;
+  }
+  
+  // Set page title
+  document.title = i18n.t('title');
+
+  // Profile sayfası için eski dil desteği (geriye uyumluluk)
   if (!window.languages) {
     window.languages = {
       tr: {},
@@ -117,8 +126,8 @@ export async function ProfilePage(
   Object.assign(window.languages.tr, {
     //* burada Object.assign sayesınde her seferınde window.languages.tr.editProfile: "✏️ Düzenle", gıbı uzun uzun yazmak yerıne cok daha duzenlı ve okunabılır kılıyor kodu.
     title: "Transcendence - Profil",
-    editProfile: "Düzenle",
-    friends: "Arkadaşlar",
+    editProfile: "✏️ Düzenle",
+    friends: "👥 Arkadaşlar",
     addFriend: "Arkadaş Ekle",
     removeFriend: "Arkadaşlıktan Çıkar",
     waiting: "Bekliyor",
@@ -136,115 +145,88 @@ export async function ProfilePage(
     save: "Kaydet",
     deleteAccount: "Hesabı Sil",
     cancel: "İptal",
-    friendsTitle: "Arkadaşlar",
+    friendsTitle: "👥 Arkadaşlar",
     friendshipRequests: "Arkadaşlık İstekleri",
     offline: "çevrimdışı",
     online: "çevrimiçi",
     joinDate: "Katılım",
     noRecentMatch: "Son maç yok",
     noFriendsYet: "Henüz arkadaşınız yok",
-    noFriendsDescription: "Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!",
+    noFriendsDescription:
+      "Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!",
     friendsTipText: "İpucu: Profil sayfalarından arkadaş ekleyebilirsiniz",
-    friendsLabel: "Arkadaşlar",
+    friendsLabel: "Friends",
     noFriendRequests: "Hiç arkadaşlık isteğiniz yok.",
-    noRecentMatchTitle: "Hiç Son Maç Yok",
-    noRecentMatchDesc: "Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.",
-    noRecentMatchTip: "Yeni bir oyun oynayarak ilk maçınızı kaydedin!",
-    displayName: "Görünen İsim",
-    victory: "GALİBİYET",
-    defeat: "MAĞLUBİYET",
-    deleteAccountTitle: "Hesabı Sil",
-    deleteAccountConfirm: "Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!",
-    confirmDelete: "Evet, Sil",
-    cancelDelete: "İptal",
   });
 
   Object.assign(window.languages.en, {
     title: "Transcendence - Profile",
-    editProfile: "Edit",
-    friends: "Friends",
+    editProfile: "✏️ Edit",
+    friends: "👥 Friends",
     addFriend: "Add Friend",
     removeFriend: "Remove Friend",
     waiting: "Pending",
     ranking: "Ranking",
     totalScore: "Total Score",
-    gameStatistics: "Game Statistics",
+    gameStatistics: "📊 Game Statistics",
     totalGames: "Total Games",
     wins: "Wins",
     losses: "Losses",
     successRate: "Success Rate",
-    recentMatches: "Recent Matches",
+    recentMatches: "🎮 Recent Matches",
     editProfileTitle: "Edit Profile",
     username: "Username",
     password: "Password",
     save: "Save",
     deleteAccount: "Delete Account",
     cancel: "Cancel",
-    friendsTitle: "Friends",
+    friendsTitle: "👥 Friends",
     friendshipRequests: "Friendship Requests",
     offline: "offline",
     online: "online",
     joinDate: "Joined",
     noRecentMatch: "No recent match",
     noFriendsYet: "No friends yet",
-    noFriendsDescription: "Discover other users and start chatting by adding friends!",
+    noFriendsDescription:
+      "Discover other users and start chatting by adding friends!",
     friendsTipText: "Tip: You can add friends from profile pages",
     friendsLabel: "Friends",
     noFriendRequests: "No friend requests.",
-    noRecentMatchTitle: "No Recent Matches",
-    noRecentMatchDesc: "You haven't played any matches yet or your recent matches cannot be displayed here.",
-    noRecentMatchTip: "Record your first match by playing a new game!",
-    displayName: "Display Name",
-    victory: "VICTORY",
-    defeat: "DEFEAT",
-    deleteAccountTitle: "Delete Account",
-    deleteAccountConfirm: "Are you sure you want to delete your account? This action cannot be undone!",
-    confirmDelete: "Yes, Delete",
-    cancelDelete: "Cancel",
   });
 
   Object.assign(window.languages.ru, {
     title: "Transcendence - Профиль",
-    editProfile: "Редактировать",
-    friends: "Друзья",
+    editProfile: "✏️ Редактировать",
+    friends: "👥 Друзья",
     addFriend: "Добавить в друзья",
     removeFriend: "Удалить из друзей",
     waiting: "Ожидание",
     ranking: "Рейтинг",
     totalScore: "Общий счет",
-    gameStatistics: "Статистика игр",
+    gameStatistics: "📊 Статистика игр",
     totalGames: "Всего игр",
     wins: "Побед",
     losses: "Поражений",
     successRate: "Процент успеха",
-    recentMatches: "Последние матчи",
+    recentMatches: "🎮 Последние матчи",
     editProfileTitle: "Редактировать профиль",
     username: "Имя пользователя",
     password: "Пароль",
     save: "Сохранить",
     deleteAccount: "Удалить аккаунт",
     cancel: "Отмена",
-    friendsTitle: "Друзья",
+    friendsTitle: "👥 Друзья",
     friendshipRequests: "Запросы дружбы",
     offline: "не в сети",
     online: "в сети",
     joinDate: "Присоединился",
     noRecentMatch: "Нет недавних матчей",
     noFriendsYet: "Пока нет друзей",
-    noFriendsDescription: "Откройте для себя других пользователей и начните общаться, добавив друзей!",
+    noFriendsDescription:
+      "Откройте для себя других пользователей и начните общаться, добавив друзей!",
     friendsTipText: "Совет: Вы можете добавлять друзей со страниц профилей",
     friendsLabel: "Друзья",
     noFriendRequests: "Нет запросов дружбы.",
-    noRecentMatchTitle: "Нет недавних матчей",
-    noRecentMatchDesc: "Вы еще не играли в матчи или ваши недавние матчи не могут быть отображены здесь.",
-    noRecentMatchTip: "Запишите свой первый матч, сыграв новую игру!",
-    displayName: "Отображаемое имя",
-    victory: "ПОБЕДА",
-    defeat: "ПОРАЖЕНИЕ",
-    deleteAccountTitle: "Удалить аккаунт",
-    deleteAccountConfirm: "Вы уверены, что хотите удалить свой аккаунт? Это действие нельзя отменить!",
-    confirmDelete: "Да, удалить",
-    cancelDelete: "Отмена",
   });
 
   if (!window.currentLanguage) {
@@ -284,8 +266,7 @@ export async function ProfilePage(
   const userProfile = data.user as userProfile;
   const rank = data.rank as { score: number; rank: number };
   const createdDate = new Date(userProfile.created_at);
-  const locale = window.currentLanguage === 'tr' ? 'tr-TR' : window.currentLanguage === 'en' ? 'en-US' : 'ru-RU';
-  const formattedCreatedDate = createdDate.toLocaleDateString(locale, {
+  const formattedCreatedDate = createdDate.toLocaleDateString("tr-TR", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -338,12 +319,12 @@ export async function ProfilePage(
                     userProfile.status == "online"
                       ? "text-green-400"
                       : "text-gray-400"
-                  } font-medium"><span data-lang="${userProfile.status}">${
+                  } font-medium"><span data-i18n="${userProfile.status}">${
     userProfile.status
   }</span></span>
                 </div>
                 <div class="mt-3 text-gray-300">
-                  <p class="text-sm"><span data-lang="joinDate">Katılım</span>: ${formattedCreatedDate}</p>
+                  <p class="text-sm"><span data-i18n="joinDate">Katılım</span>: ${formattedCreatedDate}</p>
                 </div>
                 
                 <!-- Buton Alanı -->
@@ -351,25 +332,25 @@ export async function ProfilePage(
                   ${
                     User.getUserId() === userProfile.user_id
                       ? `
-                    <button id="editProfileBtn" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-blue-500/30" data-lang="editProfile">
+                    <button id="editProfileBtn" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-blue-500/30" data-i18n="editProfile">
                       ✏️ Düzenle
                     </button>
                     <button id="friendsBtn" class="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30">
-                      <span data-lang="friends">👥 Arkadaşlar</span> ${friendsList?.friendsCount}
+                      <span data-i18n="friends">👥 Arkadaşlar</span> ${friendsList?.friendsCount}
                     </button>
                   `
                       : `
                     ${
                       friend_status === "none"
-                        ? `<button id="addFriendBtn" class="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30" data-lang="addFriend">
+                        ? `<button id="addFriendBtn" class="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-green-500/30" data-i18n="addFriend">
                             Arkadaş Ekle
                           </button>`
                         : friend_status === "pending"
-                        ? `<button class="w-full bg-gradient-to-r from-yellow-600 to-orange-600 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-yellow-500/30" disabled data-lang="waiting">
+                        ? `<button class="w-full bg-gradient-to-r from-yellow-600 to-orange-600 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-yellow-500/30" disabled data-i18n="waiting">
                             Bekliyor
                           </button>`
                         : friend_status === "accepted"
-                        ? `<button id="removeFriendBtn" class="w-full bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-red-500/30" data-lang="removeFriend">
+                        ? `<button id="removeFriendBtn" class="w-full bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white px-4 py-2 rounded-xl transition-all duration-200 border border-red-500/30" data-i18n="removeFriend">
                             Arkadaşlıktan Çıkar
                           </button>`
                         : ""
@@ -382,7 +363,7 @@ export async function ProfilePage(
               <div class="space-y-4">
                 <div class="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
                   <div class="flex justify-between items-center">
-                    <span class="text-gray-300" data-lang="ranking">Sıralama</span>
+                    <span class="text-gray-300" data-i18n="ranking">Sıralama</span>
                     <span class="text-2xl font-bold text-yellow-400">#${
                       rank.rank
                     }</span>
@@ -390,7 +371,7 @@ export async function ProfilePage(
                 </div>
                 <div class="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
                   <div class="flex justify-between items-center">
-                    <span class="text-gray-300" data-lang="totalScore">Toplam Puan</span>
+                    <span class="text-gray-300" data-i18n="totalScore">Toplam Puan</span>
                     <span class="text-2xl font-bold text-purple-400">${
                       rank.score
                     }</span>
@@ -407,26 +388,26 @@ export async function ProfilePage(
             <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 shadow-2xl">
               <h3 class="text-xl font-bold text-white mb-6 flex items-center">
                 <span class="text-2xl mr-3">📊</span>
-                <span data-lang="gameStatistics">Oyun İstatistikleri</span>
+                <span data-i18n="gameStatistics">Oyun İstatistikleri</span>
               </h3>
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div class="bg-gray-700/50 rounded-xl p-4 text-center border border-gray-600">
                   <div class="text-3xl font-bold text-blue-400">${
                     userProfile.matches_played
                   }</div>
-                  <div class="text-gray-300 text-sm" data-lang="totalGames">Toplam Oyun</div>
+                  <div class="text-gray-300 text-sm" data-i18n="totalGames">Toplam Oyun</div>
                 </div>
                 <div class="bg-gray-700/50 rounded-xl p-4 text-center border border-gray-600">
                   <div class="text-3xl font-bold text-green-400">${
                     userProfile.matches_won
                   }</div>
-                  <div class="text-gray-300 text-sm" data-lang="wins">Galibiyet</div>
+                  <div class="text-gray-300 text-sm" data-i18n="wins">Galibiyet</div>
                 </div>
                 <div class="bg-gray-700/50 rounded-xl p-4 text-center border border-gray-600">
                   <div class="text-3xl font-bold text-red-400">${
                     userProfile.matches_played - userProfile.matches_won
                   }</div>
-                  <div class="text-gray-300 text-sm" data-lang="losses">Mağlubiyet</div>
+                  <div class="text-gray-300 text-sm" data-i18n="losses">Mağlubiyet</div>
                 </div>
                 <div class="bg-gray-700/50 rounded-xl p-4 text-center border border-gray-600">
                   <div class="text-3xl font-bold text-purple-400">${
@@ -438,7 +419,7 @@ export async function ProfilePage(
                             100
                         )
                   }%</div>
-                  <div class="text-gray-300 text-sm" data-lang="successRate">Başarı Oranı</div>
+                  <div class="text-gray-300 text-sm" data-i18n="successRate">Başarı Oranı</div>
                 </div>
               </div>
             </div>
@@ -447,7 +428,7 @@ export async function ProfilePage(
             <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 shadow-2xl">
               <h3 class="text-xl font-bold text-white mb-6 flex items-center">
                 <span class="text-2xl mr-3">🎮</span>
-                <span data-lang="recentMatches">Son Maçlar</span>
+                <span data-i18n="recentMatches">Son Maçlar</span>
               </h3>
               <div class="space-y-3" id="recentMatchesList">
                 
@@ -472,14 +453,14 @@ export async function ProfilePage(
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-xl font-bold text-white flex items-center">
             <span class="text-2xl mr-3">👥</span>
-            <span data-lang="friendsTitle">Arkadaşlar</span>
+            <span data-i18n="friendsTitle">Arkadaşlar</span>
           </h3>
           <button id="closeFriendsBtn" class="text-gray-400 hover:text-white transition-colors duration-200 text-2xl">
             ×
           </button>
           </div>
           <div class="flex justify-end mb-4">
-            <button id="friendRequestsBtn" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-3 py-1 rounded-xl transition-all duration-200 border border-blue-500/30" data-lang="friendshipRequests">
+            <button id="friendRequestsBtn" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-3 py-1 rounded-xl transition-all duration-200 border border-blue-500/30" data-i18n="friendshipRequests">
               Arkadaşlık İstekleri
             </button>
           </div>
@@ -492,11 +473,11 @@ export async function ProfilePage(
           <!-- Arkadaş yoksa gösterilecek mesaj -->
           <div id="noFriendsMessage" class="text-center py-12 text-gray-400">
             <div class="text-6xl mb-4">👥</div>
-            <p class="text-xl font-medium mb-3 text-white" data-lang="noFriendsYet">Henüz arkadaşınız yok</p>
-            <p class="text-sm text-gray-300 mb-4" data-lang="noFriendsDescription">Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!</p>
+            <p class="text-xl font-medium mb-3 text-white" data-i18n="noFriendsYet">Henüz arkadaşınız yok</p>
+            <p class="text-sm text-gray-300 mb-4" data-i18n="noFriendsDescription">Diğer kullanıcıları keşfedin ve arkadaş ekleyerek sohbet etmeye başlayın!</p>
             <div class="flex items-center justify-center space-x-2 text-blue-400">
               <span class="text-sm">💡</span>
-              <span class="text-sm" data-lang="friendsTipText">İpucu: Profil sayfalarından arkadaş ekleyebilirsiniz</span>
+              <span class="text-sm" data-i18n="friendsTipText">İpucu: Profil sayfalarından arkadaş ekleyebilirsiniz</span>
             </div>
           </div>
         </div>
@@ -510,13 +491,13 @@ export async function ProfilePage(
     append = false
   ) {
     const errorMsg = `      <div class="flex flex-col items-center justify-center py-12 bg-gray-700/50 rounded-xl border border-gray-600">
-      <h4 class="text-xl font-semibold text-white mb-2" data-lang="noRecentMatchTitle">Hiç Son Maç Yok</h4>
-      <p class="text-gray-300 mb-3 text-center max-w-xs" data-lang="noRecentMatchDesc">
+      <h4 class="text-xl font-semibold text-white mb-2">Hiç Son Maç Yok</h4>
+      <p class="text-gray-300 mb-3 text-center max-w-xs">
       Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor.
       </p>
       <div class="flex items-center space-x-2 text-blue-300">
       <span class="text-lg">💡</span>
-      <span class="text-sm" data-lang="noRecentMatchTip">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
+      <span class="text-sm">Yeni bir oyun oynayarak ilk maçınızı kaydedin!</span>
       </div>
       </div>`;
     try {
@@ -573,13 +554,13 @@ export async function ProfilePage(
                       (match.player_id_1 == userId &&
                         match.score_p_1 > match.score_p_2) ||
                       (match.player_id_2 == userId && match.score_p_2 > match.score_p_1)
-                        ? (window.languages?.[window.currentLanguage!]?.victory || "GALİBİYET")
-                        : (window.languages?.[window.currentLanguage!]?.defeat || "MAĞLUBİYET")
+                        ? "GALİBİYET"
+                        : "MAĞLUBİYET"
                     }
                   </div>
                   <div class="text-gray-300 text-sm">${new Date(
                     match.played_at
-                  ).toLocaleDateString(locale, {
+                  ).toLocaleDateString("tr-TR", {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
@@ -721,26 +702,26 @@ export async function ProfilePage(
     modal.classList.add("flex");
     modal.innerHTML = `
     <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-md w-full">
-        <h3 class="text-xl font-bold text-white mb-6">${window.languages?.[window.currentLanguage!]?.editProfileTitle || "Profili Düzenle"}</h3>
+        <h3 class="text-xl font-bold text-white mb-6" data-i18n="editProfileTitle">${i18n.t('editProfile')}</h3>
         <div class="space-y-4">
           <div>
-            <label class="block text-gray-300 text-sm mb-2">${window.languages?.[window.currentLanguage!]?.username || "Kullanıcı Adı"}</label>
+            <label class="block text-gray-300 text-sm mb-2" data-i18n="username">${i18n.t('username')}</label>
             <input id="editUsername" type="text" value="${userProfile.username}" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
           </div>
           <div>
-            <label class="block text-gray-300 text-sm mb-2">${window.languages?.[window.currentLanguage!]?.displayName || "Görünen İsim"}</label>
+            <label class="block text-gray-300 text-sm mb-2" data-i18n="displayName">${i18n.t('displayName')}</label>
             <input id="editDisplayName" type="name" value="${userProfile.display_name}" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-purple-500">
           </div>
           <div id="editMessage" class="text-center text-sm text-red-400 my-3" ></div>
           <div class="flex space-x-3 pt-4">
-            <button id="saveProfileBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl transition-colors duration-200">
-              ${window.languages?.[window.currentLanguage!]?.save || "Kaydet"}
+            <button id="saveProfileBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl transition-colors duration-200" data-i18n="save">
+              ${i18n.t('save')}
             </button>
-            <button id="deleteAccountBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200">
-              ${window.languages?.[window.currentLanguage!]?.deleteAccount || "Hesabı Sil"}
+            <button id="deleteAccountBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200" data-i18n="delete">
+              ${i18n.t('delete')}
             </button>
-            <button id="cancelEditBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200">
-              ${window.languages?.[window.currentLanguage!]?.cancel || "İptal"}
+            <button id="cancelEditBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200" data-i18n="cancel">
+              ${i18n.t('cancel')}
             </button>
           </div>
         </div>
@@ -778,11 +759,11 @@ export async function ProfilePage(
       confirmModal.innerHTML = `
     <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 max-w-sm w-full text-center">
       <div class="text-4xl mb-3 text-red-400">⚠️</div>
-      <h4 class="text-xl font-bold text-white mb-2">${window.languages?.[window.currentLanguage!]?.deleteAccountTitle || "Hesabı Sil"}</h4>
-      <p class="text-gray-300 mb-4">${window.languages?.[window.currentLanguage!]?.deleteAccountConfirm || "Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!"}</p>
+      <h4 class="text-xl font-bold text-white mb-2">Hesabı Sil</h4>
+      <p class="text-gray-300 mb-4">Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz!</p>
       <div class="flex flex-col sm:flex-row gap-3 pt-2">
-        <button id="confirmDeleteBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200">${window.languages?.[window.currentLanguage!]?.confirmDelete || "Evet, Sil"}</button>
-        <button id="cancelDeleteBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200">${window.languages?.[window.currentLanguage!]?.cancelDelete || "İptal"}</button>
+        <button id="confirmDeleteBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 rounded-xl transition-colors duration-200">Evet, Sil</button>
+        <button id="cancelDeleteBtn" class="flex-1 bg-gray-600 hover:bg-gray-700 text-white py-2 rounded-xl transition-colors duration-200">İptal</button>
       </div>
     </div>
   `;
@@ -1050,7 +1031,7 @@ export async function ProfilePage(
           noFriendsMessage.style.display = "none";
           friendListDiv.classList.remove("hidden");
           friendListDiv.innerHTML =
-            `<div class='text-center text-gray-400 py-8'>${window.languages?.[window.currentLanguage!]?.noFriendRequests || "Hiç arkadaşlık isteğiniz yok."}</div>`;
+            "<div class='text-center text-gray-400 py-8' data-i18n='noFriendRequests'>Hiç arkadaşlık isteğiniz yok.</div>";
         }
       }
     };
@@ -1209,52 +1190,24 @@ export async function ProfilePage(
     }
   });
 
-  // Dil güncelleme fonksiyonu - Chat sayfasındaki gibi
+  // Dil güncelleme fonksiyonu - yeni i18n sistemi ile
   function updateLanguageDisplay() {
-    const lang = window.languages![window.currentLanguage!];
-    document.title = lang.title || "Transcendence - Profile";
-
-    // data-lang attribute'lu elementleri güncelle
-    document.querySelectorAll("[data-lang]").forEach((el) => {
-      const key = el.getAttribute("data-lang")!;
-      if (lang[key]) el.textContent = lang[key];
-    });
-
-    // Title attribute'lerini güncelle
-    document.querySelectorAll("[data-title-lang]").forEach((el) => {
-      const key = el.getAttribute("data-title-lang")!;
-      if (lang[key]) el.setAttribute("title", lang[key]);
-    });
-
-    // Placeholder'ları güncelle
-    document.querySelectorAll("[data-placeholder-lang]").forEach((el) => {
-      const key = el.getAttribute("data-placeholder-lang")!;
-      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
-    });
-
-    // Tarih formatını güncelle (sayfa yeniden yüklenmesi gerekiyor için sadece log)
-    console.log('Profil sayfası dil güncellendi:', window.currentLanguage);
+    // Update page title
+    document.title = i18n.t('title');
     
-    // Son maçlar listesi varsa ve error mesajı içeriyorsa yeniden render et
-    const recentMatchesList = document.getElementById('recentMatchesList');
-    if (recentMatchesList && recentMatchesList.innerHTML.includes('data-lang="noRecentMatchTitle"')) {
-      // Error mesajını yeniden render et
-      const errorMsg = `      <div class="flex flex-col items-center justify-center py-12 bg-gray-700/50 rounded-xl border border-gray-600">
-      <h4 class="text-xl font-semibold text-white mb-2" data-lang="noRecentMatchTitle">${lang.noRecentMatchTitle || "Hiç Son Maç Yok"}</h4>
-      <p class="text-gray-300 mb-3 text-center max-w-xs" data-lang="noRecentMatchDesc">
-      ${lang.noRecentMatchDesc || "Henüz hiç maç oynamadınız veya son maçlarınız burada görüntülenemiyor."}
-      </p>
-      <div class="flex items-center space-x-2 text-blue-300">
-      <span class="text-lg">💡</span>
-      <span class="text-sm" data-lang="noRecentMatchTip">${lang.noRecentMatchTip || "Yeni bir oyun oynayarak ilk maçınızı kaydedin!"}</span>
-      </div>
-      </div>`;
-      recentMatchesList.innerHTML = errorMsg;
-    }
+    // Update DOM using i18n system
+    i18n.updateDOM();
   }
 
   // Register this function globally for navbar to call
   (window as any).updateProfileLanguageDisplay = updateLanguageDisplay;
+
+  // Listen for language changes
+  window.addEventListener('languageChanged', () => {
+    if (window.location.pathname.startsWith('/profile')) {
+      updateLanguageDisplay();
+    }
+  });
 
   // Dil güncelleme fonksiyonunu çalıştır - Chat sayfasındaki gibi mevcut dili uygula
   updateLanguageDisplay();
