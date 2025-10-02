@@ -2,8 +2,6 @@ services:
   nginx:
     build: services/web-server/.
     container_name: nginx
-    volumes:
-      - ./frontend:/frontend
     env_file:
       - ../.env
     ports:
