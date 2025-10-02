@@ -2,21 +2,12 @@ import { navigateTo } from "../router";
 import user from "../utils/user";
 import token from "../utils/token";
 import { qs } from "../utils/qs";
-import { i18n } from "../utils/i18n";
 
 const User = new user();
 const Token = new token();
 
 export function LoginPage() {
   const app = document.querySelector<HTMLDivElement>('#app')!;
-  
-  // Initialize i18n system
-  if (!window.i18n) {
-    window.i18n = i18n;
-  }
-  
-  // Set page title
-  document.title = i18n.t('loginTitle');
   
   // Login sayfası için dil desteği
   if (!window.languages) {
@@ -102,7 +93,7 @@ export function LoginPage() {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
               </svg>
             </div>
-            <h2 class="text-2xl font-bold text-white mb-2" data-i18n="loginWelcome">Hoş Geldiniz</h2>
+            <h2 class="text-2xl font-bold text-white mb-2" data-lang="loginWelcome">Hoş Geldiniz</h2>
             <p class="text-gray-300 text-sm">Hesabınıza giriş yapın</p>
           </div>
 
@@ -130,7 +121,7 @@ export function LoginPage() {
 
             <!-- Password Input -->
             <div class="space-y-2">
-              <label for="password" class="block text-sm font-medium text-gray-200" data-i18n="password">Şifre</label>
+              <label for="password" class="block text-sm font-medium text-gray-200" data-lang="password">Şifre</label>
               <div class="relative">
                 <input 
                   type="password" 
@@ -150,7 +141,7 @@ export function LoginPage() {
 
             <!-- Forgot Password -->
             <div class="text-right">
-              <button type="button" id="forgotPasswordBtn" class="text-sm text-blue-400 hover:text-blue-300 transition-colors duration-200" data-i18n="forgotPassword">
+              <button type="button" id="forgotPasswordBtn" class="text-sm text-blue-400 hover:text-blue-300 transition-colors duration-200">
                 Şifreni mi unuttun?
               </button>
             </div>
@@ -159,7 +150,7 @@ export function LoginPage() {
             <button 
               type="submit" 
               class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
-              data-i18n="loginButton"
+              data-lang="loginButton"
             >
               Giriş Yap
             </button>
@@ -174,7 +165,7 @@ export function LoginPage() {
               <div class="w-full border-t border-gray-600"></div>
             </div>
             <div class="relative flex justify-center text-sm">
-              <span class="px-4 bg-gray-800 text-gray-300" data-i18n="orText">veya</span>
+              <span class="px-4 bg-gray-800 text-gray-300" data-lang="orText">veya</span>
             </div>
           </div>
 
@@ -189,13 +180,13 @@ export function LoginPage() {
               <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
               <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
             </svg>
-            <span data-i18n="googleLogin">Google ile Giriş Yap</span>
+            <span data-lang="googleLogin">Google ile Giriş Yap</span>
           </a>
 
           <!-- Sign Up Link -->
           <div class="text-center mt-6">
-            <span class="text-gray-300" data-i18n="noAccountText">Hesabın yok mu?</span>
-            <a href="/register" data-link class="ml-2 text-blue-400 hover:text-blue-300 font-semibold transition-colors duration-200" data-i18n="signUpLink">Kayıt Ol</a>
+            <span class="text-gray-300" data-lang="noAccountText">Hesabın yok mu?</span>
+            <a href="/register" data-link class="ml-2 text-blue-400 hover:text-blue-300 font-semibold transition-colors duration-200" data-lang="signUpLink">Kayıt Ol</a>
           </div>
         </div>
       </div>
@@ -205,10 +196,43 @@ export function LoginPage() {
   // Body class'ını temizle (Tailwind kullanıyoruz)
   document.body.className = '';
 
-  // Initialize i18n system
-  if (!window.i18n) {
-    window.i18n = i18n;
+  // Dil güncelleme fonksiyonu
+  function updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    document.title = lang.title || "Transcendence - Login";
+    
+    // data-lang attribute'lu elementleri güncelle
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+
+    // Placeholder'ları güncelle
+    document.querySelectorAll("[data-lang-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-lang-placeholder")!;
+      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
+    });
+
+    // Mevcut dil göstergesini güncelle
+    const currentLangDisplay = document.getElementById('currentLangDisplay');
+    if (currentLangDisplay) {
+      const langNames = { tr: 'TR', en: 'EN', ru: 'RU' };
+      currentLangDisplay.textContent = langNames[window.currentLanguage as keyof typeof langNames] || 'TR';
+    }
   }
+
+  // Dil değiştirme fonksiyonları
+  function changeLanguage(code: string) {
+    window.currentLanguage = code;
+    updateLanguageDisplay();
+    
+    // Dropdown'u gizle
+    const dropdown = document.getElementById('languageOptions');
+    if (dropdown) dropdown.classList.add('hidden');
+  }
+
+  // Dil güncelleme fonksiyonunu çalıştır
+  updateLanguageDisplay();
 
   // Dil seçici event listeners
   const languageToggle = document.getElementById('languageToggle');
@@ -225,7 +249,7 @@ export function LoginPage() {
       option.addEventListener('click', (e) => {
         e.stopPropagation();
         const code = option.getAttribute('data-lang-code')!;
-        i18n.setLanguage(code as any);
+        changeLanguage(code);
       });
     });
 
@@ -310,30 +334,7 @@ export function LoginPage() {
   } finally {
     // Re-enable button and restore text
     submitBtn.disabled = false;
-    submitBtn.innerHTML = i18n.t('loginButton');
+    submitBtn.innerHTML = window.languages[window.currentLanguage!].loginButton || "Giriş Yap";
   }
 });
-
-  // Language update function
-  function updateLanguageDisplay() {
-    document.title = i18n.t('loginTitle');
-    i18n.updateDOM();
-    
-    // Update language display button
-    const currentLangDisplay = document.getElementById('currentLangDisplay');
-    if (currentLangDisplay) {
-      const currentLang = i18n.getCurrentLanguage().toUpperCase();
-      currentLangDisplay.textContent = currentLang;
-    }
-  }
-
-  // Listen for language changes
-  window.addEventListener('languageChanged', () => {
-    if (window.location.pathname === '/login') {
-      updateLanguageDisplay();
-    }
-  });
-
-  // Initial language update
-  updateLanguageDisplay();
 }

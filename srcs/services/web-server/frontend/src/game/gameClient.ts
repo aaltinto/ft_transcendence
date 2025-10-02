@@ -213,25 +213,23 @@ export default class PongGameClient {
     const modeScreen = document.createElement("div");
     modeScreen.id = "modeSelectionScreen";
     modeScreen.className = "text-center mb-8";
-    
-    // Use i18n system instead of old language system
-    const i18n = window.i18n;
+    const lang = window.languages?.[window.currentLanguage!] || {};
     
     modeScreen.innerHTML = `
       <div class="game-card rounded-2xl p-8 max-w-md mx-auto">
-        <h3 class="text-3xl font-bold mb-6 text-center text-purple-300" data-i18n="gameModeSelection">${i18n ? i18n.t('gameModeSelection') : '🎮 Oyun Modu Seçin'}</h3>
+        <h3 class="text-3xl font-bold mb-6 text-center text-purple-300">${lang.gameModeSelection || "🎮 Oyun Modu Seçin"}</h3>
         <div class="space-y-4">
-          <button id="localModeBtn" class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg" data-i18n="localGameMode">
-            ${i18n ? i18n.t('localGameMode') : '🏠 Yerel Oyun (2 Kişi)'}
-            <div class="text-sm opacity-75 mt-1" data-i18n="localGameDesc">${i18n ? i18n.t('localGameDesc') : 'Aynı bilgisayarda arkadaşınla oyna'}</div>
+          <button id="localModeBtn" class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+            ${lang.localGameMode || "🏠 Yerel Oyun (2 Kişi)"}
+            <div class="text-sm opacity-75 mt-1">${lang.localGameDesc || "Aynı bilgisayarda arkadaşınla oyna"}</div>
           </button>
-          <button id="onlineModeBtn" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg" data-i18n="onlineGameMode">
-            ${i18n ? i18n.t('onlineGameMode') : '🌐 Online Oyun'}
-            <div class="text-sm opacity-75 mt-1" data-i18n="onlineGameDesc">${i18n ? i18n.t('onlineGameDesc') : 'İnternette rastgele rakiple oyna'}</div>
+          <button id="onlineModeBtn" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+            ${lang.onlineGameMode || "🌐 Online Oyun"}
+            <div class="text-sm opacity-75 mt-1">${lang.onlineGameDesc || "İnternette rastgele rakiple oyna"}</div>
           </button>
-          <button id="tournamentModeBtn" class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg" data-i18n="tournamentMode">
-            ${i18n ? i18n.t('tournamentMode') : '🏆 Turnuva Modu'}
-            <div class="text-sm opacity-75 mt-1" data-i18n="tournamentModeDesc">${i18n ? i18n.t('tournamentModeDesc') : '4 veya 8 kişilik tek eleme turnuva'}</div>
+          <button id="tournamentModeBtn" class="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+            ${lang.tournamentMode || "🏆 Turnuva Modu"}
+            <div class="text-sm opacity-75 mt-1">${lang.tournamentModeDesc || "4 veya 8 kişilik tek eleme turnuva"}</div>
           </button>
         </div>
       </div>

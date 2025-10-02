@@ -2,6 +2,13 @@ import { navigateTo } from "../router";
 import fetchWithAuth from "../utils/fetch";
 import { qs } from "../utils/qs";
 
+declare global {
+  interface Window {
+    languages?: any;
+    currentLanguage?: string;
+  }
+}
+
 interface SearchResult {
   id: number;
   username: string;
@@ -22,6 +29,49 @@ class Searchbar {
     this.searchInput = searchInput;
     this.searchResultsList = searchResultsList;
     this.searchResults = searchResults;
+    
+    // Searchbar için çeviri sistemi
+    this.initializeLanguages();
+  }
+
+  private initializeLanguages() {
+    if (!window.languages) {
+      window.languages = {
+        tr: {},
+        en: {},
+        ru: {}
+      };
+    }
+
+    // Searchbar için çevirileri ekle/güncelle
+    Object.assign(window.languages.tr, {
+      userNotFound: "Kullanıcı bulunamadı",
+      tryDifferentSearch: "Farklı bir arama terimi deneyin",
+      searchError: "Arama sırasında hata oluştu",
+      online: "Çevrimiçi",
+      offline: "Çevrimdışı"
+    });
+
+    Object.assign(window.languages.en, {
+      userNotFound: "User not found",
+      tryDifferentSearch: "Try a different search term",
+      searchError: "An error occurred during search",
+      online: "Online",
+      offline: "Offline"
+    });
+
+    Object.assign(window.languages.ru, {
+      userNotFound: "Пользователь не найден",
+      tryDifferentSearch: "Попробуйте другой поисковый запрос",
+      searchError: "Произошла ошибка во время поиска",
+      online: "Онлайн",
+      offline: "Оффлайн"
+    });
+
+    // Varsayılan dil ayarı
+    if (!window.currentLanguage) {
+      window.currentLanguage = localStorage.getItem('language') || "tr";
+    }
   }
 
   close() {
@@ -32,12 +82,14 @@ class Searchbar {
   displaySearchResults(results: SearchResult[]) {
     if (!this.searchResultsList || !this.searchResults) return;
 
+    const lang = window.languages![window.currentLanguage!];
+
     if (results.length === 0) {
       this.searchResultsList.innerHTML = `
             <div class="p-4 text-center text-gray-400">
             <div class="text-3xl mb-2">🔍</div>
-            <p>Kullanıcı bulunamadı</p>
-            <p class="text-xs mt-1 text-gray-500">Farklı bir arama terimi deneyin</p>
+            <p data-lang="userNotFound">${lang.userNotFound || "Kullanıcı bulunamadı"}</p>
+            <p class="text-xs mt-1 text-gray-500" data-lang="tryDifferentSearch">${lang.tryDifferentSearch || "Farklı bir arama terimi deneyin"}</p>
             </div>
             `;
     } else {
@@ -72,8 +124,10 @@ class Searchbar {
                       user.status === "online"
                         ? "text-green-400"
                         : "text-gray-400"
-                    }">${
-            user.status === "online" ? "Çevrimiçi" : "Çevrimdışı"
+                    }" data-lang="${user.status === "online" ? "online" : "offline"}">${
+            user.status === "online" ? 
+            (lang.online || "Çevrimiçi") : 
+            (lang.offline || "Çevrimdışı")
           }</span>
                     </div>
                     </div>
@@ -130,12 +184,26 @@ class Searchbar {
       this.displaySearchResults(data.results || []);
     } catch (error) {
       console.error("Search error:", error);
+      const lang = window.languages![window.currentLanguage!];
       this.searchResultsList.innerHTML = `
-                    <div class="p-4 text-center text-red-400">
-                    Arama sırasında hata oluştu
+                    <div class="p-4 text-center text-red-400" data-lang="searchError">
+                    ${lang.searchError || "Arama sırasında hata oluştu"}
                     </div>
                     `;
     }
+  }
+  
+  // Dil güncelleme fonksiyonu
+  updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    
+    // data-lang attribute'lu elementleri güncelle
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+    
+    console.log('Searchbar dil güncellendi:', window.currentLanguage);
   }
 }
 
@@ -143,7 +211,7 @@ export function searchbar() {
   const searchInput = qs("#userSearchInput") as HTMLInputElement;
   const searchResultsList = qs("#searchResultsList");
   const searchResults = qs("#searchResults");
-  let searchTimeout: NodeJS.Timeout | undefined = undefined;
+  let searchTimeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
   const searchAction = new Searchbar(
     searchInput,
@@ -183,5 +251,8 @@ export function searchbar() {
         searchResults.classList.add("hidden");
       }
     });
+
+    // Global updateLanguageDisplay fonksiyonunu export et
+    (window as any).updateSearchbarLanguageDisplay = searchAction.updateLanguageDisplay.bind(searchAction);
   }
 }

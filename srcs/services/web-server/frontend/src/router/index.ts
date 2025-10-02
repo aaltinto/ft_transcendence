@@ -8,7 +8,6 @@ import { ProfilePage } from "../pages/Profile";
 import { ChatPage } from "../pages/Chat";
 import { ForgotPassword } from "../pages/forgetPassword";
 import { GoogleErrorPage } from "../pages/GoogleError";
-import { I18nTestPage } from "../pages/I18nTest";
 import token from "../utils/token";
 import fetchWithAuth from "../utils/fetch";
 import { Navbar, getNavbar } from '../components/Navbar';
@@ -41,7 +40,6 @@ const routes = [
   { path: "/register", component: RegisterPage, requiresAuth: false },
   { path: "/verify-2fa", component: Verify2FAPage, requiresAuth: false },
   { path: "/forgot-my-password", component: ForgotPassword, requiresAuth: false },
-  { path: "/i18n-test", component: I18nTestPage, requiresAuth: false },
 ];
 
 let intervalId: ReturnType<typeof setInterval> | null = null;

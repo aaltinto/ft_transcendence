@@ -1,16 +1,7 @@
 import { navigateTo } from "../router";
-import { i18n } from "../utils/i18n";
 
 export function RegisterPage() {
   const app = document.querySelector<HTMLDivElement>("#app")!;
-  
-  // Initialize i18n system
-  if (!window.i18n) {
-    window.i18n = i18n;
-  }
-  
-  // Set page title
-  document.title = i18n.t('registerTitle');
 
   // Register sayfası için dil desteği
   if (!window.languages) {
@@ -96,7 +87,7 @@ export function RegisterPage() {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
               </svg>
             </div>
-            <h2 class="text-2xl font-bold text-white mb-2" data-i18n="createAccount">Hesap Oluştur</h2>
+            <h2 class="text-2xl font-bold text-white mb-2" data-lang="createAccount">Hesap Oluştur</h2>
             <p class="text-gray-300 text-sm">Yeni hesabınızı oluşturun</p>
           </div>
 
@@ -104,7 +95,7 @@ export function RegisterPage() {
           <form id="registerForm" class="space-y-6">
             <!-- Username Input -->
             <div class="space-y-2">
-              <label for="username" class="block text-sm font-medium text-gray-200" data-i18n="username">Kullanıcı Adı</label>
+              <label for="username" class="block text-sm font-medium text-gray-200" data-lang="username">Kullanıcı Adı</label>
               <div class="relative">
                 <input 
                   type="text" 
@@ -125,7 +116,7 @@ export function RegisterPage() {
 
             <!-- Email Input -->
             <div class="space-y-2">
-              <label for="email" class="block text-sm font-medium text-gray-200" data-i18n="email">E-posta</label>
+              <label for="email" class="block text-sm font-medium text-gray-200" data-lang="email">E-posta</label>
               <div class="relative">
                 <input 
                   type="email" 
@@ -146,7 +137,7 @@ export function RegisterPage() {
 
             <!-- Password Input -->
             <div class="space-y-2">
-              <label for="password" class="block text-sm font-medium text-gray-200" data-i18n="password">Şifre</label>
+              <label for="password" class="block text-sm font-medium text-gray-200" data-lang="password">Şifre</label>
               <div class="relative">
                 <input 
                   type="password" 
@@ -168,7 +159,7 @@ export function RegisterPage() {
             <button 
               type="submit" 
               class="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
-              data-i18n="registerButton"
+              data-lang="registerButton"
             >
               Kayıt Ol
             </button>
@@ -179,8 +170,8 @@ export function RegisterPage() {
 
           <!-- Login Link -->
           <div class="text-center mt-6">
-            <span class="text-gray-300" data-i18n="alreadyHaveAccount">Zaten bir hesabın var mı?</span>
-            <a href="/login" data-link class="ml-2 text-blue-400 hover:text-blue-300 font-semibold transition-colors duration-200" data-i18n="loginLink">Giriş Yap</a>
+            <span class="text-gray-300" data-lang="alreadyHaveAccount">Zaten bir hesabın var mı?</span>
+            <a href="/login" data-link class="ml-2 text-blue-400 hover:text-blue-300 font-semibold transition-colors duration-200" data-lang="loginLink">Giriş Yap</a>
           </div>
         </div>
       </div>
@@ -190,10 +181,43 @@ export function RegisterPage() {
   // Body class'ını temizle (Tailwind kullanıyoruz)
   document.body.className = '';
 
-  // Initialize i18n system
-  if (!window.i18n) {
-    window.i18n = i18n;
+  // Dil güncelleme fonksiyonu
+  function updateLanguageDisplay() {
+    const lang = window.languages![window.currentLanguage!];
+    document.title = lang.title || "Transcendence - Register";
+    
+    // data-lang attribute'lu elementleri güncelle
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
+
+    // Placeholder'ları güncelle
+    document.querySelectorAll("[data-lang-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-lang-placeholder")!;
+      if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
+    });
+
+    // Mevcut dil göstergesini güncelle
+    const currentLangDisplay = document.getElementById('currentLangDisplay');
+    if (currentLangDisplay) {
+      const langNames = { tr: 'TR', en: 'EN', ru: 'RU' };
+      currentLangDisplay.textContent = langNames[window.currentLanguage as keyof typeof langNames] || 'TR';
+    }
   }
+
+  // Dil değiştirme fonksiyonları
+  function changeLanguage(code: string) {
+    window.currentLanguage = code;
+    updateLanguageDisplay();
+    
+    // Dropdown'u gizle
+    const dropdown = document.getElementById('languageOptions');
+    if (dropdown) dropdown.classList.add('hidden');
+  }
+
+  // Dil güncelleme fonksiyonunu çalıştır
+  updateLanguageDisplay();
 
   // Dil seçici event listeners
   const languageToggle = document.getElementById('languageToggle');
@@ -210,7 +234,7 @@ export function RegisterPage() {
       option.addEventListener('click', (e) => {
         e.stopPropagation();
         const code = option.getAttribute('data-lang-code')!;
-        i18n.setLanguage(code as any);
+        changeLanguage(code);
       });
     });
 
@@ -287,30 +311,7 @@ export function RegisterPage() {
     } finally {
     // Re-enable button and restore text
     submitBtn.disabled = false;
-    submitBtn.innerHTML = i18n.t('registerButton');
+    submitBtn.innerHTML = window.languages[window.currentLanguage!].registerButton || "Kayıt Ol";
   }
 });
-
-  // Language update function
-  function updateLanguageDisplay() {
-    document.title = i18n.t('registerTitle');
-    i18n.updateDOM();
-    
-    // Update language display button
-    const currentLangDisplay = document.getElementById('currentLangDisplay');
-    if (currentLangDisplay) {
-      const currentLang = i18n.getCurrentLanguage().toUpperCase();
-      currentLangDisplay.textContent = currentLang;
-    }
-  }
-
-  // Listen for language changes
-  window.addEventListener('languageChanged', () => {
-    if (window.location.pathname === '/register') {
-      updateLanguageDisplay();
-    }
-  });
-
-  // Initial language update
-  updateLanguageDisplay();
 }

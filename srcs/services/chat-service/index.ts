@@ -55,9 +55,11 @@ const chatController = new ChatController(connectionManager);
 
 registerRestApiRoutes(app, chatController);
 
+// WS root endpoint (nginx/gateway üzerinden '/chat-ws' buraya düşer)
 app.register(async function (fastify: any) {
     fastify.get('/', { websocket: true }, async (connection: any, req: any) => {
         try {
+            // 1) Tercih edilen yol: bilet ile kimlik (query: ?ticket=...)
             const url = req.url || '';
             const urlParams = new URLSearchParams(url.split('?')[1] || '');
             const ticket = urlParams.get('ticket');
@@ -93,6 +95,7 @@ app.register(async function (fastify: any) {
                     return;
                 }
             } else {
+                // 2) Alternatif: HMAC başlıkları (gateway WS header forward varsa)
                 const data = req.headers['x-user-data'] as string | undefined;
                 const sig = req.headers['x-user-sig'] as string | undefined;
                 const issuer = req.headers['x-auth-issued-by'] as string | undefined;
@@ -168,6 +171,7 @@ app.register(async function (fastify: any) {
     });
 });
 
+// İkinci WS endpoint (/ws) – sadece ticket tabanlı kimlik doğrulama
 app.register(async function (fastify) {
     fastify.get('/ws', { websocket: true }, async (connection: any, req: any) => {
         const url = (req as any).url || '';

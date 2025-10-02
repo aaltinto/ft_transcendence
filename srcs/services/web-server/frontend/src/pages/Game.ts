@@ -3,7 +3,6 @@ import PongGameClient from "../game/gameClient";
 import tokenClass from "../utils/token";
 import { chatAPI } from "../utils/chatApi";
 import { Navbar } from "../components/Navbar";
-import { i18n } from "../utils/i18n";
 
 declare global {
   interface Window {
@@ -17,14 +16,6 @@ export async function GamePage() {
   const Token = new tokenClass();
   
   Navbar();
-  
-  // Initialize i18n system
-  if (!window.i18n) {
-    window.i18n = i18n;
-  }
-  
-  // Set page title
-  document.title = i18n.t('gameTitle');
   
   const token = Token.getToken();
   if (!token) {
@@ -57,43 +48,43 @@ export async function GamePage() {
   }
 
   Object.assign(window.languages.tr, {
-    classicPong: "🎮 Klasik Pong",
+    classicPong: "Klasik Pong",
     gameDescription: "Nostaljik pinpon oyununu oyna",
     player1: "Oyuncu 1",
     player2: "Oyuncu 2",
     wsKeysControl: "W/S tuşları",
     arrowKeysControl: "↑/↓ tuşları",
-    startGame: "🚀 Oyuna Başla",
-    pauseGame: "⏸️ Duraklat",
-    resetGame: "🔄 Yeniden Başlat",
-    controlsTitle: "🎮 Kontroller",
-    rulesTitle: "📋 Kurallar",
+    startGame: "Oyuna Başla",
+    pauseGame: "Duraklat",
+    resetGame: "Yeniden Başlat",
+    controlsTitle: "Kontroller",
+    rulesTitle: "Kurallar",
     rule1: "İlk 5 puana ulaşan kazanır",
     rule2: "Paddle ile topun hızını kontrol et",
     rule3: "Paddle'ın farklı yerlerine çarpma açısını değiştirir",
     rule4: "Gerçek zamanlı physics engine",
-    gameModeSelection: "🎮 Oyun Modu Seçin",
-    localGameMode: "🏠 Yerel Oyun (2 Kişi)",
+    gameModeSelection: "Oyun Modu Seçin",
+    localGameMode: "Yerel Oyun (2 Kişi)",
     localGameDesc: "Aynı bilgisayarda arkadaşınla oyna",
-    onlineGameMode: "🌐 Online Oyun",
+    onlineGameMode: "Online Oyun",
     onlineGameDesc: "İnternette rastgele rakiple oyna",
-    gameInviteCode: "🎯 Oyun Davet Kodu",
+    gameInviteCode: "Oyun Davet Kodu",
     enterInviteCode: "Davet kodunu girin...",
     joinWithCode: "Katıl",
     inviteCodeDesc: "Arkadaşınla oynamak için davet kodunu girin",
-    playWithFriend: "👥 Arkadaşınla Oyna",
+    playWithFriend: "Arkadaşınla Oyna",
     playWithFriendDesc: "Online arkadaşlarınla özel oyun",
-    tournamentMode: "🏆 Turnuva Modu", 
+    tournamentMode: "Turnuva Modu", 
     tournamentModeDesc: "4 veya 8 kişilik tek eleme turnuva",
     backToMenu: "Ana Menü",
     findOpponent: "Rakip Ara",
-    tournamentCenter: "🏆 Turnuva Merkezi",
+    tournamentCenter: "Turnuva Merkezi",
     copyId: "ID Kopyala",
     leaveTournament: "Ayrıl",
     create4Tournament: "4 Kişilik Turnuva Oluştur",
     create8Tournament: "8 Kişilik Turnuva Oluştur",
-    find4Tournament: "🔍 4'lü Turnuva Bul",
-    find8Tournament: "🔍 8'li Turnuva Bul",
+    find4Tournament: "4'lü Turnuva Bul",
+    find8Tournament: "8'li Turnuva Bul",
     tournamentIdPlaceholder: "Turnuva ID girin",
     joinTournament: "Katıl",
     participants: "Katılımcılar",
@@ -108,43 +99,43 @@ export async function GamePage() {
   });
 
   Object.assign(window.languages.en, {
-    classicPong: "🎮 Classic Pong",
+    classicPong: "Classic Pong",
     gameDescription: "Play the nostalgic ping pong game",
     player1: "Player 1",
     player2: "Player 2",
     wsKeysControl: "W/S keys",
     arrowKeysControl: "↑/↓ keys",
-    startGame: "🚀 Start Game",
-    pauseGame: "⏸️ Pause",
-    resetGame: "🔄 Reset",
-    controlsTitle: "🎮 Controls",
-    rulesTitle: "📋 Rules",
+    startGame: "Start Game",
+    pauseGame: "Pause",
+    resetGame: "Reset",
+    controlsTitle: "Controls",
+    rulesTitle: "Rules",
     rule1: "First to 5 points wins",
     rule2: "Control ball speed with paddle",
     rule3: "Different paddle positions change bounce angle",
     rule4: "Real-time physics engine",
-    gameModeSelection: "🎮 Select Game Mode",
-    localGameMode: "🏠 Local Game (2 Players)",
+    gameModeSelection: "Select Game Mode",
+    localGameMode: "Local Game (2 Players)",
     localGameDesc: "Play with your friend on same computer",
-    onlineGameMode: "🌐 Online Game",
+    onlineGameMode: "Online Game",
     onlineGameDesc: "Play with random opponent online",
-    gameInviteCode: "🎯 Game Invite Code",
+    gameInviteCode: "Game Invite Code",
     enterInviteCode: "Enter invite code...",
     joinWithCode: "Join",
     inviteCodeDesc: "Enter invite code to play with your friend",
-    playWithFriend: "👥 Play with Friend",
+    playWithFriend: "Play with Friend",
     playWithFriendDesc: "Private game with online friends",
-    tournamentMode: "🏆 Tournament Mode",
+    tournamentMode: "Tournament Mode",
     tournamentModeDesc: "4 or 8 player single elimination tournament",
     backToMenu: "Main Menu",
     findOpponent: "Find Opponent",
-    tournamentCenter: "🏆 Tournament Center",
+    tournamentCenter: "Tournament Center",
     copyId: "Copy ID",
     leaveTournament: "Leave",
     create4Tournament: "Create 4-Player Tournament",
     create8Tournament: "Create 8-Player Tournament",
-    find4Tournament: "🔍 Find 4-Player Tournament",
-    find8Tournament: "🔍 Find 8-Player Tournament",
+    find4Tournament: "Find 4-Player Tournament",
+    find8Tournament: "Find 8-Player Tournament",
     tournamentIdPlaceholder: "Enter Tournament ID",
     joinTournament: "Join",
     participants: "Participants",
@@ -159,43 +150,43 @@ export async function GamePage() {
   });
 
   Object.assign(window.languages.ru, {
-    classicPong: "🎮 Классический понг",
+    classicPong: "Классический понг",
     gameDescription: "Играйте в ностальгическую игру пинг-понг",
     player1: "Игрок 1",
     player2: "Игрок 2",
     wsKeysControl: "Клавиши W/S",
     arrowKeysControl: "Клавиши ↑/↓",
-    startGame: "🚀 Начать игру",
-    pauseGame: "⏸️ Пауза",
-    resetGame: "🔄 Сброс",
-    controlsTitle: "🎮 Управление",
-    rulesTitle: "📋 Правила",
+    startGame: "Начать игру",
+    pauseGame: "Пауза",
+    resetGame: "Сброс",
+    controlsTitle: "Управление",
+    rulesTitle: "Правила",
     rule1: "Первый до 5 очков выигрывает",
     rule2: "Управляйте скоростью мяча с помощью ракетки",
     rule3: "Разные позиции ракетки меняют угол отскока",
     rule4: "Физический движок в реальном времени",
-    gameModeSelection: "🎮 Выберите игровой режим",
-    localGameMode: "🏠 Локальная игра (2 игрока)",
+    gameModeSelection: "Выберите игровой режим",
+    localGameMode: "Локальная игра (2 игрока)",
     localGameDesc: "Играйте с другом на одном компьютере",
-    onlineGameMode: "🌐 Онлайн игра",
+    onlineGameMode: "Онлайн игра",
     onlineGameDesc: "Играйте со случайным противником онлайн",
-    gameInviteCode: "🎯 Код приглашения в игру",
+    gameInviteCode: "Код приглашения в игру",
     enterInviteCode: "Введите код приглашения...",
     joinWithCode: "Присоединиться",
     inviteCodeDesc: "Введите код приглашения, чтобы играть с другом",
-    playWithFriend: "👥 Играть с другом",
+    playWithFriend: "Играть с другом",
     playWithFriendDesc: "Приватная игра с друзьями онлайн",
-    tournamentMode: "🏆 Турнирный режим",
+    tournamentMode: "Турнирный режим",
     tournamentModeDesc: "Турнир на выбывание на 4 или 8 игроков",
     backToMenu: "Главное меню",
     findOpponent: "Найти противника",
-    tournamentCenter: "🏆 Турнирный центр",
+    tournamentCenter: "Турнирный центр",
     copyId: "Копировать ID",
     leaveTournament: "Покинуть",
     create4Tournament: "Создать турнир на 4 игрока",
     create8Tournament: "Создать турнир на 8 игроков", 
-    find4Tournament: "🔍 Найти турнир на 4 игрока",
-    find8Tournament: "🔍 Найти турнир на 8 игроков",
+    find4Tournament: "Найти турнир на 4 игрока",
+    find8Tournament: "Найти турнир на 8 игроков",
     tournamentIdPlaceholder: "Введите ID турнира",
     joinTournament: "Присоединиться",
     participants: "Участники",
@@ -227,14 +218,14 @@ export async function GamePage() {
             <div class="flex justify-center items-center space-x-16">
               <div class="text-center">
                 <div class="text-7xl font-bold text-red-400 mb-3 drop-shadow-lg" id="player1Score">0</div>
-                <div class="text-2xl font-semibold text-red-300 mb-2" data-i18n="player1">Oyuncu 1</div>
-                <div class="text-sm text-gray-400 bg-gray-700/50 px-3 py-1 rounded-full" data-i18n="wsKeysControl">W/S tuşları</div>
+                <div class="text-2xl font-semibold text-red-300 mb-2" data-lang="player1">Oyuncu 1</div>
+                <div class="text-sm text-gray-400 bg-gray-700/50 px-3 py-1 rounded-full" data-lang="wsKeysControl">W/S tuşları</div>
               </div>
               <div class="text-5xl opacity-50 font-bold text-white">VS</div>
               <div class="text-center">
                 <div class="text-7xl font-bold text-blue-400 mb-3 drop-shadow-lg" id="player2Score">0</div>
-                <div class="text-2xl font-semibold text-blue-300 mb-2" data-i18n="player2">Oyuncu 2</div>
-                <div class="text-sm text-gray-400 bg-gray-700/50 px-3 py-1 rounded-full" data-i18n="arrowKeysControl">↑/↓ tuşları</div>
+                <div class="text-2xl font-semibold text-blue-300 mb-2" data-lang="player2">Oyuncu 2</div>
+                <div class="text-sm text-gray-400 bg-gray-700/50 px-3 py-1 rounded-full" data-lang="arrowKeysControl">↑/↓ tuşları</div>
               </div>
             </div>
           </div>
@@ -244,7 +235,7 @@ export async function GamePage() {
         <div class="text-center mb-8" id="gameInviteSection">
           <div class="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 border border-gray-700 shadow-2xl">
             <div class="bg-gray-700/50 rounded-xl p-4 border border-gray-600">
-              <h3 class="text-lg font-semibold text-white mb-3" data-i18n="gameInviteCode">🎯 Oyun Davet Kodu</h3>
+              <h3 class="text-lg font-semibold text-white mb-3" data-lang="gameInviteCode">🎯 Oyun Davet Kodu</h3>
               <div class="flex space-x-2">
                 <input 
                   type="text" 
@@ -256,25 +247,25 @@ export async function GamePage() {
                 <button 
                   id="joinWithCodeBtn" 
                   class="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 px-6 py-2 rounded-lg font-bold text-white transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
-                  data-i18n="joinWithCode"
+                  data-lang="joinWithCode"
                 >
                   Katıl
                 </button>
               </div>
-              <p class="text-gray-400 text-xs mt-2" data-i18n="inviteCodeDesc">Arkadaşınla oynamak için davet kodunu girin</p>
+              <p class="text-gray-400 text-xs mt-2" data-lang="inviteCodeDesc">Arkadaşınla oynamak için davet kodunu girin</p>
             </div>
           </div>
         </div>
 
         <!-- Game Controls (initially hidden) -->
         <div class="flex justify-center space-x-6 mb-8 hidden" id="gameControls">
-          <button id="startBtn" class="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 px-10 py-4 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white" data-i18n="startGame">
+          <button id="startBtn" class="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 px-10 py-4 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white" data-lang="startGame">
             🚀 Oyuna Başla
           </button>
-          <button id="pauseBtn" class="bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 px-10 py-4 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white" data-i18n="pauseGame">
+          <button id="pauseBtn" class="bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 px-10 py-4 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white" data-lang="pauseGame">
             ⏸️ Duraklat
           </button>
-          <button id="resetBtn" class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 px-10 py-4 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white" data-i18n="resetGame">
+          <button id="resetBtn" class="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 px-10 py-4 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl text-white" data-lang="resetGame">
             🔄 Yeniden Başlat
           </button>
         </div>
@@ -410,6 +401,7 @@ export async function GamePage() {
 
   async function loadFriendsForGame() {
     const friendList = document.getElementById('friendList');
+    const lang = window.languages?.[window.currentLanguage!] || {};
     
     if (!friendList) return;
     
@@ -429,8 +421,8 @@ export async function GamePage() {
         friendList.innerHTML = `
           <div class="text-center py-8">
             <div class="text-6xl mb-4">😴</div>
-            <p class="text-gray-300 font-semibold text-lg">${i18n.t('noResults')}</p>
-            <p class="text-sm text-gray-400 mt-2">${i18n.t('offline')}</p>
+            <p class="text-gray-300 font-semibold text-lg">${lang.noOnlineFriends || 'Online arkadaş yok'}</p>
+            <p class="text-sm text-gray-400 mt-2">${lang.noOnlineFriendsDesc || 'Şu anda online olan arkadaşınız bulunmuyor'}</p>
           </div>
         `;
         
@@ -452,7 +444,7 @@ export async function GamePage() {
               </div>
               <div>
                 <div class="font-semibold text-white text-lg">${friend.username}</div>
-                <div class="text-sm text-green-400 font-medium">🟢 ${i18n.t('online')}</div>
+                <div class="text-sm text-green-400 font-medium">🟢 ${lang.online || 'Online'}</div>
               </div>
             </label>
           </div>
@@ -466,8 +458,8 @@ export async function GamePage() {
       friendList.innerHTML = `
         <div class="text-center py-8">
           <div class="text-6xl mb-4">❌</div>
-          <p class="text-gray-300 font-semibold text-lg">${i18n.t('networkError')}</p>
-          <p class="text-sm text-gray-400 mt-2">${i18n.t('error')}</p>
+          <p class="text-gray-300 font-semibold text-lg">Arkadaş listesi yüklenemedi</p>
+          <p class="text-sm text-gray-400 mt-2">Lütfen daha sonra tekrar deneyin</p>
         </div>
       `;
     }
@@ -476,36 +468,18 @@ export async function GamePage() {
   (window as any).loadFriendsForGame = loadFriendsForGame;
 
   function updateLanguageDisplay() {
-    // Update page title
-    document.title = i18n.t('gameTitle');
+    if (!window.languages || !window.currentLanguage) return;
     
-    // Update DOM using i18n system
-    i18n.updateDOM();
-    
-    // Update game mode selection screen if it exists
-    const modeSelectionScreen = document.getElementById('modeSelectionScreen');
-    if (modeSelectionScreen && window.__gameClient) {
-      window.__gameClient.createModeSelectionScreen();
-    }
-    
-    // Update friends list if it exists
-    const friendList = document.getElementById('friendList');
-    if (friendList) {
-      loadFriendsForGame();
-    }
+    const lang = window.languages[window.currentLanguage];
+    document.title = lang.title || "Transcendence - Game";
+
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const key = el.getAttribute("data-lang")!;
+      if (lang[key]) el.textContent = lang[key];
+    });
   }
 
   (window as any).updateGameLanguageDisplay = updateLanguageDisplay;
-
-  // Listen for language changes
-  window.addEventListener('languageChanged', () => {
-    if (window.location.pathname === '/game') {
-      updateLanguageDisplay();
-    }
-  });
-
-  // Initial language update
-  updateLanguageDisplay();
 
   window.updateDebugInfo = function (info: any) {
     Object.keys(info).forEach(key => {
