@@ -7,7 +7,7 @@ interface GameConnection {
   socket: SocketStream;
   gameId?: string;
   playerId?: string;
-  userId?: string; // string olarak değiştir
+  userId?: string;
   username?: string;
   isAuthenticated: boolean;
 }
@@ -31,7 +31,7 @@ export class GameManager {
   private jwtValidator: JWTValidator;
   private tournamentManager: TournamentManager;
   private readonly BACKEND_URL: string;
-  private currentJwtToken?: string; // Store current JWT token
+  private currentJwtToken?: string;
 
   constructor() {
     // Docker container içinde API Gateway servis adını kullan
@@ -177,7 +177,7 @@ export class GameManager {
       return { success: false, error: 'Game is full' };
     }
 
-    const playerId = game.addPlayer(username); // NEW: Pass username
+    const playerId = game.addPlayer(username);
     if (playerId) {
       return { success: true, playerId };
     }
@@ -185,14 +185,12 @@ export class GameManager {
     return { success: false, error: 'Could not join game' };
   }
 
-  // Otomatik eşleştirme sistemi
   findOrCreateGame(connectionId: string): { gameId: string; playerId: string } {
     const connection = this.connections.get(connectionId);
     const username = connection?.username;
 
-    // Bekleyen oyun var mı kontrol et - SADECE invite code OLMAYAN oyunları ara
     for (const [gameId, game] of this.games) {
-      // NEW: Skip games with invite codes - they should only be joined via code
+      // Skip games with invite codes - they should only be joined via code
       if (game.getInviteCode()) {
         continue;
       }
@@ -205,7 +203,6 @@ export class GameManager {
             connection.playerId = playerId;
           }
 
-          // İki oyuncu da hazır olunca oyunu başlat
           setTimeout(() => {
             this.broadcastToGame(gameId, {
               type: 'game_ready',
@@ -219,7 +216,7 @@ export class GameManager {
       }
     }
 
-    // Yeni oyun oluştur - WITHOUT invite code (normal matchmaking)
+    // WITHOUT invite code (normal matchmaking)
     const gameId = this.createGame();
     const game = this.games.get(gameId)!;
     const playerId = game.addPlayer(username)!;
@@ -520,7 +517,7 @@ export class GameManager {
     }
   }
 
-  // NEW: Find connection by user ID
+  // Find connection by user ID
   private findConnectionByUserId(userId: string): GameConnection | null {
     for (const [, connection] of this.connections) {
       if (connection.userId === userId && connection.isAuthenticated) {
@@ -533,7 +530,6 @@ export class GameManager {
   private handleMessage(connectionId: string, data: any) {
     const connection = this.connections.get(connectionId);
 
-    // Sadece doğrulanmış bağlantılar mesaj gönderebilir
     if (!connection?.isAuthenticated) {
       console.warn('Unauthenticated connection attempt:', connectionId);
       return;
@@ -616,7 +612,7 @@ export class GameManager {
 
   private handleJoinGame(connectionId: string, gameId: string) {
     const connection = this.connections.get(connectionId);
-    const result = this.joinGame(gameId, connection?.username); // NEW: Pass username
+    const result = this.joinGame(gameId, connection?.username);
 
     if (connection && result.success) {
       connection.gameId = gameId;
@@ -641,7 +637,6 @@ export class GameManager {
 
     const game = this.games.get(connection.gameId);
     if (game) {
-      // Input'u hemen işle, buffer'lama
       game.handlePlayerInput(connection.playerId, payload.input);
     }
   }
@@ -669,10 +664,8 @@ export class GameManager {
   private handlePlayerDisconnect(connectionId: string) {
     const connection = this.connections.get(connectionId);
     if (connection?.gameId) {
-      // Oyuncuyu oyundan çıkar
       this.removePlayerFromGame(connection.gameId, connection.playerId);
 
-      // Connection'ı temizle
       connection.gameId = undefined;
       connection.playerId = undefined;
     }
@@ -681,7 +674,7 @@ export class GameManager {
   private handleDisconnection(connectionId: string) {
     const connection = this.connections.get(connectionId);
 
-    // NEW: Check if disconnected player was in a tournament match
+    // Check if disconnected player was in a tournament match
     let tournamentGameId: string | undefined;
     let opponentConnectionId: string | undefined;
 
@@ -729,14 +722,14 @@ export class GameManager {
       this.removePlayerFromGame(connection.gameId, connection.playerId);
     }
 
-    // NEW: Handle tournament disconnection
+    // Handle tournament disconnection
     this.handleTournamentDisconnection(connectionId);
 
     this.connections.delete(connectionId);
     console.log(`Connection ${connectionId} removed`);
   }
 
-  // NEW: Handle tournament-specific disconnection logic
+  // Handle tournament-specific disconnection logic
   private handleTournamentDisconnection(connectionId: string) {
     try {
       // Get all tournaments where this player might be
@@ -823,12 +816,10 @@ export class GameManager {
     }
   }
 
-  // saveMatchResult metodunu tamamen yeniden yazıyoruz
   private async saveMatchResult(gameId: string, gameState: any) {
     try {
       console.log(`Saving match result for game ${gameId}`);
 
-      // Game state direkt parametre olarak alınıyor, artık games.get'e gerek yok
       if (!gameState || !gameState.winner) {
         console.error(`Game state or winner not available for game ${gameId}`);
         return;
@@ -876,19 +867,18 @@ export class GameManager {
 
         if (winnerPlayerId === player1Id) {
           tournamentPointP1 = points;
-          tournamentPointP2 = 1; // Changed from 0 to 1 - minimum point for loser
+          tournamentPointP2 = 1;
         } else if (winnerPlayerId === player2Id) {
-          tournamentPointP1 = 1; // Changed from 0 to 1 - minimum point for loser
+          tournamentPointP1 = 1;
           tournamentPointP2 = points;
         } else {
-          // Fallback - no clear winner (shouldn't happen)
           tournamentPointP1 = 1;
           tournamentPointP2 = 1;
         }
 
         console.log(`Tournament points - P1: ${tournamentPointP1}, P2: ${tournamentPointP2}`);
       } else {
-        // Normal PvP match: no tournament data - use null
+        // PvP match: no tournament data - use null
         tournamentId = null;
         tournamentPointP1 = null;
         tournamentPointP2 = null;
@@ -920,7 +910,6 @@ export class GameManager {
       console.log(`Match result saved successfully for game ${gameId} [${isTournamentMatch ? 'TOURNAMENT' : 'PVP'}]`);
     } catch (error) {
       console.error(`Error saving match result for game ${gameId}:`, error);
-      // Don't throw - just log
     }
   }
 
@@ -957,16 +946,15 @@ export class GameManager {
       }
     } catch (error) {
       console.error('Error sending match to backend:', error);
-      //throw error;
     }
   }
 
   // Helper function to calculate tournament points based on round
   private calculateTournamentPoints(round: number): number {
     switch (round) {
-      case 1: return 10; // Quarter Final or Semi Final (for 4-player)
-      case 2: return 20; // Semi Final (for 8-player) or Final (for 4-player)
-      case 3: return 30; // Final (for 8-player)
+      case 1: return 10;
+      case 2: return 20;
+      case 3: return 30;
       default: return 1;
     }
   }
@@ -985,7 +973,7 @@ export class GameManager {
     for (const [connectionId, connection] of this.connections) {
       if (connection.gameId === gameId) {
         try {
-          if (connection.socket.socket.readyState === 1) { // OPEN
+          if (connection.socket.socket.readyState === 1) {
             connection.socket.socket.send(JSON.stringify(message));
           } else {
             connectionsToRemove.push(connectionId);
@@ -997,13 +985,12 @@ export class GameManager {
       }
     }
 
-    // Kopuk bağlantıları temizle
     connectionsToRemove.forEach(connectionId => {
       this.connections.delete(connectionId);
     });
   }
 
-  // NEW: Handle join game with invite code
+  // Handle join game with invite code
   private handleJoinGameWithCode(connectionId: string, payload: any) {
     const connection = this.connections.get(connectionId);
     if (!connection?.isAuthenticated) {
@@ -1067,7 +1054,7 @@ export class GameManager {
 
         console.log(`User ${connection.userId} joined existing game ${gameId} with code ${code}`);
 
-        // NEW: Notify the first player (who created the game) that opponent joined
+        // Notify the first player (who created the game) that opponent joined
         for (const [otherConnId, otherConn] of this.connections) {
           if (otherConn.gameId === gameId && otherConnId !== connectionId) {
             otherConn.socket.socket.send(JSON.stringify({
@@ -1080,7 +1067,7 @@ export class GameManager {
           }
         }
 
-        // NEW: Now both players are in the game - start it IMMEDIATELY (removed setTimeout delay)
+        // Now both players are in the game - start it IMMEDIATELY (removed setTimeout delay)
         if (existingGame.getPlayerCount() === 2) {
           console.log(`Game ${gameId} now has 2 players - starting game immediately with countdown`);
 

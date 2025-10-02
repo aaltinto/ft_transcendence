@@ -2,17 +2,17 @@ export type TournamentSize = 4 | 8;
 
 interface TournamentPlayer {
   connectionId: string;
-  userId?: string; // string olarak değiştir
+  userId?: string;
   username?: string;
 }
 
 interface MatchNode {
   id: string;
-  round: number; // 1=QF (for 8), 2=SF, 3=Final (8); for 4: 1=SF, 2=Final
-  players: (TournamentPlayer | null)[]; // [A,B]
+  round: number;
+  players: (TournamentPlayer | null)[];
   gameId?: string;
   winner?: TournamentPlayer | null;
-  nextMatchId?: string; // winner advances to next match (fills nextMatch.players[slot])
+  nextMatchId?: string;
   nextSlot?: 0 | 1;
 }
 
@@ -35,7 +35,7 @@ export class TournamentManager {
   private tournaments: Map<string, Tournament> = new Map();
   private hooks: TournamentHooks;
   private readonly BACKEND_URL: string;
-  private jwtToken?: string; // Add JWT token storage
+  private jwtToken?: string;
 
   constructor(hooks: TournamentHooks, jwtToken?: string) {
     this.hooks = hooks;
@@ -80,12 +80,12 @@ export class TournamentManager {
     return { ok: true, tournament: t };
   }
 
-  // NEW: Get all tournaments (for disconnection handling)
+  // Get all tournaments (for disconnection handling)
   getAllTournaments(): Tournament[] {
     return Array.from(this.tournaments.values());
   }
 
-  // NEW: Enhanced leave tournament with disconnection handling
+  // Enhanced leave tournament with disconnection handling
   leaveTournament(tournamentId: string, connectionId: string) {
     const t = this.tournaments.get(tournamentId);
     if (!t)
@@ -113,7 +113,7 @@ export class TournamentManager {
     return { ok: false, error: 'Cannot leave tournament in current state' };
   }
 
-  // NEW: Handle player forfeit in running tournament
+  // Handle player forfeit in running tournament
   private handlePlayerForfeit(tournament: Tournament, connectionId: string): { ok: boolean; error?: string } {
     try {
       // Find if player is in any active match
@@ -129,7 +129,7 @@ export class TournamentManager {
         if (opponent) {
           // Award victory to opponent
           activeMatch.winner = opponent;
-          activeMatch.gameId = undefined; // Clear game reference
+          activeMatch.gameId = undefined;
 
           console.log(`Player ${connectionId} forfeited, awarding victory to ${opponent.connectionId}`);
 
@@ -177,7 +177,7 @@ export class TournamentManager {
     }
   }
 
-  // NEW: Enhanced broadcastTo method (expose it publicly)
+  // Enhanced broadcastTo method (expose it publicly)
   broadcastTo(connectionIds: string[], message: any) {
     this.hooks.broadcastTo(connectionIds, message);
   }
@@ -245,7 +245,6 @@ export class TournamentManager {
       }
     } catch (error) {
       console.error('Error saving tournament players:', error);
-      // Don't throw - log and continue
     }
   }
 
@@ -319,7 +318,6 @@ export class TournamentManager {
       }
     } catch (error) {
       console.error('Error saving tournament winner:', error);
-      // Don't throw - log and continue
     }
   }
 
@@ -363,7 +361,7 @@ export class TournamentManager {
             bracket: this.getPublicState(t.id)
           });
 
-          // Save tournament winner - USERNAME kullanıyoruz
+          // Save tournament winner
           const winnerId = winner.userId || winner.connectionId;
           await this.saveTournamentWinner(t.id, winnerId);
 
@@ -382,12 +380,12 @@ export class TournamentManager {
     }
   }
 
-  // NEW: Made public for GameManager access
+  // Made public for GameManager access
   public collectAllConnections(t: Tournament): string[] {
     return Array.from(new Set(t.players.map(p => p.connectionId)));
   }
 
-  // NEW: Made public for GameManager access
+  // Made public for GameManager access
   public async startMatchInternal(t: Tournament, m: MatchNode) {
     const a = m.players[0]!;
     const b = m.players[1]!;
