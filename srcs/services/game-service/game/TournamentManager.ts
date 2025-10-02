@@ -29,7 +29,6 @@ interface Tournament {
 interface TournamentHooks {
   startMatch: (tournamentId: string, matchId: string, a: TournamentPlayer, b: TournamentPlayer) => Promise<{ gameId: string }>;
   broadcastTo: (connectionIds: string[], message: any) => void;
-  // saveMatchResult KALDIRILDI - artık gerekli değil
 }
 
 export class TournamentManager {
@@ -250,25 +249,6 @@ export class TournamentManager {
     }
   }
 
-  // Update saveTournamentResult to NOT parse IDs as integers
-  // private async saveTournamentResult(tournamentId: string, matchId: string, winnerId: string) {
-  //   try {
-  //     const message = {
-  //       type: 'tournament_result',
-  //       data: {
-  //         tournament_id: tournamentId, // Keep as string
-  //         match_id: matchId, // Keep as string
-  //         winner_id: winnerId, // Keep as string (will be converted to int in backend if it's a number)
-  //         played_at: new Date().toISOString()
-  //       }
-  //     };
-
-  //     console.log(`Tournament result saved for tournament ${tournamentId}`);
-  //   } catch (error) {
-  //     console.error(`Error saving tournament result for tournament ${tournamentId}:`, error);
-  //   }
-  // }
-
   private async seedAndStart(t: Tournament) {
     t.state = 'running';
 
@@ -485,21 +465,4 @@ export class TournamentManager {
     }
     return target;
   }
-
-  // NEW: Get the round of a specific match in a tournament
-  //   getMatchRound(tournamentId: string, matchId: string): number | null {
-  //     const tournament = this.tournaments.get(tournamentId);
-  //     if (!tournament) {
-  //       console.error(`Tournament ${tournamentId} not found`);
-  //       return null;
-  //     }
-
-  //     const match = tournament.matches[matchId];
-  //     if (!match) {
-  //       console.error(`Match ${matchId} not found in tournament ${tournamentId}`);
-  //       return null;
-  //     }
-
-  //     return match.round;
-  //   }
 }

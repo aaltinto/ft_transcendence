@@ -441,30 +441,6 @@ export class GameManager {
     return null;
   }
 
-  // NEW: Handle friend game invitation message
-  private handleFriendGameInvite(connectionId: string, payload: any) {
-    const { targetUserId, inviterUserId } = payload;
-
-    if (!targetUserId || !inviterUserId) {
-      console.warn('Friend game invite missing user IDs');
-      return;
-    }
-
-    console.log(`Creating friend game between users ${inviterUserId} and ${targetUserId}`);
-    const result = this.createPrivateGame(inviterUserId, targetUserId);
-
-    if (!result.success) {
-      // Notify the requesting connection about the failure
-      const requestingConn = this.connections.get(connectionId);
-      if (requestingConn) {
-        requestingConn.socket.socket.send(JSON.stringify({
-          type: 'friend_game_error',
-          error: result.error
-        }));
-      }
-    }
-  }
-
   private handleMessage(connectionId: string, data: any) {
     const connection = this.connections.get(connectionId);
 
@@ -495,11 +471,6 @@ export class GameManager {
       case 'disconnect_player':
         this.handlePlayerDisconnect(connectionId);
         break;
-      // NEW: Handle friend game invitation
-      case 'friend_game_invite':
-        this.handleFriendGameInvite(connectionId, payload);
-        break;
-      // NEW: Handle join game with invite code
       case 'join_game_with_code':
         this.handleJoinGameWithCode(connectionId, payload);
         break;

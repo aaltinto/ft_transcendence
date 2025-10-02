@@ -344,12 +344,6 @@ export default class PongGameClient {
 
       // Connect WebSocket and show status
       this.connectWebSocket();
-
-      // KALDIRILDI: Otomatik oyun arama (auto-find game) burada başlatılmayacak
-      // Kullanıcı "Rakip Ara" butonuna basinca findMultiplayerGame çağrılacak
-      // setTimeout(() => {
-      //   if (this.ws && this.ws.readyState === WebSocket.OPEN) {…}
-      // }, 1500);
     }
   }
 
@@ -1940,42 +1934,6 @@ export default class PongGameClient {
     const onlineScoreSection = document.getElementById('onlineScoreSection');
     if (onlineScoreSection) (onlineScoreSection as HTMLElement).style.display = 'none';
   }
-  // NEW: Show play with friend button (only for online mode)
-  // private showPlayWithFriendButton() {
-  //   // Remove existing button if any
-  //   const existingBtn = document.getElementById('playWithFriendBtn');
-  //   if (existingBtn) existingBtn.remove();
-
-  //   const lang = window.languages?.[window.currentLanguage!] || {};
-  //   const playWithFriendBtn = document.createElement('button');
-  //   playWithFriendBtn.id = 'playWithFriendBtn';
-  //   playWithFriendBtn.className = 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 px-8 py-3 rounded-xl font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg';
-  //   playWithFriendBtn.setAttribute('data-lang', 'playWithFriend');
-  //   playWithFriendBtn.textContent = lang.playWithFriend || '👥 Arkadaşınla Oyna';
-
-  //   playWithFriendBtn.addEventListener('click', async () => {
-  //     const modal = document.getElementById('friendSelectModal');
-  //     if (modal) {
-  //       // Load friends list and show modal
-  //       if ((window as any).loadFriendsForGame) {
-  //         await (window as any).loadFriendsForGame();
-  //       }
-  //       modal.classList.remove('hidden');
-  //       modal.classList.add('flex');
-  //     }
-  //   });
-
-  //   // Insert before the online score section (alongside the multiplayerBtn)
-  //   const onlineScoreSection = document.getElementById('onlineScoreSection');
-  //   if (onlineScoreSection && onlineScoreSection.parentElement) {
-  //     onlineScoreSection.parentElement.insertBefore(playWithFriendBtn, onlineScoreSection);
-  //     // Style the button to be centered and have proper spacing
-  //     (playWithFriendBtn as HTMLElement).style.display = 'block';
-  //     (playWithFriendBtn as HTMLElement).style.margin = '0 auto 1.5rem auto';
-  //     (playWithFriendBtn as HTMLElement).style.textAlign = 'center';
-  //   }
-  // }
-
   private showOnlineScoreDisplay() {
     const onlineScoreSection = document.getElementById('onlineScoreSection');
     if (onlineScoreSection) (onlineScoreSection as HTMLElement).style.display = 'block';
@@ -1986,15 +1944,6 @@ export default class PongGameClient {
     this.showGameControls();
     // Don't automatically show score display here - let mode-specific methods handle it
   }
-
-  // private showScoreDisplay() {
-  //   // This method is kept for compatibility but now delegates to mode-specific methods
-  //   if (this.gameMode === 'local') {
-  //     this.showLocalScoreDisplay();
-  //   } else {
-  //     this.showOnlineScoreDisplay();
-  //   }
-  // }
 
   private hideScoreDisplay() {
     // Hide both score displays
@@ -2141,9 +2090,6 @@ export default class PongGameClient {
     } catch (e) {
       console.log("Error cleaning UI elements:", e);
     }
-
-    // KALDIRILDI: debug info güncellemesi
-    // console.log("PongGameClient destruction completed");
   }
 
   // NEW: Public method to check if client is in online mode
@@ -2242,14 +2188,6 @@ export default class PongGameClient {
     if (on1) on1.textContent = 'Oyuncu 1';
     const on2 = document.getElementById('onlinePlayer2Name');
     if (on2) on2.textContent = 'Oyuncu 2';
-
-    // KALDIRILDI: debug info güncellemesi
-    // this.updateDebugInfo({ 
-    //   wsStatus: "Disconnected", 
-    //   connectionId: "None", 
-    //   gameId: "None", 
-    //   playerId: "None" 
-    // }); // KALDIRILDI
 
     console.log("All cleanup completed, showing mode selection");
     this.showModeSelection();
