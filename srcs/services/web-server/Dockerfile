@@ -1,14 +1,20 @@
-FROM debian:bullseye
+FROM node:20-alpine AS build
+
+COPY frontend/package.json ./
+
+RUN npm install
+
+COPY frontend/ .
+
+RUN npm run build
 
 
-RUN apt-get update && \
-apt-get install -y nginx
+FROM nginx:alpine AS runtime
 
+COPY certs/ /etc/nginx/certs/
 
+COPY ./default.conf /etc/nginx/conf.d/default.conf
 
-# Create cache directory
-RUN mkdir -p /var/cache/nginx/uploads
+COPY --from=build /dist /frontend/dist
 
-COPY certs/. /etc/nginx/certs/.
-COPY ./default.conf etc/nginx/conf.d/default.conf
 CMD ["nginx", "-g", "daemon off;"]

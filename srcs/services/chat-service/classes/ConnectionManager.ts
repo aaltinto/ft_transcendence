@@ -1,10 +1,8 @@
-import { WebSocket } from 'ws';
-
-const onlineUsers = new Map<number, Set<WebSocket>>();
+const onlineUsers = new Map<number, Set<any>>();
 
 export class ConnectionManager {
 
-    public addUserConnection(userId: number, connection: WebSocket): number {
+    public addUserConnection(userId: number, connection: any): number {
         let userConnections = onlineUsers.get(userId);
         const previousConnectionCount = userConnections?.size || 0;
 
@@ -17,7 +15,7 @@ export class ConnectionManager {
         return previousConnectionCount;
     }
 
-    public removeUserConnection(userId: number, connection: WebSocket): number {
+    public removeUserConnection(userId: number, connection: any): number {
         const userConnections = onlineUsers.get(userId);
         if (userConnections) {
             userConnections.delete(connection);
@@ -32,7 +30,7 @@ export class ConnectionManager {
         return 0;
     }
 
-    public getUserConnections(userId: number): Set<WebSocket> | undefined {
+    public getUserConnections(userId: number): Set<any> | undefined {
         return onlineUsers.get(userId);
     }
 

@@ -32,26 +32,6 @@ export class ChatController {
         }
     }
 
-
-    // Get username by ID from User Service via API Gateway
-    private async getUsernameById(userId: number): Promise<string> {
-        try {
-            const apiGatewayUrl = process.env.API_GATEWAY_URL || 'http://api-gateway:3000';
-            const response = await fetch(`${apiGatewayUrl}/user/profile/${userId}`);
-            
-            if (response.ok) {
-                const userData = await response.json();
-                return userData.username || `User${userId}`;
-            } else {
-                console.warn(`Failed to fetch username for user ${userId} via API Gateway, using fallback`);
-                return `User${userId}`;
-            }
-        } catch (error) {
-            console.error(`Error fetching username for user ${userId} via API Gateway:`, error);
-            return `User${userId}`;
-        }
-    }
-
     public async getUserConversations(userId: number) {
         return chatRepository.getUserConversations(userId);
     }

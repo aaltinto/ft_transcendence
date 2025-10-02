@@ -1,9 +1,7 @@
 import Fastify from 'fastify';
 import websocket from '@fastify/websocket';
-import cors from '@fastify/cors';
 import dotenv from 'dotenv';
 import crypto from 'crypto';
-import { WebSocket } from 'ws';
 
 import './data/db.js';
 import { ConnectionManager } from './classes/ConnectionManager.js';
@@ -14,20 +12,21 @@ dotenv.config();
 
 const app = Fastify();
 
-
-app.register(cors, { origin: '*' });
-
 app.addHook('preHandler', async (request, reply) => {
     if (request.headers.upgrade === 'websocket') {
         return;
     }
 
+    // Sadece API Gateway'den gelen istekleri kabul et
     const data = request.headers['x-user-data'] as string | undefined;
     const sig = request.headers['x-user-sig'] as string | undefined;
     const issuer = request.headers['x-auth-issued-by'] as string | undefined;
 
     if (!data || !sig || issuer !== 'api-gateway') {
-        return reply.status(401).send({ error: 'Authentication required' });
+        console.warn('Unauthorized direct access attempt - missing API Gateway headers');
+        return reply.status(403).send({ 
+            error: 'Direct access forbidden. Use API Gateway.' 
+        });
     }
 
     const secret = process.env.GATEWAY_SIGNING_SECRET || '';
@@ -130,7 +129,7 @@ app.register(async function (fastify: any) {
                 return;
             }
 
-            const previousConnectionCount = connectionManager.addUserConnection(user.id, connection.socket);
+            connectionManager.addUserConnection(user.id, connection.socket);
 
             connection.socket.send(JSON.stringify({
                 type: 'WELCOME',
@@ -172,9 +171,9 @@ app.register(async function (fastify: any) {
     });
 });
 
-// İkinci WS endpoint (/ws) – aynı doğrulama mantığı
+// İkinci WS endpoint (/ws) – sadece ticket tabanlı kimlik doğrulama
 app.register(async function (fastify) {
-    fastify.get('/ws', { websocket: true }, async (connection: { socket: WebSocket }, req: import('fastify').FastifyRequest) => {
+    fastify.get('/ws', { websocket: true }, async (connection: any, req: any) => {
         const url = (req as any).url || '';
         const urlParams = new URLSearchParams(url.split('?')[1] || '');
         const ticket = urlParams.get('ticket');
@@ -206,33 +205,9 @@ app.register(async function (fastify) {
                 return;
             }
         } else {
-            const data = req.headers['x-user-data'] as string | undefined;
-            const sig = req.headers['x-user-sig'] as string | undefined;
-            const issuer = req.headers['x-auth-issued-by'] as string | undefined;
-
-            if (!data || !sig || issuer !== 'api-gateway') {
-                connection.socket.close(1008, 'Authentication required (ticket or HMAC headers)');
-                return;
-            }
-
-            const secret = process.env.GATEWAY_SIGNING_SECRET || '';
-            const expected = crypto.createHmac('sha256', secret).update(data).digest('hex');
-            try {
-                const ok = crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
-                if (!ok) {
-                    connection.socket.close(1008, 'Invalid signature');
-                    return;
-                }
-                const user = JSON.parse(data) as { id: number };
-                userId = user.id;
-                if (!userId) {
-                    connection.socket.close(1008, 'Invalid user data');
-                    return;
-                }
-            } catch {
-                connection.socket.close(1008, 'Authentication error');
-                return;
-            }
+            console.warn('Direct WebSocket access attempt without ticket');
+            connection.socket.close(1008, 'Direct WebSocket access forbidden. Use API Gateway with ticket.');
+            return;
         }
 
         console.log(`Chat WebSocket connected: User ${userId}`);

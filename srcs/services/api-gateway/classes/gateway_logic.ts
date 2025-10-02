@@ -7,7 +7,7 @@ export const serviceEndpoints = new Map([
   ["user", "http://user:3002/"],
   ["static", "http://static:3003/"],
   ["game", "http://game:3004/"],
-  ["chat", "http://chat:3005"],
+  ["chat", "http://chat:3005/"],
 ]);
 
 export function requiresJWT(url: string) {
@@ -131,7 +131,6 @@ export class gatewayClass {
       return token;
     }
 
-    // WebSocket token from query params (for /ws/ and /chat-ws)
     if ((request.url.includes('/ws') || request.url.includes('/chat-ws')) && request.query) {
       const rawToken = (request.query as Record<string, any>).token;
       if (rawToken) {

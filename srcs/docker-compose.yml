@@ -2,8 +2,6 @@ services:
   nginx:
     build: services/web-server/.
     container_name: nginx
-    volumes:
-      - ./frontend:/frontend
     env_file:
       - ../.env
     ports:
@@ -98,14 +96,10 @@ services:
       - ../.env
     environment:
       - API_GATEWAY_URL=http://api-gateway:3000
-    ports:
-      - "3005:3005"
     volumes:
       - chat_data:/app/data
     networks:
       - chat_network 
-      - user_network
-      - auth_network 
     depends_on:
       - rabbitMQ
       - api-gateway
