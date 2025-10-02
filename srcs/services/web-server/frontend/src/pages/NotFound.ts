@@ -26,9 +26,9 @@ export function NotFoundPage() {
     }
 
     const app = document.querySelector<HTMLDivElement>('#app')!;
-    app.innerHTML = `<div class="flex flex-col items-center justify-center min-h-screen bg-white/10 backdrop-blur-lg text-white">
+    app.innerHTML = `<div class="flex flex-col items-center justify-center min-h-screen bg-black text-white">
       <h1 class="text-6xl font-bold mb-4">404</h1>
-      <p class="text-2xl mb-6">Sayfa Bulunamadı</p>
+      <p class></p>
     </div>`;
 
     // Dil güncelleme fonksiyonu
