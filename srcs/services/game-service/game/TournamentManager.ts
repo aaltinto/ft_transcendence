@@ -462,7 +462,10 @@ export class TournamentManager {
     // find waiting tournament for size
     let target: Tournament | undefined;
     for (const t of this.tournaments.values()) {
-      if (t.size === size && t.state === 'waiting' && t.players.length < t.size) { target = t; break; }
+      if (t.size === size && t.state === 'waiting' && t.players.length < t.size) {
+        target = t;
+        break;
+      }
     }
     if (!target) {
       target = this.createTournament(size);
