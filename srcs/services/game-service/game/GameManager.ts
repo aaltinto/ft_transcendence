@@ -12,6 +12,19 @@ interface GameConnection {
   isAuthenticated: boolean;
 }
 
+interface userProfile {
+  id: number;
+  avatar_url: string;
+  username: string;
+  user_id:string;
+  display_name: string;
+  status: string;
+  matches_played: number;
+  matches_won: number;
+  last_active: Date;
+  created_at: Date;
+}
+
 export class GameManager {
   private games: Map<string, PongGame> = new Map();
   private connections: Map<string, GameConnection> = new Map();
@@ -28,11 +41,37 @@ export class GameManager {
       startMatch: async (tournamentId, matchId, a, b) => {
         const gameId = this.createGame();
         const game = this.games.get(gameId)!;
-        const p1 = game.addPlayer(a.username);
-        const p2 = game.addPlayer(b.username);
-
+        
+        // Get user profiles to fetch real usernames
         const aConn = this.connections.get(a.connectionId);
         const bConn = this.connections.get(b.connectionId);
+        
+        let usernameA = a.username || 'Player 1';
+        let usernameB = b.username || 'Player 2';
+        
+        // Fetch profiles if userId is available
+        if (aConn?.userId) {
+          console.log('Fetching profile for player A, userId:', aConn.userId);
+          const profileA = await this.getProfile(aConn.userId);
+          if (profileA?.user.username) {
+            usernameA = profileA.user.username;
+            console.log('Player A username:', usernameA);
+          }
+        }
+        
+        if (bConn?.userId) {
+          console.log('Fetching profile for player B, userId:', bConn.userId);
+          const profileB = await this.getProfile(bConn.userId);
+          if (profileB?.user.username) {
+            usernameB = profileB.user.username;
+            console.log('Player B username:', usernameB);
+          }
+        }
+        
+        // Add players with correct usernames
+        const p1 = game.addPlayer(usernameA);
+        const p2 = game.addPlayer(usernameB);
+
         if (aConn) { aConn.gameId = gameId; aConn.playerId = p1 ?? undefined; }
         if (bConn) { bConn.gameId = gameId; bConn.playerId = p2 ?? undefined; }
 
@@ -328,27 +367,77 @@ export class GameManager {
     });
   }
 
+  private async getProfile(user_id: string) {
+    try {
+      const url = `${this.BACKEND_URL}/user/profile?username=${user_id}`;
+      console.log('getting profile:', url);
+
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json'
+      };
+
+      if (this.currentJwtToken) {
+        headers['Authorization'] = `Bearer ${this.currentJwtToken}`;
+      }
+
+      const response = await fetch(url, {
+        method: 'GET',
+        headers,
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Profile fetch error:', response.status, errorText);
+        return null;
+      }
+
+      const data = await response.text();
+      const userData = JSON.parse(data);
+      console.log('Profile fetched successfully:', userData.user.username);
+      return userData;
+
+    } catch (err) {
+      console.error('Error fetching profile:', err);
+      return null;
+    }
+  }
+
   private async authenticateConnection(connectionId: string, token: string): Promise<{ success: boolean; error?: string }> {
     try {
       const validationResult: any = await this.jwtValidator.validateToken(token);
       if (!validationResult?.valid || !validationResult?.decoded) {
         return { success: false, error: validationResult?.error || 'Invalid token' };
       }
+      
       const decoded = validationResult.decoded || {};
-      // Try common claim names
+      // Try common claim names for userId
       const userId = decoded.user_id || decoded.user?.id || decoded.id || decoded.sub || undefined;
-      const username = decoded.user?.username || decoded.username || decoded.login || decoded.name || (decoded.email ? String(decoded.email).split('@')[0] : undefined) || `user-${connectionId.slice(0, 5)}`;
+      
+      console.log('Authenticating connection:', connectionId, 'userId from JWT:', userId);
+      
+      // Store token BEFORE making profile request
+      this.currentJwtToken = token;
+      this.tournamentManager.setJwtToken(token);
+      
+      // Fetch profile to get real username
+      let username = `user-${connectionId.slice(0, 5)}`;
+      if (userId) {
+        const userData = await this.getProfile(String(userId));
+        if (userData?.user.username) {
+          username = userData.user.username;
+          console.log('Username fetched from profile:', username);
+        } else {
+          console.warn('Failed to fetch username from profile, using fallback:', username);
+        }
+      }
 
       const connection = this.connections.get(connectionId);
       if (connection) {
         connection.isAuthenticated = true;
         connection.userId = String(userId);
         connection.username = String(username);
+        console.log('Connection authenticated:', { connectionId, userId, username });
       }
-
-      // Update tournament manager with current JWT token
-      this.currentJwtToken = token;
-      this.tournamentManager.setJwtToken(token);
 
       return { success: true };
     } catch (error) {
