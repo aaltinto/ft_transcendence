@@ -62,18 +62,33 @@ export function Navbar() {
   if (!window.languages.tr.searchUsers) {
     Object.assign(window.languages.tr, {
       searchUsers: "Kullanıcı ara...",
+      quickActions: "Hızlı İşlemler",
+      profile: "Profil",
+      settings: "Ayarlar",
+      languageOptions: "Dil Seçenekleri",
+      logout: "Çıkış Yap",
     });
   }
 
   if (!window.languages.en.searchUsers) {
     Object.assign(window.languages.en, {
       searchUsers: "Search users...",
+      quickActions: "Quick Actions",
+      profile: "Profile",
+      settings: "Settings",
+      languageOptions: "Language Options",
+      logout: "Logout",
     });
   }
 
   if (!window.languages.ru.searchUsers) {
     Object.assign(window.languages.ru, {
       searchUsers: "Поиск пользователей...",
+      quickActions: "Быстрые действия",
+      profile: "Профиль",
+      settings: "Настройки",
+      languageOptions: "Языковые параметры",
+      logout: "Выйти",
     });
   }
 
@@ -176,6 +191,13 @@ export function Navbar() {
         menu.innerHTML = settings;
         arrow.style.transform = "rotate(180deg)";
 
+        // Settings menüsü oluşturulduktan sonra çevirileri uygula
+        const lang = window.languages![window.currentLanguage!];
+        qsa("#settingsMenuHeader [data-lang]").forEach((el) => {
+          const key = el.getAttribute("data-lang")!;
+          if (lang[key]) el.textContent = lang[key];
+        });
+
         const languageHeaderBtn = qs("#btn-language-header");
         if (languageHeaderBtn) {
           languageHeaderBtn.addEventListener(
@@ -197,6 +219,13 @@ export function Navbar() {
     quickActionsMenuOpen = !quickActionsMenuOpen;
     if (quickActionsMenuOpen) {
       menu.innerHTML = quickActions;
+
+      // Menü oluşturulduktan sonra çevirileri uygula
+      const lang = window.languages![window.currentLanguage!];
+      qsa("#quickActionsMenu [data-lang]").forEach((el) => {
+        const key = el.getAttribute("data-lang")!;
+        if (lang[key]) el.textContent = lang[key];
+      });
 
       const settingsHeaderBtn = qs("#btn-settings-header");
       if (settingsHeaderBtn) {
@@ -235,16 +264,21 @@ export function Navbar() {
   function updateLanguageDisplay() {
     //* Sayfadaki tüm metinleri seçilen dile çevirir.
     const lang = window.languages![window.currentLanguage!];
+    console.log("Navbar updateLanguageDisplay - Current language:", window.currentLanguage);
+    console.log("Navbar updateLanguageDisplay - Available translations:", lang);
+    
     document.title = lang.title;
     qsa("[data-lang]").forEach((el) => {
       //* forEach arraydeki her elemanı bu fonksiyona sokar.
       const key = el.getAttribute("data-lang")!; //* burada kelimenin profil oldugunu dusunelım. Eger tukceyse suan data-lang el turkce sekılıne donsuturucek kelımeyı.
+      console.log(`Navbar translating key: ${key} to: ${lang[key]}`);
       if (lang[key]) el.textContent = lang[key]; //* en sonunda da el.textConetente kaydedecegız bu profıl kelımesının turkce halını.
     });
 
     // Placeholder çevirilerini güncelle
     qsa("[data-lang-placeholder]").forEach((el) => {
       const key = el.getAttribute("data-lang-placeholder")!;
+      console.log(`Navbar translating placeholder key: ${key} to: ${lang[key]}`);
       if (lang[key]) (el as HTMLInputElement).placeholder = lang[key];
     });
   }
@@ -252,6 +286,22 @@ export function Navbar() {
     window.currentLanguage = code;
     localStorage.setItem("language", code);
     updateLanguageDisplay();
+
+    // Açık navbar menülerini de güncelle
+    if (quickActionsMenuOpen) {
+      const lang = window.languages![code];
+      qsa("#quickActionsMenu [data-lang]").forEach((el) => {
+        const key = el.getAttribute("data-lang")!;
+        if (lang[key]) el.textContent = lang[key];
+      });
+      
+      if (settingsMenuExpandedHeader) {
+        qsa("#settingsMenuHeader [data-lang]").forEach((el) => {
+          const key = el.getAttribute("data-lang")!;
+          if (lang[key]) el.textContent = lang[key];
+        });
+      }
+    }
 
     // Dispatch language changed event for other pages to listen
     window.dispatchEvent(new CustomEvent('languageChanged', { 
